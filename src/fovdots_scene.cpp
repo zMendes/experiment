@@ -1,0 +1,345 @@
+#include <getopt.h>
+#include <glad/glad.h>
+#include <GLFW/glfw3.h>
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
+
+#include <algorithm>
+
+#include "fovdots_scene.h"
+#include "utils.h"
+#include "my_random.h"
+#include "fixation_experiment.h"
+#include "saccade_experiment.h"
+
+FovdotsScene::FovdotsScene(int argc, char **argv, std::string texture_path, bool isMultipleTextures)
+    : m_argc(argc),
+      m_argv(argv),
+      m_texture_path(texture_path),
+      m_isMultipleTextures(isMultipleTextures),
+      m_camera(glm::vec3(-180.744f, 172.131f, -10.54f),
+               glm::vec3(0.0f, 1.0f, 0.0f),
+               0.89f,
+               -17.04f)
+{
+}
+
+void FovdotsScene::OnInit(SceneContext &ctx)
+{
+    MyRandom::Init();
+    m_ctx = ctx;
+    glfwSetWindowUserPointer(m_ctx.window, this);
+    glfwSetCursorPosCallback(m_ctx.window,
+                             [](GLFWwindow *window, double xpos, double ypos)
+                             {
+                                 auto *scene =
+                                     static_cast<FovdotsScene *>(glfwGetWindowUserPointer(window));
+
+                                 if (scene)
+                                     scene->mouse_callback(window, xpos, ypos);
+                             });
+    glfwSetKeyCallback(m_ctx.window,
+                       [](GLFWwindow *window, int key, int scancode, int action, int mods)
+                       {
+                           auto *scene =
+                               static_cast<FovdotsScene *>(glfwGetWindowUserPointer(window));
+
+                           if (scene)
+                               scene->key_callback(window, key, scancode, action, mods);
+                       });
+    glfwSetFramebufferSizeCallback(m_ctx.window,
+                                   [](GLFWwindow *window, int width, int height)
+                                   {
+                                       auto *scene =
+                                           static_cast<FovdotsScene *>(glfwGetWindowUserPointer(window));
+
+                                       if (scene)
+                                           scene->framebuffer_size_callback(window, width, height);
+                                   });
+
+    glDisable(GL_DEPTH_TEST);
+
+    m_shader = new Shader("../shaders/fovdots.vs", "../shaders/fovdots.fs");
+    m_cross_shader = new Shader("../shaders/cross.vs", "../shaders/cross.fs");
+    m_screenShader = new Shader("../shaders/screen.vs", "../shaders/screen.fs");
+    m_compositeShader = new Shader("../shaders/composite.vs", "../shaders/composite.fs");
+
+    // Load texture from m_texture_path
+    if (m_isMultipleTextures)
+    {
+        // load each texture in m_texture_path folder
+        std::vector<std::string> texture_files = getTexturesInDirectory(m_texture_path);
+        for (const auto &file : texture_files)
+        {
+            m_textures.push_back(loadTexture(file.c_str()));
+        }
+    }
+    else
+    {
+        m_fovdots_texture = loadTexture(m_texture_path.c_str());
+    }
+
+    InitQuad(&m_quadVAO);
+    InitQuad(&m_contentVAO);
+
+    // Experiment trial data
+    std::vector<float> radii = {4.0f, 8.0f, 20.0f};
+    // get max from radii
+    int maxRadius = (int)std::ceil(angleToNormRadius(*std::max_element(radii.begin(), radii.end())) * SCR_WIDTH);
+    m_maxInnerRadius = maxRadius;
+    m_maxMiddleRadius = maxRadius * 2;
+    InitFramebuffers();
+    m_target = new Target(13.0f);
+    // m_experiment = new SaccadeExperiment(m_target, radii);
+    m_experiment = new FixationExperiment(m_target, radii);
+    std::string font_name = "/usr/share/fonts/liberation/LiberationMono-Bold.ttf";
+    text = new Text();
+    text->Init(font_name, "../shaders/text.vs", "../shaders/text.fs", 48);
+}
+
+void FovdotsScene::OnUpdate(float dt)
+{
+    if (m_isMultipleTextures)
+    {
+        m_currentTextureIndex = (m_currentTextureIndex + 1) % m_textures.size();
+        m_currentTexture = m_textures[m_currentTextureIndex];
+    }
+    else
+    {
+        m_currentTexture = m_fovdots_texture;
+    }
+    m_experiment->Update(dt);
+}
+
+void FovdotsScene::OnRender()
+{
+    glm::vec2 gaze;
+    float currentRadius = m_experiment->getCurrentRadius() * m_screenWidth;
+    if (m_experiment->IsCompleted())
+    {
+        glfwSetWindowShouldClose(m_ctx.window, true);
+        return;
+    }
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glDisable(GL_DEPTH_TEST);
+    glViewport(0, 0, m_screenWidth, m_screenHeight);
+
+    glClearColor(1.f, 1.f, 1.f, 1.f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    if (m_experiment->ShouldDrawScene())
+    {
+        // HIGH RES PASS
+        gaze = m_target->getPosition() / glm::vec2(SCR_WIDTH, SCR_HEIGHT);
+        glBindFramebuffer(GL_FRAMEBUFFER, m_fboHigh);
+        glViewport(0, 0, m_screenWidth, m_screenHeight);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        m_shader->use();
+        glBindVertexArray(m_contentVAO);
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, m_currentTexture);
+        m_shader->setInt("contentTexture", 0);
+        glEnable(GL_SCISSOR_TEST);
+        glScissor((int)(gaze.x * SCR_WIDTH - currentRadius), (int)(gaze.y * SCR_HEIGHT - currentRadius), 2 * currentRadius, 2 * currentRadius);
+        glDrawArrays(GL_TRIANGLES, 0, 6);
+        glDisable(GL_SCISSOR_TEST);
+
+        // MEDIUM RES PASS
+        glBindFramebuffer(GL_FRAMEBUFFER, m_fboMedium);
+        glViewport(0, 0, m_screenWidth / fovQualityMedium, m_screenHeight / fovQualityMedium);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        glBindVertexArray(m_contentVAO);
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, m_currentTexture);
+        m_shader->setInt("contentTexture", 0);
+        glEnable(GL_SCISSOR_TEST);
+        float scale = 1.0f / fovQualityMedium;
+        int centerX = (int)(gaze.x * m_screenWidth * scale);
+        int centerY = (int)(gaze.y * m_screenHeight * scale);
+        int r = (int)(2 * currentRadius * scale);
+        glScissor(
+            centerX - r,
+            centerY - r,
+            2 * r,
+            2 * r);
+        glDrawArrays(GL_TRIANGLES, 0, 6);
+        glDisable(GL_SCISSOR_TEST);
+
+        // LOW RES PASS
+        glBindFramebuffer(GL_FRAMEBUFFER, m_fboLow);
+        glViewport(0, 0, m_screenWidth / fovQualityLow, m_screenHeight / fovQualityLow);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        glBindVertexArray(m_contentVAO);
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, m_currentTexture);
+        m_shader->setInt("contentTexture", 0);
+        glDrawArrays(GL_TRIANGLES, 0, 6);
+
+        // MERGE PASS
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        glDisable(GL_DEPTH_TEST);
+        glViewport(0, 0, m_screenWidth, m_screenHeight);
+        glClearColor(0.f, 0.f, 0.f, 1.f); // or whatever background you want
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+        m_compositeShader->use();
+        m_compositeShader->setInt("highTexture", 0);
+        m_compositeShader->setInt("mediumTexture", 1);
+        m_compositeShader->setInt("lowTexture", 2);
+        m_compositeShader->setVec2("gaze", gaze);
+        m_compositeShader->setFloat("radius", currentRadius / float(m_screenWidth));
+        m_compositeShader->setBool("showShading", m_showShading);
+
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, m_textureHigh);
+        glActiveTexture(GL_TEXTURE1);
+        glBindTexture(GL_TEXTURE_2D, m_textureMedium);
+        glActiveTexture(GL_TEXTURE2);
+        glBindTexture(GL_TEXTURE_2D, m_textureLow);
+
+        glBindVertexArray(m_contentVAO);
+        glDrawArrays(GL_TRIANGLES, 0, 6);
+        m_cross_shader->use();
+        m_target->Draw(*m_cross_shader);
+    }
+
+    m_screenShader->use();
+    if (m_experiment->IsResponse())
+    {
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        glDisable(GL_DEPTH_TEST);
+        glViewport(0, 0, m_screenWidth, m_screenHeight);
+        glClearColor(1.f, 1.f, 1.f, 1.f);
+        std::string prompt = "Which was clearer? (1) Config A or (2) Config B";
+        text->Render(prompt, 50.0f, m_screenHeight - 100.0f, 1.0f, glm::vec3(0.0f, 0.0f, 0.0f), m_screenWidth, m_screenHeight);
+
+        std::string count = std::to_string(m_experiment->GetCurrentTrial() + 1) + "/" + std::to_string(m_experiment->GetTotalTrials());
+        text->Render(count, 50.0f, 100.0f, 1.0f, glm::vec3(0.0f, 0.0f, 0.0f), m_screenWidth, m_screenHeight);
+    }
+    GLenum err;
+    while ((err = glGetError()) != GL_NO_ERROR)
+        std::cout << err << std::endl;
+}
+
+void FovdotsScene::OnShutdown()
+{
+    delete m_shader;
+    delete m_screenShader;
+    delete m_predictor;
+    delete m_target;
+    delete m_experiment;
+}
+
+void FovdotsScene::InitQuad(GLuint *quadVAO)
+{
+    float quadVertices[] = {
+        -1.0f, 1.0f, 0.0f, 1.0f,
+        -1.0f, -1.0f, 0.0f, 0.0f,
+        1.0f, -1.0f, 1.0f, 0.0f,
+
+        -1.0f, 1.0f, 0.0f, 1.0f,
+        1.0f, -1.0f, 1.0f, 0.0f,
+        1.0f, 1.0f, 1.0f, 1.0f};
+    unsigned int quadVBO;
+    glGenVertexArrays(1, quadVAO);
+    glGenBuffers(1, &quadVBO);
+    glBindVertexArray(*quadVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, quadVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(quadVertices), quadVertices, GL_STATIC_DRAW);
+
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void *)0);
+
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void *)(2 * sizeof(float)));
+    glBindVertexArray(0);
+}
+
+void FovdotsScene::InitFramebuffers()
+{
+    glGenFramebuffers(1, &m_fbo);
+    glBindFramebuffer(GL_FRAMEBUFFER, m_fbo);
+
+    glGenTextures(1, &m_texture);
+    glBindTexture(GL_TEXTURE_2D, m_texture);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, m_screenWidth, m_screenHeight, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_texture, 0);
+
+    unsigned int rbo;
+    glGenRenderbuffers(1, &rbo);
+    glBindRenderbuffer(GL_RENDERBUFFER, rbo);
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, m_screenWidth, m_screenHeight);
+    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, rbo);
+
+    if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
+        std::cerr << "ERROR::FRAMEBUFFER:: Framebuffer is not complete!" << std::endl;
+
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+    createFramebuffers(m_fboHigh, m_textureHigh, m_rboHigh, m_screenWidth, m_screenHeight);
+    createFramebuffers(m_fboMedium, m_textureMedium, m_rboMedium, m_screenWidth / fovQualityMedium, m_screenHeight / fovQualityMedium);
+    createFramebuffers(m_fboLow, m_textureLow, m_rboLow, m_screenWidth / fovQualityLow, m_screenHeight / fovQualityLow);
+}
+
+void FovdotsScene::key_callback(GLFWwindow *window, int key, int scancode, int action, int mods)
+{
+    if (action != GLFW_PRESS)
+        return;
+
+    if (key == GLFW_KEY_ESCAPE)
+    {
+        glfwSetWindowShouldClose(window, true);
+        return;
+    }
+
+    if (key == GLFW_KEY_1)
+    {
+        m_experiment->NextTrial(1);
+    }
+    else if (key == GLFW_KEY_2)
+    {
+        m_experiment->NextTrial(2);
+    }
+
+    if (key == GLFW_KEY_C)
+        m_showShading = !m_showShading;
+}
+void FovdotsScene::mouse_callback(GLFWwindow *window, double xpos, double ypos)
+{
+    const float sensitivity = 0.3f;
+    if (!isCursorEnabled)
+    {
+        float xoffset_fov = ((xpos / SCR_WIDTH) - m_posX) * sensitivity;
+        float yoffset_fov = ((1 - ypos / SCR_HEIGHT) - m_posY) * sensitivity;
+        m_posX += xoffset_fov;
+        m_posY += yoffset_fov;
+        m_posX = std::clamp(m_posX, 0.f, 1.f);
+        m_posY = std::clamp(m_posY, 0.f, 1.f);
+        return;
+    }
+    if (firstMouse)
+    {
+        lastX = xpos;
+        lastY = ypos;
+        firstMouse = false;
+    }
+
+    float xoffset = xpos - lastX;
+    float yoffset = lastY - ypos;
+    lastX = xpos;
+    lastY = ypos;
+    xoffset *= sensitivity;
+    yoffset *= sensitivity;
+
+    m_camera.ProcessMouseMovement(xoffset, yoffset);
+}
+
+void FovdotsScene::framebuffer_size_callback(GLFWwindow *window, int width, int height)
+{
+    m_screenWidth = width;
+    m_screenHeight = height;
+    glViewport(0, 0, width, height);
+}

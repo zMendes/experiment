@@ -1,0 +1,108 @@
+#include "engine.h"
+#include "scene.h"
+#include "scene_context.h"
+
+#include <glad/glad.h>
+#include <GLFW/glfw3.h>
+#include <iostream>
+
+Engine::Engine(int width, int height, const char *title)
+    : m_width(width), m_height(height), m_title(title)
+{
+    if (!InitGLFW())
+        throw std::runtime_error("Failed to initialize GLFW");
+
+    if (!InitGLAD())
+        throw std::runtime_error("Failed to initialize GLAD");
+}
+
+Engine::~Engine()
+{
+    Shutdown();
+}
+
+bool Engine::InitGLFW()
+{
+    if (!glfwInit())
+    {
+        std::cerr << "Failed to initialize GLFW\n";
+        return false;
+    }
+
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
+    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+
+    m_window = glfwCreateWindow(m_width, m_height, m_title, nullptr, nullptr);
+    if (!m_window)
+    {
+        std::cerr << "Failed to create window\n";
+        glfwTerminate();
+        return false;
+    }
+
+    glfwMakeContextCurrent(m_window);
+    glfwSwapInterval(0); // uncapped FPS
+
+    return true;
+}
+
+bool Engine::InitGLAD()
+{
+    if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
+    {
+        std::cerr << "Failed to initialize GLAD\n";
+        return false;
+    }
+
+    glViewport(0, 0, m_width, m_height);
+    return true;
+}
+
+void Engine::Run(std::unique_ptr<IScene> scene)
+{
+    if (!m_window)
+    {
+        std::cerr << "Window not initialized!\n";
+        return;
+    }
+    m_scene = std::move(scene);
+
+    SceneContext ctx{};
+    ctx.window = m_window;
+
+    m_scene->OnInit(ctx);
+
+    MainLoop();
+
+    m_scene->OnShutdown();
+}
+
+void Engine::MainLoop()
+{
+    while (!glfwWindowShouldClose(m_window))
+    {
+        float currentFrame = static_cast<float>(glfwGetTime());
+        m_deltaTime = currentFrame - m_lastFrame;
+        m_lastFrame = currentFrame;
+
+        m_scene->OnUpdate(m_deltaTime);
+
+        m_scene->OnRender();
+        glfwSwapBuffers(m_window);
+        glfwPollEvents();
+    }
+}
+
+void Engine::Shutdown()
+{
+    m_scene.reset();
+
+    if (m_window)
+    {
+        glfwDestroyWindow(m_window);
+        m_window = nullptr;
+    }
+
+    glfwTerminate();
+}

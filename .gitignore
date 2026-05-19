@@ -1,0 +1,11 @@
+#ignore external folder
+external/
+
+#ignore build artifacts
+build/
+
+#ignore model files
+models/
+
+
+
