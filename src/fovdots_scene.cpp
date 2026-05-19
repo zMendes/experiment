@@ -23,6 +23,23 @@ FovdotsScene::FovdotsScene(int argc, char **argv, std::string texture_path, bool
                0.89f,
                -17.04f)
 {
+
+    // Experiment trial data
+    int maxRadius = (int)std::ceil(angleToNormRadius(*std::max_element(RADII_VECTOR.begin(), RADII_VECTOR.end())) * SCR_WIDTH);
+    m_maxInnerRadius = maxRadius;
+    m_maxMiddleRadius = maxRadius * 2;
+    m_target = new Target(13.0f);
+    if (argc > 1)
+    {
+        std::string experiment_type = argv[1];
+        if (experiment_type == "fixation" || experiment_type == "0")
+            m_experiment = new FixationExperiment(m_target, RADII_VECTOR);
+        else if (experiment_type == "saccade" || experiment_type == "1")
+            m_experiment = new SaccadeExperiment(m_target, RADII_VECTOR);
+        return;
+    }
+    std::cerr << "No experiment type specified. Please specify 'fixation' or 'saccade' as a command line argument." << std::endl;
+    exit(EXIT_FAILURE);
 }
 
 void FovdotsScene::OnInit(SceneContext &ctx)
@@ -83,16 +100,10 @@ void FovdotsScene::OnInit(SceneContext &ctx)
     InitQuad(&m_quadVAO);
     InitQuad(&m_contentVAO);
 
-    // Experiment trial data
-    std::vector<float> radii = {4.0f, 8.0f, 20.0f};
-    // get max from radii
-    int maxRadius = (int)std::ceil(angleToNormRadius(*std::max_element(radii.begin(), radii.end())) * SCR_WIDTH);
-    m_maxInnerRadius = maxRadius;
-    m_maxMiddleRadius = maxRadius * 2;
+    fovQualityLow = FOV_LOW_QUALITY;
+    fovQualityMedium = FOV_MEDIUM_QUALITY;
     InitFramebuffers();
-    m_target = new Target(13.0f);
-    // m_experiment = new SaccadeExperiment(m_target, radii);
-    m_experiment = new FixationExperiment(m_target, radii);
+
     std::string font_name = "/usr/share/fonts/liberation/LiberationMono-Bold.ttf";
     text = new Text();
     text->Init(font_name, "../shaders/text.vs", "../shaders/text.fs", 48);

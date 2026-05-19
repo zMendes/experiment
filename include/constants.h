@@ -1,6 +1,7 @@
 // constants.h
 #ifndef CONSTANTS_H
 #define CONSTANTS_H
+#include <vector>
 
 extern const unsigned int SCR_WIDTH;
 extern const unsigned int SCR_HEIGHT;
@@ -23,4 +24,7 @@ extern float AVERAGE_PREDICTION_ERROR;
 
 extern float ALPHA;
 extern float BETA;
+extern std::vector<float> RADII_VECTOR;
+extern unsigned int FOV_MEDIUM_QUALITY;
+extern unsigned int FOV_LOW_QUALITY;
 #endif // CONSTANTS_H

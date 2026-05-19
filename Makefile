@@ -11,7 +11,7 @@ SRCS := $(filter-out src/pupil.cpp,$(SRCS))
 endif
 
 # Output executable
-OUT = build/my_program
+OUT = build/experiment
 
 # Libraries
 LIBS = -lglfw -lassimp -lonnxruntime -lmpi -lzmq -lavcodec -lavformat -lavutil -lswscale -lfreetype

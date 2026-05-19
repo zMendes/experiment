@@ -25,3 +25,8 @@ float AVERAGE_PREDICTION_ERROR = 5.0f;
 
 float ALPHA = 0.2f;
 float BETA = 0.5;
+
+std::vector<float> RADII_VECTOR = {1.0f, 8.0f};
+
+unsigned int FOV_MEDIUM_QUALITY = 2;
+unsigned int FOV_LOW_QUALITY = 4;

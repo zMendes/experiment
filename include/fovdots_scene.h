@@ -77,7 +77,7 @@ private:
     unsigned int m_fboLow, m_textureLow, m_rboLow;
 
     unsigned int m_maxInnerRadius, m_maxMiddleRadius;
-    unsigned int fovQualityMedium = 2;
-    unsigned int fovQualityLow = 4;
+    unsigned int fovQualityMedium;
+    unsigned int fovQualityLow;
 
 };
