@@ -4,6 +4,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include "constants.h"
 #include "my_random.h"
+#include "utils.h"
 
 Target::Target(float size)
     : m_size(size)
@@ -43,7 +44,12 @@ void Target::Init()
 
 void Target::RandomizePosition()
 {
-    position = glm::vec2(MyRandom::Int(0, SCR_WIDTH - 1), MyRandom::Int(0, SCR_HEIGHT - 1));
+    glm::vec2 newPos = glm::vec2(MyRandom::Int(0, SCR_WIDTH - 1), MyRandom::Int(0, SCR_HEIGHT - 1));
+    while (glm::distance(newPos, position) < angleToNormRadius(2.0f))
+    {
+        newPos = glm::vec2(MyRandom::Int(0, SCR_WIDTH - 1), MyRandom::Int(0, SCR_HEIGHT - 1));
+    }
+    position = newPos;
 }
 
 void Target::SetToCenter()

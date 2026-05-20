@@ -22,9 +22,9 @@ void main() {
 
     if (!showShading) {
         // No shading, just show the original textures for debugging
-        if (dist < radius - 0.001)
+        if (dist < radius - 0.01)
             FragColor = high;
-        else if (dist < middleR - 0.001)
+        else if (dist < middleR - 0.01)
             FragColor = mid;
         else
             FragColor = low;

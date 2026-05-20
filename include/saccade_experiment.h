@@ -30,10 +30,10 @@ private:
     int m_currentTrial = 0;
     int m_trialsPerPair = 1;
 
-    float m_clipTime = 2.0f;
+    float m_clipTime = 4.0f;
     float m_pauseTime = 1.0f;
     float m_elapsedTime = 0.0f;
-    float m_saccadeTime = 0.5f;
+    float m_saccadeTime = 1.0f;
     bool m_saccadeDone = false;
     //bool isFirstTrial = true;
 
