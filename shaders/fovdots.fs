@@ -7,6 +7,6 @@ uniform sampler2D contentTexture;
 out vec4 FragColor;
 
 void main() {
-    //since its grayscale, we can just use the red channel
-    FragColor = vec4(texture(contentTexture, texCoords).r, texture(contentTexture, texCoords).r, texture(contentTexture, texCoords).r, 1.0);
+    float intensity = texture(contentTexture, texCoords).r;
+    FragColor = vec4(intensity, intensity, intensity, 1.0);
 }

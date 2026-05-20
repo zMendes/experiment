@@ -10,16 +10,15 @@ FixationExperiment::FixationExperiment(Target *target, const std::vector<float> 
 {
     for (int i = 0; i < (int)radii.size(); i++)
     {
-        for (int j = i + 1; j < (int)radii.size(); j++)
+        float r1 = radii[i];
+        FoveationConfig a{FoveationMode::STATIC, angleToNormRadius(r1), angleToNormRadius(std::max(10.0f, r1 * 2.0f))};
+        FoveationConfig b{FoveationMode::NO, 0.0f, 0.0f};
+        for (int i = 0; i < m_trialsPerPair; i++)
         {
-            float r1 = radii[i];
-            float r2 = radii[j];
-            FoveationConfig a{FoveationMode::STATIC, angleToNormRadius(r1), angleToNormRadius(std::max(10.0f, r1 * 2.0f))};
-            FoveationConfig b{FoveationMode::STATIC, angleToNormRadius(r2), angleToNormRadius(std::max(10.0f, r2 * 2.0f))};
-            for (int i = 0; i < m_trialsPerPair; i++)
-            {
+            if (MyRandom::Int(0, 1) == 0)
                 m_trials.push_back({a, b});
-            }
+            else
+                m_trials.push_back({b, a});
         }
     }
     MyRandom::Shuffle(m_trials);
@@ -122,10 +121,16 @@ bool FixationExperiment::IsCompleted()
 
 float FixationExperiment::getCurrentRadius()
 {
+
+    const FoveationConfig *config = nullptr;
+
     if (m_phase == ExperimentPhase::FIRST_CLIP)
-        return m_trials[m_currentTrial].first.innerRadius;
+        config = &m_trials[m_currentTrial].first;
     else if (m_phase == ExperimentPhase::SECOND_CLIP)
-        return m_trials[m_currentTrial].second.innerRadius;
-    else
+        config = &m_trials[m_currentTrial].second;
+
+    if (!config)
         return 0.0f;
+
+    return (config->mode == FoveationMode::NO) ? -1.0f : config->innerRadius;
 }

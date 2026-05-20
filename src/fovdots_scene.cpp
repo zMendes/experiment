@@ -139,7 +139,7 @@ void FovdotsScene::OnRender()
     glClearColor(1.f, 1.f, 1.f, 1.f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    if (m_experiment->ShouldDrawScene())
+    if (m_experiment->ShouldDrawScene() && currentRadius > 0)
     {
         // HIGH RES PASS
         gaze = m_target->getPosition() / glm::vec2(SCR_WIDTH, SCR_HEIGHT);
@@ -214,14 +214,31 @@ void FovdotsScene::OnRender()
         m_cross_shader->use();
         m_target->Draw(*m_cross_shader);
     }
-
-    m_screenShader->use();
-    if (m_experiment->IsResponse())
+    else if (m_experiment->ShouldDrawScene())
     {
+        m_screenShader->use();
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
         glDisable(GL_DEPTH_TEST);
         glViewport(0, 0, m_screenWidth, m_screenHeight);
         glClearColor(1.f, 1.f, 1.f, 1.f);
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, m_currentTexture);
+        m_screenShader->setInt("contentTexture", 0);
+        m_screenShader->setBool("showShading", m_showShading);
+        glBindVertexArray(m_contentVAO);
+        glDrawArrays(GL_TRIANGLES, 0, 6);
+        m_cross_shader->use();
+        m_target->Draw(*m_cross_shader);
+    }
+
+    if (m_experiment->IsResponse())
+    {
+        m_screenShader->use();
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        glDisable(GL_DEPTH_TEST);
+        glViewport(0, 0, m_screenWidth, m_screenHeight);
+        glClearColor(1.f, 1.f, 1.f, 1.f);
+        m_screenShader->setBool("showShading", m_showShading);
         std::string prompt = "Which was clearer? (1) Config A or (2) Config B";
         text->Render(prompt, 50.0f, m_screenHeight - 100.0f, 1.0f, glm::vec3(0.0f, 0.0f, 0.0f), m_screenWidth, m_screenHeight);
 
