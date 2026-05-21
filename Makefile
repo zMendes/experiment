@@ -8,13 +8,16 @@ INCLUDE_PUPIL = 0
 SRCS = $(wildcard src/*.cpp) external/glad.c external/stb_image.cpp
 ifeq ($(INCLUDE_PUPIL),0)
 SRCS := $(filter-out src/pupil.cpp,$(SRCS))
+else
+LIBS += -lonnxruntime -lmpi -lzmq
 endif
 
 # Output executable
 OUT = build/experiment
 
 # Libraries
-LIBS = -lglfw -lassimp -lonnxruntime -lmpi -lzmq -lavcodec -lavformat -lavutil -lswscale -lfreetype
+LIBS = -lglfw -lassimp -lonnxruntime -lfreetype
+
 
 # Rules
 all: $(OUT)
