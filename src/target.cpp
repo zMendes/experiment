@@ -45,7 +45,8 @@ void Target::Init()
 void Target::RandomizePosition()
 {
     glm::vec2 newPos = glm::vec2(MyRandom::Int(0, SCR_WIDTH - 1), MyRandom::Int(0, SCR_HEIGHT - 1));
-    while (glm::distance(newPos, position) < angleToNormRadius(2.0f))
+    float minDistPx = angleToNormRadius(2.0f) * std::min(SCR_WIDTH, SCR_HEIGHT);
+    while (glm::distance(newPos, position) < minDistPx)
     {
         newPos = glm::vec2(MyRandom::Int(0, SCR_WIDTH - 1), MyRandom::Int(0, SCR_HEIGHT - 1));
     }
@@ -74,4 +75,9 @@ void Target::Draw(Shader &shader)
 glm::vec2 Target::getPosition()
 {
     return position;
+}
+
+glm::vec2 Target::getPositionNormalized()
+{
+    return position / glm::vec2(SCR_WIDTH, SCR_HEIGHT);
 }

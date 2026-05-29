@@ -24,7 +24,9 @@ extern float AVERAGE_PREDICTION_ERROR;
 
 extern float ALPHA;
 extern float BETA;
+extern unsigned int GAZE_HISTORY_SIZE;
 extern std::vector<float> RADII_VECTOR;
+extern std::vector<float> DROPOFF_PERCENTAGES;
 extern unsigned int FOV_MEDIUM_QUALITY;
 extern unsigned int FOV_LOW_QUALITY;
 #endif // CONSTANTS_H

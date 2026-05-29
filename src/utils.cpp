@@ -26,25 +26,28 @@ float angleToNormRadius(float deg)
     return (sizePx / screenSizePx) / 2.0f; // radius
 }
 
-float normToAngle(float norm_x, float norm_y)
+glm::vec2 angleToNorm(glm::vec2 anglePos)
 {
-    float cx = norm_x - 0.5f;
-    float cy = norm_y - 0.5f;
+    float dx_mm = DIST_MM * std::tan(glm::radians(anglePos.x));
+    float dy_mm = DIST_MM * std::tan(glm::radians(anglePos.y));
 
-    float px = cx * SCR_WIDTH;
-    float py = cy * SCR_HEIGHT;
+    float norm_x = dx_mm / SCR_WIDTH_MM + 0.5f;
+    float norm_y = dy_mm / SCR_HEIGHT_MM + 0.5f;
 
-    float px_per_mm_x = SCR_WIDTH / SCR_WIDTH_MM;
-    float px_per_mm_y = SCR_HEIGHT / SCR_HEIGHT_MM;
+    return glm::vec2(norm_x, norm_y);
+}
+glm::vec2 normToAngle(glm::vec2 normPos)
+{
+    float cx = normPos.x - 0.5f;
+    float cy = normPos.y - 0.5f;
 
-    float dx_mm = px / px_per_mm_x;
-    float dy_mm = py / px_per_mm_y;
+    float dx_mm = cx * SCR_WIDTH_MM;
+    float dy_mm = cy * SCR_HEIGHT_MM;
 
-    float r_mm = std::sqrt(dx_mm * dx_mm + dy_mm * dy_mm);
+    float angle_x = atan(dx_mm / DIST_MM) * 180.0f / M_PI;
+    float angle_y = atan(dy_mm / DIST_MM) * 180.0f / M_PI;
 
-    float rad = std::atan(r_mm / DIST_MM); // NOTE: not 2*atan here
-
-    return rad * (180.0f / M_PI);
+    return glm::vec2(angle_x, angle_y);
 }
 
 float normRadiusToAngle(float norm_radius)

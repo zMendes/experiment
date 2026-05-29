@@ -5,6 +5,9 @@
 #include "experiment.h"
 #include "target.h"
 #include "foveation.h"
+#include "foveaflex.h"
+#include "gaze_predictor.h"
+#include <deque>
 
 class SaccadeExperiment : public IExperiment
 {
@@ -21,10 +24,11 @@ public:
     bool IsResponse() override;
     bool IsCompleted() override;
     float getCurrentRadius() override;
+    glm::vec2 getTrueGazePosition() override;
 
 private:
     Target *m_target = nullptr;
-    std::vector<std::pair<FoveationConfig, FoveationConfig>> m_trials;
+    std::vector<FoveationConfig> m_trials;
     std::vector<int> m_results;
 
     int m_currentTrial = 0;
@@ -35,12 +39,14 @@ private:
     float m_elapsedTime = 0.0f;
     float m_saccadeTime = 1.0f;
     bool m_saccadeDone = false;
-    //bool isFirstTrial = true;
+    bool isSecondClip = false;
 
-    ExperimentPhase m_previousPhase = ExperimentPhase::FIRST_CLIP;
-    ExperimentPhase m_phase = ExperimentPhase::FIRST_CLIP;
+    ExperimentPhase m_previousPhase = ExperimentPhase::RESPONSE;
+    ExperimentPhase m_phase;
     float m_phaseTimer = 0.0f;
 
-    FoveationConfig m_configA;
-    FoveationConfig m_configB;
+    FoveaFlex *foveaflex;
+    std::unique_ptr<GazePredictor> gazePredictor;
+    std::deque<glm::vec2> gazeHistory;
+    glm::vec2 trueGazePosition;
 };

@@ -10,76 +10,90 @@ SaccadeExperiment::SaccadeExperiment(Target *target, const std::vector<float> &r
 {
     for (int i = 0; i < (int)radii.size(); i++)
     {
-        for (int j = i + 1; j < (int)radii.size(); j++)
+        for (int j = 0; j < (int)DROPOFF_PERCENTAGES.size(); j++)
         {
             float r1 = radii[i];
-            float r2 = radii[j];
-            FoveationConfig a{FoveationMode::STATIC, angleToNormRadius(r1), angleToNormRadius(std::max(10.0f, r1 * 2.0f))};
-            FoveationConfig b{FoveationMode::STATIC, angleToNormRadius(r2), angleToNormRadius(std::max(10.0f, r2 * 2.0f))};
-            for (int i = 0; i < m_trialsPerPair; i++)
+            float dropoff = DROPOFF_PERCENTAGES[j];
+            FoveationConfig a{FoveationMode::STATIC, angleToNormRadius(r1), angleToNormRadius(std::max(10.0f, r1 * 2.0f)), dropoff};
+            for (int n = 0; n < m_trialsPerPair; n++)
             {
-                m_trials.push_back({a, b});
+                m_trials.push_back(a);
             }
         }
     }
     MyRandom::Shuffle(m_trials);
     std::cout << "Generated " << m_trials.size() << " trials.\n";
     m_target->SetToCenter();
+    m_phase = MyRandom::RandomPhase();
+    foveaflex = new FoveaFlex(m_trials[0]);
+    gazePredictor = std::unique_ptr<GazePredictor>(new GazePredictor("../gaze_models/predictor.onnx"));
+    gazeHistory = std::deque<glm::vec2>();
 }
 
 void SaccadeExperiment::Update(float dt)
 {
     m_phaseTimer += dt;
+    glm::vec2 gazeSample;
+#ifdef INCLUDE_PUPIL
+    gazeSample = glm::vec2(0.0f, 0.0f); // Replace with actual pupil data later
+#else
+    gazeSample = (m_target->getPositionNormalized() + glm::vec2(MyRandom::Float(-0.05f, 0.05f), MyRandom::Float(-0.05f, 0.05f)));
+    gazeSample = normToAngle(gazeSample);
+#endif
+
     switch (m_phase)
     {
-    case ExperimentPhase::FIRST_CLIP:
+    case ExperimentPhase::FOVEAFLEX:
+    case (ExperimentPhase::FIXED):
+        gazeHistory.push_back(gazeSample);
+        if (gazeHistory.size() > GAZE_HISTORY_SIZE)
+            gazeHistory.pop_front();
+
+        if (gazeHistory.size() == GAZE_HISTORY_SIZE)
+            trueGazePosition = angleToNorm(gazePredictor->predict(gazeHistory));
+        if (m_phase == ExperimentPhase::FOVEAFLEX)
+            foveaflex->update(m_target->getPositionNormalized(), trueGazePosition);
         if (m_phaseTimer >= m_saccadeTime && !m_saccadeDone)
         {
-            std::cout << "Saccade!\n";
             m_target->RandomizePosition();
             m_saccadeDone = true;
         }
 
         if (m_phaseTimer >= m_clipTime)
         {
-            m_phase = ExperimentPhase::PAUSE;
+            m_previousPhase = m_phase;
+
+            if (isSecondClip)
+                m_phase = ExperimentPhase::RESPONSE;
+            else
+                m_phase = ExperimentPhase::PAUSE;
             m_phaseTimer = 0.0f;
         }
-        m_previousPhase = ExperimentPhase::FIRST_CLIP;
         break;
 
     case ExperimentPhase::PAUSE:
         if (m_phaseTimer >= m_pauseTime)
         {
-            m_phase = ExperimentPhase::SECOND_CLIP;
-            m_phaseTimer = 0.0f;
             m_phaseTimer = 0.0f;
             m_saccadeDone = false;
             m_target->SetToCenter();
+            gazeHistory.clear();
+            if (m_previousPhase == ExperimentPhase::FIXED)
+                m_phase = ExperimentPhase::FOVEAFLEX;
+            else
+                m_phase = ExperimentPhase::FIXED;
+            m_previousPhase = ExperimentPhase::PAUSE;
+            isSecondClip = true;
         }
-        m_previousPhase = ExperimentPhase::PAUSE;
-        break;
 
-    case ExperimentPhase::SECOND_CLIP:
-
-        if (m_phaseTimer >= m_saccadeTime && !m_saccadeDone)
-        {
-            m_target->RandomizePosition();
-            m_saccadeDone = true;
-        }
-        if (m_phaseTimer >= m_clipTime)
-        {
-            m_phase = ExperimentPhase::RESPONSE;
-            m_phaseTimer = 0.0f;
-        }
-        m_previousPhase = ExperimentPhase::SECOND_CLIP;
         break;
 
     case ExperimentPhase::RESPONSE:
         m_previousPhase = ExperimentPhase::RESPONSE;
         break;
+    default:
+        break;
     }
-    // m_target->SetToCenter();
 }
 
 void SaccadeExperiment::NextTrial(int chosenConfig)
@@ -97,10 +111,12 @@ void SaccadeExperiment::NextTrial(int chosenConfig)
         return;
     }
 
-    m_phase = ExperimentPhase::FIRST_CLIP;
     m_phaseTimer = 0.0f;
-    // isFirstTrial = true;
     m_saccadeDone = false;
+    m_phase = MyRandom::RandomPhase();
+    foveaflex->changeConfig(m_trials[m_currentTrial]);
+    isSecondClip = false;
+    gazeHistory.clear();
 }
 
 void SaccadeExperiment::SaveResultsCsv() const
@@ -109,7 +125,7 @@ void SaccadeExperiment::SaveResultsCsv() const
     file << "trial, radiusA, radiusB, chosen\n";
     for (size_t i = 0; i < m_results.size(); ++i)
     {
-        file << i << "," << round(normRadiusToAngle(m_trials[i].first.innerRadius)) << "," << round(normRadiusToAngle(m_trials[i].second.innerRadius)) << "," << m_results[i] << "\n";
+        file << i << "," << round(normRadiusToAngle(m_trials[i].innerRadius)) << "," << round(normRadiusToAngle(m_trials[i].outerRadius)) << "," << m_results[i] << "\n";
     }
 }
 int SaccadeExperiment::GetCurrentTrial()
@@ -141,10 +157,15 @@ bool SaccadeExperiment::IsCompleted()
 
 float SaccadeExperiment::getCurrentRadius()
 {
-    if (m_phase == ExperimentPhase::FIRST_CLIP)
-        return m_trials[m_currentTrial].first.innerRadius;
-    else if (m_phase == ExperimentPhase::SECOND_CLIP)
-        return m_trials[m_currentTrial].second.innerRadius;
+    if (m_phase == ExperimentPhase::FIXED)
+        return m_trials[m_currentTrial].innerRadius;
+    else if (m_phase == ExperimentPhase::FOVEAFLEX)
+        return foveaflex->getCurrentRadius();
     else
         return 0.0f;
+}
+
+glm::vec2 SaccadeExperiment::getTrueGazePosition()
+{
+    return trueGazePosition;
 }

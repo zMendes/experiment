@@ -1,6 +1,7 @@
 #pragma once
 #include <random>
 #include <algorithm>
+#include "experiment.h"
 
 class MyRandom
 {
@@ -20,6 +21,14 @@ public:
     {
         std::uniform_int_distribution<int> dist(min, max);
         return dist(engine());
+    }
+
+    static ExperimentPhase RandomPhase()
+    {
+        // Randomly select between FIXED and FOVEAFLEX, excluding PAUSE and RESPONSE
+        std::uniform_int_distribution<int> dist(0, 1);
+        int phaseIndex = dist(engine());
+        return static_cast<ExperimentPhase>(phaseIndex);
     }
 
     template<typename T>

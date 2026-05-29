@@ -3,16 +3,15 @@
 
 #include <vector>
 #include <string>
-#include <utility>
 #include <onnxruntime/onnxruntime_cxx_api.h>
 #include <deque>
+#include <glm/glm.hpp>
 
 class GazePredictor
 {
 public:
-    GazePredictor(const std::string& model_path);
-    std::pair<float, float> predict(const std::deque<std::array<float, 2>> &history);
-
+    GazePredictor(const std::string &model_path);
+    glm::vec2 predict(const std::deque<glm::vec2> &history);
 
 private:
     Ort::Env env;
@@ -21,6 +20,6 @@ private:
     Ort::MemoryInfo memory_info;
 
     std::array<int64_t, 3> input_shape;
-    const char* input_names[1];
-    const char* output_names[1];
+    const char *input_names[1];
+    const char *output_names[1];
 };

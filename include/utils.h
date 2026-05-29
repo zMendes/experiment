@@ -19,7 +19,8 @@ typedef struct
 
 float deg2rad(float deg);
 float angleToNormRadius(float deg);
-float normToAngle(float norm_x, float norm_y);
+glm::vec2 angleToNorm(glm::vec2 angle);
+glm::vec2 normToAngle(glm::vec2 normPos);
 float normRadiusToAngle(float norm_radius);
 unsigned int loadTexture(char const *path);
 std::vector<std::string> getTexturesInDirectory(const std::string &directory);

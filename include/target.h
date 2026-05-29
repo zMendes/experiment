@@ -12,6 +12,7 @@ public:
     void RandomizePosition();
     void SetToCenter();
     glm::vec2 getPosition();
+    glm::vec2 getPositionNormalized();
 
 private:
     void Init();

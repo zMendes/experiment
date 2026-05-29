@@ -10,8 +10,8 @@
 #include "fovdots_scene.h"
 #include "utils.h"
 #include "my_random.h"
-#include "fixation_experiment.h"
 #include "saccade_experiment.h"
+#include "foveaflex.h"
 
 FovdotsScene::FovdotsScene(int argc, char **argv, std::string texture_path, bool isMultipleTextures)
     : m_argc(argc),
@@ -32,10 +32,7 @@ FovdotsScene::FovdotsScene(int argc, char **argv, std::string texture_path, bool
     if (argc > 1)
     {
         std::string experiment_type = argv[1];
-        if (experiment_type == "fixation" || experiment_type == "0")
-            m_experiment = new FixationExperiment(m_target, RADII_VECTOR);
-        else if (experiment_type == "saccade" || experiment_type == "1")
-            m_experiment = new SaccadeExperiment(m_target, RADII_VECTOR);
+        m_experiment = new SaccadeExperiment(m_target, RADII_VECTOR);
         return;
     }
     std::cerr << "No experiment type specified. Please specify 'fixation' or 'saccade' as a command line argument." << std::endl;
@@ -142,7 +139,7 @@ void FovdotsScene::OnRender()
     if (m_experiment->ShouldDrawScene() && currentRadius > 0)
     {
         // HIGH RES PASS
-        gaze = m_target->getPosition() / glm::vec2(SCR_WIDTH, SCR_HEIGHT);
+        gaze = m_experiment->getTrueGazePosition();
         glBindFramebuffer(GL_FRAMEBUFFER, m_fboHigh);
         glViewport(0, 0, m_screenWidth, m_screenHeight);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
