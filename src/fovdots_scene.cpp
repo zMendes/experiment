@@ -209,7 +209,7 @@ void FovdotsScene::OnRender()
         glBindVertexArray(m_contentVAO);
         glDrawArrays(GL_TRIANGLES, 0, 6);
         m_cross_shader->use();
-        m_target->Draw(*m_cross_shader);
+        m_target->draw(*m_cross_shader);
     }
     else if (m_experiment->ShouldDrawScene())
     {
@@ -225,7 +225,7 @@ void FovdotsScene::OnRender()
         glBindVertexArray(m_contentVAO);
         glDrawArrays(GL_TRIANGLES, 0, 6);
         m_cross_shader->use();
-        m_target->Draw(*m_cross_shader);
+        m_target->draw(*m_cross_shader);
     }
 
     if (m_experiment->IsResponse())

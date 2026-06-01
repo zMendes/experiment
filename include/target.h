@@ -8,18 +8,25 @@ class Target
 {
 public:
     Target(float size);
-    void Draw(Shader &shader);
-    void RandomizePosition();
-    void SetToCenter();
+    void draw(Shader &shader);
+    void getTwoRandomPositions();
+    void setToCenter();
     glm::vec2 getPosition();
     glm::vec2 getPositionNormalized();
+    glm::vec2 getNextPositionNormalized();
+    void setShowArrow(bool show);
+    void toNextPosition();
 
 private:
-    void Init();
+    void init();
 
 private:
     unsigned int VAO, VBO;
+    unsigned int arrowVAO, arrowVBO;
     float m_size;
-    glm::vec2 position;
+    glm::vec2 position, nextPosition;
+    bool hasNextPosition = false;
     glm::mat4 projection;
+    bool showArrow = false;
+
 };

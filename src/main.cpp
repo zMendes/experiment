@@ -23,7 +23,7 @@
 
 int main(int argc, char **argv)
 {
-    Engine engine(SCR_WIDTH, SCR_HEIGHT, "VRS Engine");
+    Engine engine(SCR_WIDTH, SCR_HEIGHT, "Experiment");
 
     engine.Run(std::make_unique<FovdotsScene>(argc, argv, "/home/loe/foveaflex/fovdots_reference_rotated/", true));
 

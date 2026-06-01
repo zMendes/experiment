@@ -9,10 +9,10 @@
 Target::Target(float size)
     : m_size(size)
 {
-    Init();
+    init();
 }
 
-void Target::Init()
+void Target::init()
 {
     float s = m_size;
 
@@ -24,41 +24,55 @@ void Target::Init()
         0.0f, -s,
         0.0f, s};
 
+    float arrowVertices[] = {// simple triangle
+                             -s / 2, 0.0f,
+                             0.0f, s * 2.0f,
+                             s / 2, 0};
+
     glGenVertexArrays(1, &VAO);
     glGenBuffers(1, &VBO);
 
+    glGenVertexArrays(1, &arrowVAO);
+    glGenBuffers(1, &arrowVBO);
+
+    // cross
     glBindVertexArray(VAO);
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
     glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), (void *)0);
     glEnableVertexAttribArray(0);
-    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE,
-                          2 * sizeof(float), (void *)0);
 
-    glBindVertexArray(0);
+    // arrow
+    glBindVertexArray(arrowVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, arrowVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(arrowVertices), arrowVertices, GL_STATIC_DRAW);
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), (void *)0);
+    glEnableVertexAttribArray(0);
 
     projection = glm::ortho(
         0.0f, (float)SCR_WIDTH,
         0.0f, (float)SCR_HEIGHT);
 }
 
-void Target::RandomizePosition()
+void Target::getTwoRandomPositions()
 {
-    glm::vec2 newPos = glm::vec2(MyRandom::Int(0, SCR_WIDTH - 1), MyRandom::Int(0, SCR_HEIGHT - 1));
+    position = glm::vec2(MyRandom::Int(0, SCR_WIDTH - 1), MyRandom::Int(0, SCR_HEIGHT - 1));
+    nextPosition = glm::vec2(MyRandom::Int(0, SCR_WIDTH - 1), MyRandom::Int(0, SCR_HEIGHT - 1));
     float minDistPx = angleToNormRadius(2.0f) * std::min(SCR_WIDTH, SCR_HEIGHT);
-    while (glm::distance(newPos, position) < minDistPx)
+
+    while (glm::distance(position, nextPosition) < minDistPx)
     {
-        newPos = glm::vec2(MyRandom::Int(0, SCR_WIDTH - 1), MyRandom::Int(0, SCR_HEIGHT - 1));
+        nextPosition = glm::vec2(MyRandom::Int(0, SCR_WIDTH - 1), MyRandom::Int(0, SCR_HEIGHT - 1));
     }
-    position = newPos;
+    hasNextPosition = true;
 }
 
-void Target::SetToCenter()
+void Target::setToCenter()
 {
     position = glm::vec2(SCR_WIDTH / 2.0f, SCR_HEIGHT / 2.0f);
 }
 
-void Target::Draw(Shader &shader)
+void Target::draw(Shader &shader)
 {
     shader.use();
     shader.setVec3("color", glm::vec3(1.0f, 0.0f, 0.0f));
@@ -70,6 +84,30 @@ void Target::Draw(Shader &shader)
     glLineWidth(3.0f);
     glBindVertexArray(VAO);
     glDrawArrays(GL_LINES, 0, 4);
+
+    if (hasNextPosition && showArrow)
+    {
+        glm::vec2 delta = nextPosition - position;
+        float len = glm::length(delta);
+        glm::vec2 dir = delta / len;
+        glm::vec2 perp(-dir.y, dir.x);
+
+        if (perp.y < 0.0f)
+            perp = -perp;
+
+        glm::vec2 arrowPos = position + dir * (m_size * 1.5f) + perp * (m_size * 1.2f);
+
+        glm::vec2 arrowDir = nextPosition - arrowPos;
+        float angle = std::atan2(arrowDir.y, arrowDir.x) - glm::half_pi<float>();
+
+        glm::mat4 model(1.0f);
+        model = glm::translate(model, glm::vec3(arrowPos, 0.0f));
+        model = glm::rotate(model, angle, glm::vec3(0.0f, 0.0f, 1.0f));
+        shader.setVec3("color", glm::vec3(1.0f, 0.5f, 0.5f));
+        shader.setMat4("model", model);
+        glBindVertexArray(arrowVAO);
+        glDrawArrays(GL_TRIANGLES, 0, 3);
+    }
 }
 
 glm::vec2 Target::getPosition()
@@ -80,4 +118,21 @@ glm::vec2 Target::getPosition()
 glm::vec2 Target::getPositionNormalized()
 {
     return position / glm::vec2(SCR_WIDTH, SCR_HEIGHT);
+}
+
+glm::vec2 Target::getNextPositionNormalized()
+{
+    return nextPosition / glm::vec2(SCR_WIDTH, SCR_HEIGHT);
+}
+
+void Target::toNextPosition()
+{
+    position = nextPosition;
+    nextPosition = glm::vec2(0.0f, 0.0f);
+    hasNextPosition = false;
+}
+
+void Target::setShowArrow(bool show)
+{
+    showArrow = show;
 }

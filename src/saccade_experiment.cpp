@@ -23,7 +23,7 @@ SaccadeExperiment::SaccadeExperiment(Target *target, const std::vector<float> &r
     }
     MyRandom::Shuffle(m_trials);
     std::cout << "Generated " << m_trials.size() << " trials.\n";
-    m_target->SetToCenter();
+    m_target->getTwoRandomPositions();
     m_phase = MyRandom::RandomPhase();
     foveaflex = new FoveaFlex(m_trials[0]);
     gazePredictor = std::unique_ptr<GazePredictor>(new GazePredictor("../gaze_models/predictor.onnx"));
@@ -37,7 +37,7 @@ void SaccadeExperiment::Update(float dt)
 #ifdef INCLUDE_PUPIL
     gazeSample = glm::vec2(0.0f, 0.0f); // Replace with actual pupil data later
 #else
-    gazeSample = (m_target->getPositionNormalized() + glm::vec2(MyRandom::Float(-0.05f, 0.05f), MyRandom::Float(-0.05f, 0.05f)));
+    gazeSample = (m_target->getPositionNormalized() + glm::vec2(MyRandom::Float(-0.02f, 0.02f), MyRandom::Float(-0.02f, 0.02f)));
     gazeSample = normToAngle(gazeSample);
 #endif
 
@@ -51,11 +51,15 @@ void SaccadeExperiment::Update(float dt)
 
         if (gazeHistory.size() == GAZE_HISTORY_SIZE)
             trueGazePosition = angleToNorm(gazePredictor->predict(gazeHistory));
+        if (m_showSaccadeDirTime < m_phaseTimer && m_phaseTimer < m_saccadeTime)
+            m_target->setShowArrow(true);
+        else
+            m_target->setShowArrow(false);
         if (m_phase == ExperimentPhase::FOVEAFLEX)
             foveaflex->update(m_target->getPositionNormalized(), trueGazePosition);
         if (m_phaseTimer >= m_saccadeTime && !m_saccadeDone)
         {
-            m_target->RandomizePosition();
+            m_target->toNextPosition();
             m_saccadeDone = true;
         }
 
@@ -76,7 +80,7 @@ void SaccadeExperiment::Update(float dt)
         {
             m_phaseTimer = 0.0f;
             m_saccadeDone = false;
-            m_target->SetToCenter();
+            m_target->getTwoRandomPositions();
             gazeHistory.clear();
             if (m_previousPhase == ExperimentPhase::FIXED)
                 m_phase = ExperimentPhase::FOVEAFLEX;
@@ -113,6 +117,7 @@ void SaccadeExperiment::NextTrial(int chosenConfig)
 
     m_phaseTimer = 0.0f;
     m_saccadeDone = false;
+    m_target->getTwoRandomPositions();
     m_phase = MyRandom::RandomPhase();
     foveaflex->changeConfig(m_trials[m_currentTrial]);
     isSecondClip = false;
