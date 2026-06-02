@@ -236,7 +236,7 @@ void FovdotsScene::OnRender()
         glViewport(0, 0, m_screenWidth, m_screenHeight);
         glClearColor(1.f, 1.f, 1.f, 1.f);
         m_screenShader->setBool("showShading", m_showShading);
-        std::string prompt = "Which was clearer? (1) Config A or (2) Config B";
+        std::string prompt = "Which was clearer?\n(1) Config A\n(2) Config B";
         text->Render(prompt, 50.0f, m_screenHeight - 100.0f, 1.0f, glm::vec3(0.0f, 0.0f, 0.0f), m_screenWidth, m_screenHeight);
 
         std::string count = std::to_string(m_experiment->GetCurrentTrial() + 1) + "/" + std::to_string(m_experiment->GetTotalTrials());

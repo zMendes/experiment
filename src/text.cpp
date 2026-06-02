@@ -12,9 +12,9 @@ Text::~Text()
     Shutdown();
 }
 
-bool Text::Init(const std::string& fontPath,
-                const std::string& vertexShaderPath,
-                const std::string& fragmentShaderPath,
+bool Text::Init(const std::string &fontPath,
+                const std::string &vertexShaderPath,
+                const std::string &fragmentShaderPath,
                 unsigned int fontSize)
 {
     m_shader = new Shader(vertexShaderPath.c_str(), fragmentShaderPath.c_str());
@@ -59,8 +59,7 @@ bool Text::Init(const std::string& fontPath,
             0,
             GL_RED,
             GL_UNSIGNED_BYTE,
-            face->glyph->bitmap.buffer
-        );
+            face->glyph->bitmap.buffer);
 
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
@@ -71,8 +70,7 @@ bool Text::Init(const std::string& fontPath,
             texture,
             glm::ivec2(face->glyph->bitmap.width, face->glyph->bitmap.rows),
             glm::ivec2(face->glyph->bitmap_left, face->glyph->bitmap_top),
-            static_cast<unsigned int>(face->glyph->advance.x)
-        };
+            static_cast<unsigned int>(face->glyph->advance.x)};
 
         m_characters.insert(std::pair<char, Character>(c, character));
     }
@@ -89,7 +87,7 @@ bool Text::Init(const std::string& fontPath,
     glBufferData(GL_ARRAY_BUFFER, sizeof(float) * 6 * 4, nullptr, GL_DYNAMIC_DRAW);
 
     glEnableVertexAttribArray(0);
-    glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)0);
+    glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void *)0);
 
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glBindVertexArray(0);
@@ -100,11 +98,11 @@ bool Text::Init(const std::string& fontPath,
     return true;
 }
 
-void Text::Render(const std::string& text,
+void Text::Render(const std::string &text,
                   float x,
                   float y,
                   float scale,
-                  const glm::vec3& color,
+                  const glm::vec3 &color,
                   int screenWidth,
                   int screenHeight)
 {
@@ -125,13 +123,21 @@ void Text::Render(const std::string& text,
 
     glBindVertexArray(m_VAO);
 
+    float startX = x;
     for (auto c = text.begin(); c != text.end(); ++c)
     {
+        if (*c == '\n')
+        {
+            x = startX;
+            y -= 48.0f * scale;
+            continue;
+        }
+
         auto it = m_characters.find(*c);
         if (it == m_characters.end())
             continue;
 
-        const Character& ch = it->second;
+        const Character &ch = it->second;
 
         float xpos = x + ch.Bearing.x * scale;
         float ypos = y - (ch.Size.y - ch.Bearing.y) * scale;
@@ -139,14 +145,13 @@ void Text::Render(const std::string& text,
         float h = ch.Size.y * scale;
 
         float vertices[6][4] = {
-            { xpos,     ypos + h,   0.0f, 0.0f },
-            { xpos,     ypos,       0.0f, 1.0f },
-            { xpos + w, ypos,       1.0f, 1.0f },
+            {xpos, ypos + h, 0.0f, 0.0f},
+            {xpos, ypos, 0.0f, 1.0f},
+            {xpos + w, ypos, 1.0f, 1.0f},
 
-            { xpos,     ypos + h,   0.0f, 0.0f },
-            { xpos + w, ypos,       1.0f, 1.0f },
-            { xpos + w, ypos + h,   1.0f, 0.0f }
-        };
+            {xpos, ypos + h, 0.0f, 0.0f},
+            {xpos + w, ypos, 1.0f, 1.0f},
+            {xpos + w, ypos + h, 1.0f, 0.0f}};
 
         glBindTexture(GL_TEXTURE_2D, ch.TextureID);
 
@@ -177,7 +182,7 @@ void Text::Shutdown()
         m_VAO = 0;
     }
 
-    for (auto& kv : m_characters)
+    for (auto &kv : m_characters)
         glDeleteTextures(1, &kv.second.TextureID);
 
     m_characters.clear();

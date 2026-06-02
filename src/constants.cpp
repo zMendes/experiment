@@ -1,8 +1,8 @@
 #include "constants.h"
 #include <cmath>
 
-const unsigned int SCR_WIDTH = 1600;
-const unsigned int SCR_HEIGHT = 900;
+const unsigned int SCR_WIDTH = 1260;
+const unsigned int SCR_HEIGHT = 1080;
 
 const float DIAGONAL_IN_INCHES = 24.0f;
 
@@ -31,5 +31,5 @@ unsigned int GAZE_HISTORY_SIZE = 10;
 std::vector<float> RADII_VECTOR = {3.0f, 5.0f, 10.0f, 15.0f};
 std::vector<float> DROPOFF_PERCENTAGES = {0.1f, 0.2f, 0.4f};
 
-unsigned int FOV_MEDIUM_QUALITY = 4;
-unsigned int FOV_LOW_QUALITY = 8;
+unsigned int FOV_MEDIUM_QUALITY = 2;
+unsigned int FOV_LOW_QUALITY = 4;
