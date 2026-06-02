@@ -28,8 +28,8 @@ float BETA = 0.5;
 
 unsigned int GAZE_HISTORY_SIZE = 10;
 
-std::vector<float> RADII_VECTOR = {4.0f, 8.0f, 12.0f};
-std::vector<float> DROPOFF_PERCENTAGES = {0.5f, 0.7f, 0.9f};
+std::vector<float> RADII_VECTOR = {3.0f, 5.0f, 10.0f, 15.0f};
+std::vector<float> DROPOFF_PERCENTAGES = {0.1f, 0.2f, 0.4f};
 
-unsigned int FOV_MEDIUM_QUALITY = 8;
-unsigned int FOV_LOW_QUALITY = 16;
+unsigned int FOV_MEDIUM_QUALITY = 4;
+unsigned int FOV_LOW_QUALITY = 8;

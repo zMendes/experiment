@@ -84,7 +84,6 @@ void Target::draw(Shader &shader)
     glLineWidth(3.0f);
     glBindVertexArray(VAO);
     glDrawArrays(GL_LINES, 0, 4);
-
     if (hasNextPosition && showArrow)
     {
         glm::vec2 delta = nextPosition - position;

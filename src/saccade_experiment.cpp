@@ -37,7 +37,7 @@ void SaccadeExperiment::Update(float dt)
 #ifdef INCLUDE_PUPIL
     gazeSample = glm::vec2(0.0f, 0.0f); // Replace with actual pupil data later
 #else
-    gazeSample = (m_target->getPositionNormalized() + glm::vec2(MyRandom::Float(-0.02f, 0.02f), MyRandom::Float(-0.02f, 0.02f)));
+    gazeSample = m_target->getPositionNormalized();
     gazeSample = normToAngle(gazeSample);
 #endif
 

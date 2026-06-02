@@ -63,8 +63,6 @@ private:
     float m_posY = 0.5f;
 
     bool m_showShading = false;
-    bool isCursorEnabled = false;
-    bool firstMouse = true;
     float lastX = 0.0f;
     float lastY = 0.0f;
 

@@ -334,32 +334,8 @@ void FovdotsScene::key_callback(GLFWwindow *window, int key, int scancode, int a
 }
 void FovdotsScene::mouse_callback(GLFWwindow *window, double xpos, double ypos)
 {
-    const float sensitivity = 0.3f;
-    if (!isCursorEnabled)
-    {
-        float xoffset_fov = ((xpos / SCR_WIDTH) - m_posX) * sensitivity;
-        float yoffset_fov = ((1 - ypos / SCR_HEIGHT) - m_posY) * sensitivity;
-        m_posX += xoffset_fov;
-        m_posY += yoffset_fov;
-        m_posX = std::clamp(m_posX, 0.f, 1.f);
-        m_posY = std::clamp(m_posY, 0.f, 1.f);
-        return;
-    }
-    if (firstMouse)
-    {
-        lastX = xpos;
-        lastY = ypos;
-        firstMouse = false;
-    }
-
-    float xoffset = xpos - lastX;
-    float yoffset = lastY - ypos;
-    lastX = xpos;
-    lastY = ypos;
-    xoffset *= sensitivity;
-    yoffset *= sensitivity;
-
-    m_camera.ProcessMouseMovement(xoffset, yoffset);
+    m_posX = (float)xpos / m_screenWidth;
+    m_posY = 1.0f - (float)ypos / m_screenHeight;
 }
 
 void FovdotsScene::framebuffer_size_callback(GLFWwindow *window, int width, int height)
