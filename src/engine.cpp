@@ -29,10 +29,14 @@ bool Engine::InitGLFW()
         return false;
     }
 
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
     glfwWindowHint(GLFW_DECORATED, GLFW_FALSE);
+    
+
+    glfwSetErrorCallback(Engine::glfwError_callback);
+
 
     m_window = glfwCreateWindow(m_width, m_height, m_title, nullptr, nullptr);
     if (!m_window)
@@ -46,6 +50,10 @@ bool Engine::InitGLFW()
     glfwSwapInterval(0); // uncapped FPS
 
     return true;
+}
+
+void Engine::glfwError_callback(int error, const char* description) {
+    std::cerr << "GLFW Error (" << error << "): " << description << std::endl;
 }
 
 bool Engine::InitGLAD()

@@ -101,9 +101,8 @@ void FovdotsScene::OnInit(SceneContext &ctx)
     fovQualityMedium = FOV_MEDIUM_QUALITY;
     InitFramebuffers();
 
-    std::string font_name = "/usr/share/fonts/liberation/LiberationMono-Bold.ttf";
     text = new Text();
-    text->Init(font_name, "../shaders/text.vs", "../shaders/text.fs", 48);
+    text->Init(FONT_PATH, "../shaders/text.vs", "../shaders/text.fs", 48);
 }
 
 void FovdotsScene::OnUpdate(float dt)

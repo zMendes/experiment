@@ -1,5 +1,5 @@
 
-#version 460 core
+#version 330 core
 layout (location = 0) in vec2 aPos;
 
 uniform mat4 model;
