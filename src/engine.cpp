@@ -23,6 +23,8 @@ Engine::~Engine()
 
 bool Engine::InitGLFW()
 {
+    glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_X11);
+
     if (!glfwInit())
     {
         std::cerr << "Failed to initialize GLFW\n";
@@ -33,10 +35,7 @@ bool Engine::InitGLFW()
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
     glfwWindowHint(GLFW_DECORATED, GLFW_FALSE);
-    
-
     glfwSetErrorCallback(Engine::glfwError_callback);
-
 
     m_window = glfwCreateWindow(m_width, m_height, m_title, nullptr, nullptr);
     if (!m_window)
@@ -52,7 +51,8 @@ bool Engine::InitGLFW()
     return true;
 }
 
-void Engine::glfwError_callback(int error, const char* description) {
+void Engine::glfwError_callback(int error, const char *description)
+{
     std::cerr << "GLFW Error (" << error << "): " << description << std::endl;
 }
 

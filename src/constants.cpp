@@ -1,7 +1,7 @@
 #include "constants.h"
 #include <cmath>
 
-const unsigned int SCR_WIDTH = 1260;
+const unsigned int SCR_WIDTH = 1920;
 const unsigned int SCR_HEIGHT = 1080;
 
 const std::string FONT_PATH = "/usr/share/fonts/truetype/liberation/LiberationMono-Bold.ttf";
@@ -30,8 +30,8 @@ float BETA = 0.5;
 
 unsigned int GAZE_HISTORY_SIZE = 10;
 
-std::vector<float> RADII_VECTOR = {3.0f, 5.0f, 10.0f, 15.0f};
-std::vector<float> DROPOFF_PERCENTAGES = {0.1f, 0.2f, 0.4f};
+std::vector<float> RADII_VECTOR = {3.0f, 6.0f, 12.0f};
+std::vector<float> DROPOFF_PERCENTAGES = {0.2f, 0.4f, 0.8f};
 
 unsigned int FOV_MEDIUM_QUALITY = 2;
 unsigned int FOV_LOW_QUALITY = 4;

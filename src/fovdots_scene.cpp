@@ -25,7 +25,7 @@ FovdotsScene::FovdotsScene(int argc, char **argv, std::string texture_path, bool
 {
 
     // Experiment trial data
-    int maxRadius = (int)std::ceil(angleToNormRadius(*std::max_element(RADII_VECTOR.begin(), RADII_VECTOR.end())) * SCR_WIDTH);
+    int maxRadius = (int)std::ceil(angleToNormRadius(*std::max_element(RADII_VECTOR.begin(), RADII_VECTOR.end())) * m_screenWidth);
     m_maxInnerRadius = maxRadius;
     m_maxMiddleRadius = maxRadius * 2;
     m_target = new Target(13.0f);
@@ -148,7 +148,7 @@ void FovdotsScene::OnRender()
         glBindTexture(GL_TEXTURE_2D, m_currentTexture);
         m_shader->setInt("contentTexture", 0);
         glEnable(GL_SCISSOR_TEST);
-        glScissor((int)(gaze.x * SCR_WIDTH - currentRadius), (int)(gaze.y * SCR_HEIGHT - currentRadius), 2 * currentRadius, 2 * currentRadius);
+        glScissor((int)(gaze.x * m_screenWidth - currentRadius), (int)(gaze.y * m_screenHeight - currentRadius), 2 * currentRadius, 2 * currentRadius);
         glDrawArrays(GL_TRIANGLES, 0, 6);
         glDisable(GL_SCISSOR_TEST);
 
@@ -187,7 +187,7 @@ void FovdotsScene::OnRender()
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
         glDisable(GL_DEPTH_TEST);
         glViewport(0, 0, m_screenWidth, m_screenHeight);
-        glClearColor(0.f, 0.f, 0.f, 1.f); // or whatever background you want
+        glClearColor(0.f, 0.8f, 0.f, 1.f); // or whatever background you want
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         m_compositeShader->use();
