@@ -4,7 +4,7 @@
 const unsigned int SCR_WIDTH = 1920;
 const unsigned int SCR_HEIGHT = 1080;
 
-const std::string FONT_PATH = "/usr/share/fonts/truetype/liberation/LiberationMono-Bold.ttf";
+const std::string FONT_PATH = "/usr/share/fonts/liberation/LiberationMono-Bold.ttf";
 
 const float DIAGONAL_IN_INCHES = 24.0f;
 

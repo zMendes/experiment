@@ -18,10 +18,10 @@ typedef struct
 } Gaze;
 
 float deg2rad(float deg);
-float angleToNormRadius(float deg);
+glm::vec2 angleToNormRadius(float deg);
 glm::vec2 angleToNorm(glm::vec2 angle);
 glm::vec2 normToAngle(glm::vec2 normPos);
-float normRadiusToAngle(float norm_radius);
+float normRadiusToAngle(glm::vec2 norm_radius);
 unsigned int loadTexture(char const *path);
 std::vector<std::string> getTexturesInDirectory(const std::string &directory);
 void createFramebuffers(unsigned int &fbo, unsigned int &texture, unsigned int &rbo, int width, int height);

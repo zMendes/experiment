@@ -15,7 +15,7 @@ public:
     virtual bool ShouldDrawTarget() { return false; }
     virtual bool IsResponse() { return false; }
     virtual bool IsCompleted() { return false; }
-    virtual float getCurrentRadius() { return 0.0f; }
+    virtual glm::vec2 getCurrentRadius() { return {0.0f, 0.0f}; }
     virtual glm::vec2 getTrueGazePosition() { return {0.0f, 0.0f}; }
 };
 

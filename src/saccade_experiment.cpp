@@ -160,14 +160,14 @@ bool SaccadeExperiment::IsCompleted()
     return m_currentTrial >= static_cast<int>(m_trials.size());
 }
 
-float SaccadeExperiment::getCurrentRadius()
+glm::vec2 SaccadeExperiment::getCurrentRadius()
 {
     if (m_phase == ExperimentPhase::FIXED)
         return m_trials[m_currentTrial].innerRadius;
     else if (m_phase == ExperimentPhase::FOVEAFLEX)
         return foveaflex->getCurrentRadius();
     else
-        return 0.0f;
+        return glm::vec2(0.0f, 0.0f);
 }
 
 glm::vec2 SaccadeExperiment::getTrueGazePosition()

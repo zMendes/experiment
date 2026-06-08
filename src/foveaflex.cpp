@@ -20,11 +20,16 @@ void FoveaFlex::update(glm::vec2 gazePos, glm::vec2 predictedPos)
 void FoveaFlex::updateRadius()
 {
     float errorFactor = alpha * currentError + beta * deltaError;
-    currentRadius = maxRadius + errorFactor;
-    currentRadius = std::max(std::min(currentRadius, maxRadius), maxRadius * (1 - percentageDecrease));
-}
 
-float FoveaFlex::getCurrentRadius()
+    float scale = 1.0f + errorFactor;
+
+    currentRadius = maxRadius * scale;
+    currentRadius = glm::clamp(
+        maxRadius * scale,
+        maxRadius * (1.0f - percentageDecrease),
+        maxRadius);
+}
+glm::vec2 FoveaFlex::getCurrentRadius()
 {
     return currentRadius;
 }

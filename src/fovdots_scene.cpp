@@ -25,9 +25,6 @@ FovdotsScene::FovdotsScene(int argc, char **argv, std::string texture_path, bool
 {
 
     // Experiment trial data
-    int maxRadius = (int)std::ceil(angleToNormRadius(*std::max_element(RADII_VECTOR.begin(), RADII_VECTOR.end())) * m_screenWidth);
-    m_maxInnerRadius = maxRadius;
-    m_maxMiddleRadius = maxRadius * 2;
     m_target = new Target(13.0f);
     if (argc > 1)
     {
@@ -122,7 +119,7 @@ void FovdotsScene::OnUpdate(float dt)
 void FovdotsScene::OnRender()
 {
     glm::vec2 gaze;
-    float currentRadius = m_experiment->getCurrentRadius() * m_screenWidth;
+    glm::vec2 currentRadius = m_experiment->getCurrentRadius() * glm::vec2(m_screenWidth, m_screenHeight);
     if (m_experiment->IsCompleted())
     {
         glfwSetWindowShouldClose(m_ctx.window, true);
@@ -135,7 +132,7 @@ void FovdotsScene::OnRender()
     glClearColor(1.f, 1.f, 1.f, 1.f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    if (m_experiment->ShouldDrawScene() && currentRadius > 0)
+    if (m_experiment->ShouldDrawScene() && currentRadius != glm::vec2(0.0f, 0.0f))
     {
         // HIGH RES PASS
         gaze = m_experiment->getTrueGazePosition();
@@ -148,7 +145,7 @@ void FovdotsScene::OnRender()
         glBindTexture(GL_TEXTURE_2D, m_currentTexture);
         m_shader->setInt("contentTexture", 0);
         glEnable(GL_SCISSOR_TEST);
-        glScissor((int)(gaze.x * m_screenWidth - currentRadius), (int)(gaze.y * m_screenHeight - currentRadius), 2 * currentRadius, 2 * currentRadius);
+        glScissor((int)(gaze.x * m_screenWidth - currentRadius.x), (int)(gaze.y * m_screenHeight - currentRadius.y), 2 * currentRadius.x, 2 * currentRadius.y);
         glDrawArrays(GL_TRIANGLES, 0, 6);
         glDisable(GL_SCISSOR_TEST);
 
@@ -164,12 +161,13 @@ void FovdotsScene::OnRender()
         float scale = 1.0f / fovQualityMedium;
         int centerX = (int)(gaze.x * m_screenWidth * scale);
         int centerY = (int)(gaze.y * m_screenHeight * scale);
-        int r = (int)(2 * currentRadius * scale);
+        int rx = (int)(2 * currentRadius.x * scale);
+        int ry = (int)(2 * currentRadius.y * scale);
         glScissor(
-            centerX - r,
-            centerY - r,
-            2 * r,
-            2 * r);
+            centerX - rx,
+            centerY - ry,
+            2 * rx,
+            2 * ry);
         glDrawArrays(GL_TRIANGLES, 0, 6);
         glDisable(GL_SCISSOR_TEST);
 
@@ -195,7 +193,7 @@ void FovdotsScene::OnRender()
         m_compositeShader->setInt("mediumTexture", 1);
         m_compositeShader->setInt("lowTexture", 2);
         m_compositeShader->setVec2("gaze", gaze);
-        m_compositeShader->setFloat("radius", currentRadius / float(m_screenWidth));
+        m_compositeShader->setVec2("radius", currentRadius / glm::vec2(m_screenWidth, m_screenHeight));
         m_compositeShader->setBool("showShading", m_showShading);
 
         glActiveTexture(GL_TEXTURE0);

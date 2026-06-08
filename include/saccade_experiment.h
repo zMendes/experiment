@@ -23,7 +23,7 @@ public:
     bool ShouldDrawTarget() override;
     bool IsResponse() override;
     bool IsCompleted() override;
-    float getCurrentRadius() override;
+    glm::vec2 getCurrentRadius() override;
     glm::vec2 getTrueGazePosition() override;
 
 private:

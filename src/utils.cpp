@@ -12,18 +12,15 @@ float deg2rad(float deg)
     return deg * 3.1415 / 180.0f;
 }
 
-float angleToNormRadius(float deg)
+glm::vec2 angleToNormRadius(float deg)
 {
-    float diagPx = std::sqrt(SCR_WIDTH * SCR_WIDTH + SCR_HEIGHT * SCR_HEIGHT);
-    float diagMM = DIAGONAL_IN_INCHES * 25.4f;
-    float pixelSizeMM = diagMM / diagPx;
-
-    float rad = deg2rad(deg);
+    float rad = glm::radians(deg);
     float sizeMM = 2.0f * DIST_MM * std::tan(rad / 2.0f);
-    float sizePx = sizeMM / pixelSizeMM;
 
-    float screenSizePx = std::min(SCR_WIDTH, SCR_HEIGHT);
-    return (sizePx / screenSizePx) / 2.0f; // radius
+    float normRadiusX = (sizeMM / SCR_WIDTH_MM) * 0.5f;
+    float normRadiusY = (sizeMM / SCR_HEIGHT_MM) * 0.5f;
+
+    return {normRadiusX, normRadiusY};
 }
 
 glm::vec2 angleToNorm(glm::vec2 anglePos)
@@ -50,18 +47,14 @@ glm::vec2 normToAngle(glm::vec2 normPos)
     return glm::vec2(angle_x, angle_y);
 }
 
-float normRadiusToAngle(float norm_radius)
+float normRadiusToAngle(glm::vec2 norm_radius)
 {
-    float screenSizePx = std::min(SCR_WIDTH, SCR_HEIGHT);
+    float radiusMMX = norm_radius.x * SCR_WIDTH_MM;
+    float radiusMMY = norm_radius.y * SCR_HEIGHT_MM;
 
-    float radius_px = norm_radius * screenSizePx;
+    float radiusMM = 0.5f * (radiusMMX + radiusMMY);
 
-    float px_per_mm = screenSizePx / SCR_HEIGHT_MM;
-
-    float radius_mm = radius_px / px_per_mm;
-
-    float rad = 2.0f * std::atan(radius_mm / DIST_MM);
-
+    float rad = 2.0f * std::atan(radiusMM / DIST_MM);
     return rad * (180.0f / M_PI);
 }
 

@@ -58,9 +58,10 @@ void Target::getTwoRandomPositions()
 {
     position = glm::vec2(MyRandom::Int(0, SCR_WIDTH - 1), MyRandom::Int(0, SCR_HEIGHT - 1));
     nextPosition = glm::vec2(MyRandom::Int(0, SCR_WIDTH - 1), MyRandom::Int(0, SCR_HEIGHT - 1));
-    float minDistPx = angleToNormRadius(2.0f) * std::min(SCR_WIDTH, SCR_HEIGHT);
+    glm::vec2 minDist = angleToNormRadius(2.0f) * glm::vec2(SCR_WIDTH, SCR_HEIGHT);
+    float minPossible = std::max(minDist.x, minDist.y);
 
-    while (glm::distance(position, nextPosition) < minDistPx)
+    while (glm::distance(position, nextPosition) < minPossible)
     {
         nextPosition = glm::vec2(MyRandom::Int(0, SCR_WIDTH - 1), MyRandom::Int(0, SCR_HEIGHT - 1));
     }
