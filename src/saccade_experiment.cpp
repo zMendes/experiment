@@ -26,7 +26,7 @@ SaccadeExperiment::SaccadeExperiment(Target *target, const std::vector<float> &r
     m_target->getTwoRandomPositions();
     m_phase = MyRandom::RandomPhase();
     foveaflex = new FoveaFlex(m_trials[0]);
-    gazePredictor = std::unique_ptr<GazePredictor>(new GazePredictor("../gaze_models/predictor.onnx"));
+    gazePredictor = std::unique_ptr<GazePredictor>(new GazePredictor(MODEL_PATH));
     gazeHistory = std::deque<glm::vec2>();
 }
 
@@ -106,7 +106,11 @@ void SaccadeExperiment::NextTrial(int chosenConfig)
     if (m_phase != ExperimentPhase::RESPONSE)
         return;
 
-    m_results.push_back(chosenConfig);
+    if (firstClipMode == ExperimentPhase::FIXED)
+        m_results.push_back(chosenConfig == 0 ? 0 : 1);
+    else
+        m_results.push_back(chosenConfig == 0 ? 1 : 0);
+
     m_currentTrial++;
 
     if (m_currentTrial >= static_cast<int>(m_trials.size()))
@@ -121,6 +125,7 @@ void SaccadeExperiment::NextTrial(int chosenConfig)
     m_target->getTwoRandomPositions();
     m_phase = MyRandom::RandomPhase();
     foveaflex->changeConfig(m_trials[m_currentTrial]);
+    firstClipMode = m_phase;
     isSecondClip = false;
     gazeHistory.clear();
 }
@@ -128,10 +133,10 @@ void SaccadeExperiment::NextTrial(int chosenConfig)
 void SaccadeExperiment::SaveResultsCsv() const
 {
     std::ofstream file("results.csv");
-    file << "trial, radiusA, radiusB, chosen\n";
+    file << "trial, radius, %dropoff, chosen\n";
     for (size_t i = 0; i < m_results.size(); ++i)
     {
-        file << i << "," << round(normRadiusToAngle(m_trials[i].innerRadius)) << "," << round(normRadiusToAngle(m_trials[i].outerRadius)) << "," << m_results[i] << "\n";
+        file << i << "," << round(normRadiusToAngle(m_trials[i].innerRadius)) << "," << round(m_trials[i].minRadiusPercentage * 100.0f) << "," << (m_results[i] == 0 ? "FIXED" : "FOVEAFLEX") << "\n";
     }
 }
 int SaccadeExperiment::GetCurrentTrial()

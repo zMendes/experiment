@@ -44,6 +44,7 @@ private:
 
     ExperimentPhase m_previousPhase = ExperimentPhase::RESPONSE;
     ExperimentPhase m_phase;
+    ExperimentPhase firstClipMode;
     float m_phaseTimer = 0.0f;
 
     FoveaFlex *foveaflex;

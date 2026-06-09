@@ -1,6 +1,6 @@
 # Compiler and flags
 CXX = g++
-CXXFLAGS = -Wall -Iinclude -Iexternal/include/ -I/usr/include/freetype2
+CXXFLAGS = -Wall -Iinclude -Iexternal/include/
 
 # Source files
 INCLUDE_PUPIL = 0
@@ -13,11 +13,16 @@ LIBS += -lonnxruntime -lmpi -lzmq
 endif
 
 # Output executable
+ifeq ($(OS),Windows_NT)
+OUT = build/experiment.exe
+LIBS = -lglfw3 -lassimp -lfreetype -lopengl32 -lgdi32
+CXXFLAGS += -I/ucrt64/include/freetype2
+LIBS += -Lexternal/lib/onnxruntime -l:onnxruntime.lib
+else
 OUT = build/experiment
-
-# Libraries
-LIBS = -lglfw -lassimp -lonnxruntime -lfreetype
-
+CXXFLAGS += -I/usr/include/freetype2
+LIBS = -lglfw -lassimp -lonnxruntime -lfreetype -lGL -ldl -lpthread
+endif
 
 # Rules
 all: $(OUT)

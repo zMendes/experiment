@@ -25,7 +25,7 @@ int main(int argc, char **argv)
 {
     Engine engine(SCR_WIDTH, SCR_HEIGHT, "Experiment");
 
-    engine.Run(std::make_unique<FovdotsScene>(argc, argv, "/home/loe/fovdots/content_11_ref/", true));
+    engine.Run(std::make_unique<FovdotsScene>(argc, argv, FOVDOTS_PATH, true));
 
     return 0;
 }

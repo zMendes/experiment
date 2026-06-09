@@ -6,7 +6,10 @@
 
 extern const unsigned int SCR_WIDTH;
 extern const unsigned int SCR_HEIGHT;
+
 extern const std::string FONT_PATH;
+extern const std::string MODEL_PATH;
+extern const std::string FOVDOTS_PATH;
 extern const float DIST_MM;
 extern const float SCR_WIDTH_MM;
 extern const float SCR_HEIGHT_MM;
