@@ -40,6 +40,7 @@ void SaccadeExperiment::Update(float dt)
     gazeSample = m_target->getPositionNormalized();
     gazeSample = normToAngle(gazeSample);
 #endif
+    trueGazePosition = gazeSample; // if there are less than 10 samples, use current
 
     switch (m_phase)
     {
