@@ -23,7 +23,7 @@ Engine::~Engine()
 
 bool Engine::InitGLFW()
 {
-    #ifdef __linux__
+    #ifdef GLFW_PLATFORM_X11
     glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_X11);
     #endif
     if (!glfwInit())
