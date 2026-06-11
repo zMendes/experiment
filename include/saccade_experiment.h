@@ -8,6 +8,7 @@
 #include "foveaflex.h"
 #include "gaze_predictor.h"
 #include <deque>
+#include "pupil.h"
 
 class SaccadeExperiment : public IExperiment
 {
@@ -51,4 +52,11 @@ private:
     std::unique_ptr<GazePredictor> gazePredictor;
     std::deque<glm::vec2> gazeHistory;
     glm::vec2 trueGazePosition;
+
+    //Pupil
+    #ifdef INCLUDE_PUPIL
+    std::unique_ptr<Pupil> pupil;
+    std::mutex gaze_mutex;
+    #endif
+
 };

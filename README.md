@@ -33,6 +33,8 @@ The project depends on:
 * Assimp
 * FreeType
 * ONNX Runtime
+* ZMQ (For Pupil connection)
+* msgpack (For Pupil connection)
 
 The required headers and libraries must be available to the compiler and linker.
 

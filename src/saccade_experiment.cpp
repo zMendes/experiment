@@ -28,17 +28,25 @@ SaccadeExperiment::SaccadeExperiment(Target *target, const std::vector<float> &r
     foveaflex = new FoveaFlex(m_trials[0]);
     gazePredictor = std::unique_ptr<GazePredictor>(new GazePredictor(MODEL_PATH));
     gazeHistory = std::deque<glm::vec2>();
+
+    #ifdef INCLUDE_PUPIL
+    std::cout << "PUPIL" << std::endl;
+    pupil = std::make_unique<Pupil>(gazeHistory, gaze_mutex);
+        if (!pupil->connect())
+            std::cout << "Pupil eye tracker failed to connect." << std::endl;
+    pupil->start();
+    #endif
+
 }
 
 void SaccadeExperiment::Update(float dt)
 {
     m_phaseTimer += dt;
     glm::vec2 gazeSample;
-#ifdef INCLUDE_PUPIL
-    gazeSample = glm::vec2(0.0f, 0.0f); // Replace with actual pupil data later
-#else
+#ifndef INCLUDE_PUPIL
     gazeSample = m_target->getPositionNormalized();
     gazeSample = normToAngle(gazeSample);
+    gazeHistory.push_back(gazeSample);
 #endif
     trueGazePosition = gazeSample; // if there are less than 10 samples, use current
 
@@ -46,12 +54,12 @@ void SaccadeExperiment::Update(float dt)
     {
     case ExperimentPhase::FOVEAFLEX:
     case (ExperimentPhase::FIXED):
-        gazeHistory.push_back(gazeSample);
         if (gazeHistory.size() > GAZE_HISTORY_SIZE)
             gazeHistory.pop_front();
 
         if (gazeHistory.size() == GAZE_HISTORY_SIZE)
-            trueGazePosition = angleToNorm(gazePredictor->predict(gazeHistory));
+            //trueGazePosition = angleToNorm(gazePredictor->predict(gazeHistory));
+            trueGazePosition = angleToNorm(gazeHistory.back());
         if (m_showSaccadeDirTime < m_phaseTimer && m_phaseTimer < m_saccadeTime)
             m_target->setShowArrow(true);
         else

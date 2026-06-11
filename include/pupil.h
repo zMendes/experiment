@@ -3,13 +3,13 @@
 #include <mutex>
 #include <atomic>
 #include <deque>
-#include <array>
+#include <glm/glm.hpp>
 #include <string>
 #include <zmq.hpp>
 
 class Pupil {
 public:
-    Pupil(std::deque<std::array<float, 2>>& gaze_history, std::mutex& mutex,
+    Pupil(std::deque<glm::vec2>& gaze_history, std::mutex& mutex,
           const std::string& host = "localhost", int request_port = 50020);
 
     bool connect();
@@ -26,5 +26,5 @@ private:
     std::string subscriber_address_;
     std::atomic<bool> should_run_;
     std::thread listen_thread_;
-    std::deque<std::array<float, 2>>& gaze_history_;
+    std::deque<glm::vec2>& gaze_history;
 };

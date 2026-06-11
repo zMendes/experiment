@@ -1,16 +1,8 @@
 # Compiler and flags
 CXX = g++
-CXXFLAGS = -Wall -Iinclude -Iexternal/include/
-
-# Source files
-INCLUDE_PUPIL = 0
+CXXFLAGS = -Wall -Iinclude -Iexternal/include
 
 SRCS = $(wildcard src/*.cpp) external/glad.c external/stb_image.cpp
-ifeq ($(INCLUDE_PUPIL),0)
-SRCS := $(filter-out src/pupil.cpp,$(SRCS))
-else
-LIBS += -lonnxruntime -lmpi -lzmq
-endif
 
 # Output executable
 ifeq ($(OS),Windows_NT)
@@ -23,6 +15,14 @@ OUT = build/experiment
 CXXFLAGS += -I/usr/include/freetype2
 LIBS = -lglfw -lassimp -lonnxruntime -lfreetype -lGL -ldl -lpthread
 endif
+
+ifeq ($(INCLUDE_PUPIL),0)
+SRCS := $(filter-out src/pupil.cpp,$(SRCS))
+else
+LIBS += -lmpi -lzmq
+CXXFLAGS += -DINCLUDE_PUPIL
+endif
+
 
 # Rules
 all: $(OUT)
