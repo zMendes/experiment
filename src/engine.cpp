@@ -47,7 +47,7 @@ bool Engine::InitGLFW()
     }
 
     glfwMakeContextCurrent(m_window);
-    glfwSwapInterval(0); // uncapped FPS
+    glfwSwapInterval(1); // uncapped FPS
 
     return true;
 }
@@ -90,17 +90,28 @@ void Engine::Run(std::unique_ptr<IScene> scene)
 
 void Engine::MainLoop()
 {
+    int frameCount = 0;
+    float currentTime = 0;
+    float now;
     while (!glfwWindowShouldClose(m_window))
     {
-        float currentFrame = static_cast<float>(glfwGetTime());
-        m_deltaTime = currentFrame - m_lastFrame;
-        m_lastFrame = currentFrame;
+        frameCount++;
+        now = glfwGetTime();
+        m_deltaTime = now - currentTime;
+        currentTime = now;
+        if (showFPS && currentTime - m_lastTime >= FPS_SHOW_SECONDS) {
+            std::cout << "FPS: " << frameCount << std::endl;
+            m_lastTime = currentTime;
+            frameCount = 0;
+        }
+
 
         m_scene->OnUpdate(m_deltaTime);
 
         m_scene->OnRender();
         glfwSwapBuffers(m_window);
         glfwPollEvents();
+
     }
 }
 

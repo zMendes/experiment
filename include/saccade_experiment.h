@@ -54,6 +54,8 @@ private:
     glm::vec2 trueGazePosition;
 
     //Pupil
+    bool isPupil = false;
+    std::vector<RawGazeSample> raw_gaze_log;
     #ifdef INCLUDE_PUPIL
     std::unique_ptr<Pupil> pupil;
     std::mutex gaze_mutex;

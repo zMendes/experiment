@@ -30,11 +30,13 @@ SaccadeExperiment::SaccadeExperiment(Target *target, const std::vector<float> &r
     gazeHistory = std::deque<glm::vec2>();
 
     #ifdef INCLUDE_PUPIL
-    std::cout << "PUPIL" << std::endl;
-    pupil = std::make_unique<Pupil>(gazeHistory, gaze_mutex);
+    pupil = std::make_unique<Pupil>(gazeHistory, raw_gaze_log, gaze_mutex);
         if (!pupil->connect())
             std::cout << "Pupil eye tracker failed to connect." << std::endl;
-    pupil->start();
+        else {
+            isPupil = true;
+            pupil->start();
+        }
     #endif
 
 }
@@ -43,11 +45,12 @@ void SaccadeExperiment::Update(float dt)
 {
     m_phaseTimer += dt;
     glm::vec2 gazeSample;
-#ifndef INCLUDE_PUPIL
-    gazeSample = m_target->getPositionNormalized();
-    gazeSample = normToAngle(gazeSample);
-    gazeHistory.push_back(gazeSample);
-#endif
+    if (!isPupil)
+    {
+        gazeSample = m_target->getPositionNormalized();
+        gazeSample = normToAngle(gazeSample);
+        gazeHistory.push_back(gazeSample);
+    }
     trueGazePosition = gazeSample; // if there are less than 10 samples, use current
 
     switch (m_phase)
@@ -140,12 +143,14 @@ void SaccadeExperiment::NextTrial(int chosenConfig)
 
 void SaccadeExperiment::SaveResultsCsv() const
 {
-    std::ofstream file("results.csv");
-    file << "trial, radius, %dropoff, chosen\n";
+    std::ofstream results("results.csv");
+    results << "trial, radius, %dropoff, chosen\n";
     for (size_t i = 0; i < m_results.size(); ++i)
     {
-        file << i << "," << round(normRadiusToAngle(m_trials[i].innerRadius)) << "," << round(m_trials[i].minRadiusPercentage * 100.0f) << "," << (m_results[i] == 0 ? "FIXED" : "FOVEAFLEX") << "\n";
+        results << i << "," << round(normRadiusToAngle(m_trials[i].innerRadius)) << "," << round(m_trials[i].minRadiusPercentage * 100.0f) << "," << (m_results[i] == 0 ? "FIXED" : "FOVEAFLEX") << "\n";
     }
+    std::ofstream file("gaze_log.csv");
+
 }
 int SaccadeExperiment::GetCurrentTrial()
 {

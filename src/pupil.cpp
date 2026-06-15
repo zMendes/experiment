@@ -8,7 +8,7 @@
 #include <chrono>
 #include <glm/glm.hpp>
 #include <mutex>
-Pupil::Pupil(std::deque<glm::vec2>& shared_history, std::mutex& shared_mutex, const std::string& host, int request_port) :
+Pupil::Pupil(std::deque<glm::vec2>& shared_history,std::vector<RawGazeSample> raw_gaze_log, std::mutex& shared_mutex, const std::string& host, int request_port) :
     ctx_(1),
     sub_port_(""),
     gaze_mutex_(shared_mutex),
@@ -16,6 +16,7 @@ Pupil::Pupil(std::deque<glm::vec2>& shared_history, std::mutex& shared_mutex, co
     subscriber_address_(""),
     should_run_(false),
     gaze_history(shared_history)
+    raw_gaze_log(raw_gaze_log)
 {}
 
 
@@ -69,6 +70,9 @@ void Pupil::listen() {
         sub_socket.connect(subscriber_address_);
         sub_socket.set(zmq::sockopt::subscribe, "gaze.");
 
+
+        size_t samplesThisSecond = 0;
+        auto lastPrint = std::chrono::steady_clock::now();
         while (should_run_) {
             zmq::message_t topic_msg;
             zmq::message_t payload_msg;
@@ -86,13 +90,39 @@ void Pupil::listen() {
                 std::vector<double> norm_pos;
                 msg["norm_pos"].convert(norm_pos);
                 if (norm_pos.size() == 2) {
-                    std::lock_guard<std::mutex> lock(gaze_mutex_);
+                    douuble pupil_ts;
+                    float confidence;
+                    msg["timestamp"].convert(pupil_ts);
+                    msg["confidence"].convert(confidence);
+
+
                 glm::vec2 normPos = glm::vec2(static_cast<float>(norm_pos[0]), static_cast<float>(norm_pos[1]));
                 glm::vec2 deg = normToAngle(normPos);
+
+                std::lock_guard<std::mutex> lock(gaze_mutex_);
+
+                raw_gaze_log.push_back({
+                    pupil_ts,
+                    confidence,
+                    norm_pos,
+                    deg
+                })
                 gaze_history.push_back(deg);
                 if (gaze_history.size() > 10)
                     gaze_history.pop_front();
                 }
+                samplesThisSecond++;
+            }
+            auto now = std::chrono::steady_clock::now();
+
+            if (std::chrono::duration_cast<std::chrono::seconds>(now - lastPrint).count() >= 1)
+            {
+                std::cout << "Gaze frequency: "
+                        << samplesThisSecond
+                        << " Hz" << std::endl;
+
+                samplesThisSecond = 0;
+                lastPrint = now;
             }
         }
     } catch (const zmq::error_t& e) {

@@ -28,6 +28,9 @@ private:
 
     std::unique_ptr<IScene> m_scene;
 
-    float m_deltaTime = 0.0f;
-    float m_lastFrame = 0.0f;
+    double m_deltaTime = 0.0;
+    double m_lastTime = 0.0;
+
+    bool showFPS = true;
+    double FPS_SHOW_SECONDS = 1.0;
 };
