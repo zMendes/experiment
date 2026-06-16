@@ -10,6 +10,15 @@
 #include <deque>
 #include "pupil.h"
 
+struct FrameLog
+{
+    double timestamp;
+    glm::vec2 gazePos;
+    glm::vec2 predictedPos;
+    glm::vec2 targetPos;
+    glm::vec2 currentRadius;
+};
+
 class SaccadeExperiment : public IExperiment
 {
 public:
@@ -55,10 +64,13 @@ private:
 
     //Pupil
     bool isPupil = false;
-    std::vector<RawGazeSample> raw_gaze_log;
     #ifdef INCLUDE_PUPIL
     std::unique_ptr<Pupil> pupil;
     std::mutex gaze_mutex;
     #endif
+
+    //logging
+    std::vector<RawGazeSample> raw_gaze_log;
+    std::vector<FrameLog> frame_logs;
 
 };

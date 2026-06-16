@@ -28,23 +28,25 @@ SaccadeExperiment::SaccadeExperiment(Target *target, const std::vector<float> &r
     foveaflex = new FoveaFlex(m_trials[0]);
     gazePredictor = std::unique_ptr<GazePredictor>(new GazePredictor(MODEL_PATH));
     gazeHistory = std::deque<glm::vec2>();
+    raw_gaze_log = std::vector<RawGazeSample>();
+    frame_logs = std::vector<FrameLog>();
 
-    #ifdef INCLUDE_PUPIL
+#ifdef INCLUDE_PUPIL
     pupil = std::make_unique<Pupil>(gazeHistory, raw_gaze_log, gaze_mutex);
-        if (!pupil->connect())
-            std::cout << "Pupil eye tracker failed to connect." << std::endl;
-        else {
-            isPupil = true;
-            pupil->start();
-        }
-    #endif
-
+    if (!pupil->connect())
+        std::cout << "Pupil eye tracker failed to connect." << std::endl;
+    else
+    {
+        isPupil = true;
+        pupil->start();
+    }
+#endif
 }
 
 void SaccadeExperiment::Update(float dt)
 {
     m_phaseTimer += dt;
-    glm::vec2 gazeSample;
+    glm::vec2 gazeSample = trueGazePosition;
     if (!isPupil)
     {
         gazeSample = m_target->getPositionNormalized();
@@ -61,7 +63,7 @@ void SaccadeExperiment::Update(float dt)
             gazeHistory.pop_front();
 
         if (gazeHistory.size() == GAZE_HISTORY_SIZE)
-            //trueGazePosition = angleToNorm(gazePredictor->predict(gazeHistory));
+            // trueGazePosition = angleToNorm(gazePredictor->predict(gazeHistory));
             trueGazePosition = angleToNorm(gazeHistory.back());
         if (m_showSaccadeDirTime < m_phaseTimer && m_phaseTimer < m_saccadeTime)
             m_target->setShowArrow(true);
@@ -110,6 +112,10 @@ void SaccadeExperiment::Update(float dt)
     default:
         break;
     }
+    // get current timestamp
+    double timestamp = glfwGetTime();
+    glm::vec2 lastGaze = gazeHistory.empty() ? glm::vec2(0.0f) : gazeHistory.back();
+    frame_logs.push_back({timestamp, lastGaze, trueGazePosition, m_target->getNextPositionNormalized(), getCurrentRadius()});
 }
 
 void SaccadeExperiment::NextTrial(int chosenConfig)
@@ -149,8 +155,18 @@ void SaccadeExperiment::SaveResultsCsv() const
     {
         results << i << "," << round(normRadiusToAngle(m_trials[i].innerRadius)) << "," << round(m_trials[i].minRadiusPercentage * 100.0f) << "," << (m_results[i] == 0 ? "FIXED" : "FOVEAFLEX") << "\n";
     }
-    std::ofstream file("gaze_log.csv");
-
+    std::ofstream raw_gaze("gaze_log.csv");
+    raw_gaze << "timestamp, confidence, norm_x, norm_y, deg_x, deg_y\n";
+    for (const auto &sample : raw_gaze_log)
+    {
+        raw_gaze << sample.pupil_timestamp << "," << sample.confidence << "," << sample.norm_pos.x << "," << sample.norm_pos.y << ", " << sample.deg_pos.x << "," << sample.deg_pos.y << "\n";
+    }
+    std::ofstream frame_log("frame_log.csv");
+    frame_log << "timestamp, last_gaze_x, last_gaze_y, predicted_x, predicted_y, target_x, target_y, radius_x, radius_y\n";
+    for (const auto &log : frame_logs)
+    {
+        frame_log << log.timestamp << "," << log.gazePos.x << "," << log.gazePos.y << "," << log.predictedPos.x << "," << log.predictedPos.y << "," << log.targetPos.x << "," << log.targetPos.y << "," << log.currentRadius.x << "," << log.currentRadius.y << "\n";
+    }
 }
 int SaccadeExperiment::GetCurrentTrial()
 {

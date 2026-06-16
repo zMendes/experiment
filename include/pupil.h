@@ -17,12 +17,14 @@ struct RawGazeSample {
 
 class Pupil {
 public:
-    Pupil(std::deque<glm::vec2>& gaze_history, std::vector<RawGazeSample> raw_gaze_log, std::mutex& mutex,
+    Pupil(std::deque<glm::vec2>& gaze_history, std::vector<RawGazeSample>& raw, std::mutex& mutex,
           const std::string& host = "localhost", int request_port = 50020);
 
     bool connect();
     void start();
     void stop();
+
+    ~Pupil();
 
 private:
     void listen();
@@ -35,5 +37,5 @@ private:
     std::atomic<bool> should_run_;
     std::thread listen_thread_;
     std::deque<glm::vec2>& gaze_history;
-    std::vec<RawGazeSample> raw_gaze_log;
+    std::vector<RawGazeSample>& raw_gaze_log;
 };
