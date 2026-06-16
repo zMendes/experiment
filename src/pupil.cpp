@@ -8,6 +8,8 @@
 #include <chrono>
 #include <glm/glm.hpp>
 #include <mutex>
+#include <GLFW/glfw3.h>
+
 Pupil::Pupil(std::deque<glm::vec2> &shared_history, std::vector<RawGazeSample> &shared_gaze_log, std::mutex &shared_mutex, const std::string &host, int request_port) : ctx_(1), sub_port_(""), gaze_mutex_(shared_mutex), request_address_("tcp://" + host + ":" + std::to_string(request_port)), subscriber_address_(""), should_run_(false), gaze_history(shared_history), raw_gaze_log(shared_gaze_log)
 {
 }
@@ -27,6 +29,16 @@ bool Pupil::connect()
         req_socket.connect(request_address_);
         std::cout << "Connected..." << std::endl;
 
+        // Sync clocks
+        double timestamp = glfwGetTime();
+        std::string cmd = "T " + std::to_string(timestamp);
+        zmq::message_t sync_msg(cmd.c_str(), cmd.size());
+        req_socket.send(sync_msg, zmq::send_flags::none);
+        zmq::message_t sync_reply;
+        req_socket.recv(sync_reply, zmq::recv_flags::none);
+        std::cout << "Clock sync complete." << std::endl;
+
+        // Send request for subscription port
         zmq::message_t request("SUB_PORT", 8);
         req_socket.send(request, zmq::send_flags::none);
         std::cout << "Sending subscription port request..." << std::endl;
