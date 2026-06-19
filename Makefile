@@ -1,6 +1,6 @@
 # Compiler and flags
 CXX = g++
-CXXFLAGS = -Wall -Iinclude -Iexternal/include
+CXXFLAGS = -std=c++17 -Wall -Iinclude -Iexternal/include
 
 SRCS = $(wildcard src/*.cpp) external/glad.c external/stb_image.cpp
 

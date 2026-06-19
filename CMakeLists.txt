@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.24)
+cmake_minimum_required(VERSION 3.16)
 
 project(FovDots LANGUAGES C CXX)
 
@@ -137,15 +137,11 @@ else()
     )
 
     find_library(ONNXRUNTIME_LIBRARY NAMES onnxruntime REQUIRED)
-    find_path(ONNXRUNTIME_INCLUDE_DIR NAMES onnxruntime_cxx_api.h
-        HINTS /usr/include /usr/local/include /usr/include/onnxruntime
-        REQUIRED
-    )
 
     fovdots_add_imported_library(glfw::glfw "${GLFW_LIBRARY}" "${GLFW_INCLUDE_DIR}")
     fovdots_add_imported_library(assimp::assimp "${ASSIMP_LIBRARY}" "${ASSIMP_INCLUDE_DIR}")
     fovdots_add_imported_library(Freetype::Freetype "${FREETYPE_LIBRARY}" "${FREETYPE_INCLUDE_DIR}")
-    fovdots_add_imported_library(onnxruntime::onnxruntime "${ONNXRUNTIME_LIBRARY}" "${ONNXRUNTIME_INCLUDE_DIR}")
+    fovdots_add_imported_library(onnxruntime::onnxruntime "${ONNXRUNTIME_LIBRARY}" "${CMAKE_SOURCE_DIR}/external/include")
 
 endif()
 

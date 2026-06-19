@@ -23,9 +23,6 @@ Engine::~Engine()
 
 bool Engine::InitGLFW()
 {
-#if defined(__linux__)
-    glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_X11);
-#endif
     if (!glfwInit())
     {
         std::cerr << "Failed to initialize GLFW\n";
