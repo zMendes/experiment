@@ -4,6 +4,12 @@
 #include "utils.h"
 #include "my_random.h"
 #include "constants.h"
+#ifdef USE_PUPIL
+#include "pupil.h"
+#endif
+#ifdef USE_BEAM
+#include "beam.h"
+#endif
 
 SaccadeExperiment::SaccadeExperiment(Target *target, const std::vector<float> &radii)
     : m_target(target)
@@ -28,26 +34,22 @@ SaccadeExperiment::SaccadeExperiment(Target *target, const std::vector<float> &r
     foveaflex = new FoveaFlex(m_trials[0]);
     gazePredictor = std::unique_ptr<GazePredictor>(new GazePredictor(MODEL_PATH));
     gazeHistory = std::deque<glm::vec2>();
-    raw_gaze_log = std::vector<RawGazeSample>();
     frame_logs = std::vector<FrameLog>();
-
-#ifdef INCLUDE_PUPIL
-    pupil = std::make_unique<Pupil>(gazeHistory, raw_gaze_log, gaze_mutex);
-    if (!pupil->connect())
-        std::cout << "Pupil eye tracker failed to connect." << std::endl;
+    raw_gaze_log = std::vector<EyeSample>();
+    //create eye tracker according to tracker flag
+    tracker = createTracker();
+    if (isEyeTracking)
+        tracker->start();
     else
-    {
-        isPupil = true;
-        pupil->start();
-    }
-#endif
+        std::cerr << "Failed to connect to eye tracker." << std::endl;
+
 }
 
 void SaccadeExperiment::Update(float dt)
 {
     m_phaseTimer += dt;
     glm::vec2 gazeSample = trueGazePosition;
-    if (!isPupil)
+    if (!isEyeTracking)
     {
         gazeSample = m_target->getPositionNormalized();
         gazeSample = normToAngle(gazeSample);
@@ -155,11 +157,15 @@ void SaccadeExperiment::SaveResultsCsv() const
     {
         results << i << "," << round(normRadiusToAngle(m_trials[i].innerRadius)) << "," << round(m_trials[i].minRadiusPercentage * 100.0f) << "," << (m_results[i] == 0 ? "FIXED" : "FOVEAFLEX") << "\n";
     }
-    std::ofstream raw_gaze("gaze_log.csv");
-    raw_gaze << "timestamp, confidence, norm_x, norm_y, deg_x, deg_y\n";
-    for (const auto &sample : raw_gaze_log)
+    //if include pupil or beam, save gaze log
+    if (isEyeTracking)
     {
-        raw_gaze << sample.pupil_timestamp << "," << sample.confidence << "," << sample.norm_pos.x << "," << sample.norm_pos.y << ", " << sample.deg_pos.x << "," << sample.deg_pos.y << "\n";
+        std::ofstream raw_gaze("gaze_log.csv");
+        raw_gaze << "timestamp, confidence, norm_x, norm_y, deg_x, deg_y\n";
+        for (const auto &sample : raw_gaze_log)
+        {
+            raw_gaze << sample.timestamp << "," << sample.confidence << "," << sample.screenNorm.x << "," << sample.screenNorm.y << ", " << sample.dva.x << "," << sample.dva.y << "\n";
+        }
     }
     std::ofstream frame_log("frame_log.csv");
     frame_log << "timestamp, last_gaze_x, last_gaze_y, predicted_x, predicted_y, target_x, target_y, radius_x, radius_y\n";
@@ -208,4 +214,15 @@ glm::vec2 SaccadeExperiment::getCurrentRadius()
 glm::vec2 SaccadeExperiment::getTrueGazePosition()
 {
     return trueGazePosition;
+}
+
+std::unique_ptr<IEyeTracker> SaccadeExperiment::createTracker()
+{
+#ifdef USE_PUPIL
+    return std::make_unique<Pupil>(gazeHistory, raw_gaze_log, gaze_mutex);
+#elif defined(USE_BEAM)
+    return std::make_unique<Beam>(gazeHistory, raw_gaze_log, gaze_mutex);
+#else 
+    return nullptr;
+#endif
 }

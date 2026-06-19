@@ -1,0 +1,25 @@
+#pragma once
+
+enum class TrackerType
+{
+    Pupil,
+    Beam,
+    None
+};
+struct EyeSample
+{
+    double timestamp;
+    glm::vec2 screenNorm;
+    glm::vec2 dva;
+    float confidence;
+    TrackerType tracker;
+};
+class IEyeTracker
+{
+public:
+    virtual bool connect() = 0;
+    virtual void start() = 0;
+    virtual void stop() = 0;
+
+};
+

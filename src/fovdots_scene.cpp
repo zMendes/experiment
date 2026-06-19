@@ -1,4 +1,6 @@
+#ifdef __linux__
 #include <getopt.h>
+#endif
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 #include <glm/glm.hpp>
@@ -72,10 +74,10 @@ void FovdotsScene::OnInit(SceneContext &ctx)
 
     glDisable(GL_DEPTH_TEST);
 
-    m_shader = new Shader("../shaders/fovdots.vs", "../shaders/fovdots.fs");
-    m_cross_shader = new Shader("../shaders/cross.vs", "../shaders/cross.fs");
-    m_screenShader = new Shader("../shaders/screen.vs", "../shaders/screen.fs");
-    m_compositeShader = new Shader("../shaders/composite.vs", "../shaders/composite.fs");
+    m_shader = new Shader("shaders/fovdots.vs", "shaders/fovdots.fs");
+    m_cross_shader = new Shader("shaders/cross.vs", "shaders/cross.fs");
+    m_screenShader = new Shader("shaders/screen.vs", "shaders/screen.fs");
+    m_compositeShader = new Shader("shaders/composite.vs", "shaders/composite.fs");
 
     // Load texture from m_texture_path
     if (m_isMultipleTextures)
@@ -100,7 +102,7 @@ void FovdotsScene::OnInit(SceneContext &ctx)
     InitFramebuffers();
 
     text = new Text();
-    text->Init(FONT_PATH, "../shaders/text.vs", "../shaders/text.fs", 48);
+    text->Init(FONT_PATH, "shaders/text.vs", "shaders/text.fs", 48);
 }
 
 void FovdotsScene::OnUpdate(float dt)

@@ -10,7 +10,7 @@
 #include <mutex>
 #include <GLFW/glfw3.h>
 
-Pupil::Pupil(std::deque<glm::vec2> &shared_history, std::vector<RawGazeSample> &shared_gaze_log, std::mutex &shared_mutex, const std::string &host, int request_port) : ctx_(1), sub_port_(""), gaze_mutex_(shared_mutex), request_address_("tcp://" + host + ":" + std::to_string(request_port)), subscriber_address_(""), should_run_(false), gaze_history(shared_history), raw_gaze_log(shared_gaze_log)
+Pupil::Pupil(std::deque<glm::vec2> &shared_history, std::vector<EyeSample> &shared_gaze_log, std::mutex &shared_mutex, const std::string &host, int request_port) : ctx_(1), sub_port_(""), gaze_mutex_(shared_mutex), request_address_("tcp://" + host + ":" + std::to_string(request_port)), subscriber_address_(""), should_run_(false), gaze_history(shared_history), raw_gaze_log(shared_gaze_log)
 {
 }
 
@@ -120,7 +120,7 @@ void Pupil::listen()
 
                     std::lock_guard<std::mutex> lock(gaze_mutex_);
 
-                    raw_gaze_log.push_back({pupil_ts, confidence, normPos, deg});
+                    raw_gaze_log.push_back({pupil_ts, confidence, normPos, deg, TrackerType::Pupil});
                     gaze_history.push_back(deg);
                     if (gaze_history.size() > 10)
                         gaze_history.pop_front();

@@ -8,7 +8,9 @@
 #include "foveaflex.h"
 #include "gaze_predictor.h"
 #include <deque>
-#include "pupil.h"
+#include "eyetracker.h"
+#include <mutex>
+
 
 struct FrameLog
 {
@@ -37,6 +39,8 @@ public:
     glm::vec2 getTrueGazePosition() override;
 
 private:
+    std::unique_ptr<IEyeTracker> createTracker();
+
     Target *m_target = nullptr;
     std::vector<FoveationConfig> m_trials;
     std::vector<int> m_results;
@@ -62,15 +66,12 @@ private:
     std::deque<glm::vec2> gazeHistory;
     glm::vec2 trueGazePosition;
 
-    //Pupil
-    bool isPupil = false;
-    #ifdef INCLUDE_PUPIL
-    std::unique_ptr<Pupil> pupil;
+    bool isEyeTracking = false;
+    std::unique_ptr<IEyeTracker> tracker;
     std::mutex gaze_mutex;
-    #endif
 
     //logging
-    std::vector<RawGazeSample> raw_gaze_log;
     std::vector<FrameLog> frame_logs;
+    std::vector<EyeSample> raw_gaze_log;
 
 };

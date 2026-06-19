@@ -6,23 +6,13 @@
 #include <glm/glm.hpp>
 #include <string>
 #include <zmq.hpp>
+#include "eyetracker.h"
 
 
-struct RawGazeSample {
-    double pupil_timestamp;
-    float confidence;
-    glm::vec2 norm_pos;
-    glm::vec2 deg_pos;
-};
-
-class Pupil {
+class Pupil : IEyeTracker {
 public:
-    Pupil(std::deque<glm::vec2>& gaze_history, std::vector<RawGazeSample>& raw, std::mutex& mutex,
+    Pupil(std::deque<glm::vec2>& gaze_history, std::vector<EyeSample>& raw, std::mutex& mutex,
           const std::string& host = "localhost", int request_port = 50020);
-
-    bool connect();
-    void start();
-    void stop();
 
     ~Pupil();
 
@@ -37,5 +27,5 @@ private:
     std::atomic<bool> should_run_;
     std::thread listen_thread_;
     std::deque<glm::vec2>& gaze_history;
-    std::vector<RawGazeSample>& raw_gaze_log;
+    std::vector<EyeSample>& raw_gaze_log;
 };
