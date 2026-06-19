@@ -30,10 +30,13 @@ ViewportGeometry Beam::makeViewportGeometry()
 bool Beam::connect()
 {
     try {
+        std::cout << "Connecting to Beam..." << std::endl;
         m_api_ = std::make_unique<API>("FovDots", makeViewportGeometry());
-
+        std::cout << "Successfully connected to Beam." << std::endl;
         m_api_->attempt_starting_the_beam_eye_tracker();
+        std::cout << "Started the Beam eye tracker." << std::endl;
         m_api_->update_viewport_geometry(makeViewportGeometry());
+        std::cout << "Updated viewport geometry." << std::endl;
 
         const Version v = m_api_->get_version();
         std::cout << "Connected to Beam SDK version "
@@ -60,6 +63,7 @@ void Beam::start()
     }
 
     m_listener_handle = m_api_->start_receiving_tracking_data_on_listener(this);
+    std::cout << "Started receiving tracking data on listener with handle: " << m_listener_handle << std::endl;
 }
 
 void Beam::stop()
@@ -77,18 +81,27 @@ void Beam::stop()
 void Beam::on_tracking_data_reception_status_changed(TrackingDataReceptionStatus status)
 {
     std::cout << "Beam tracking status changed: " << static_cast<int>(status) << std::endl;
+    if (status == TrackingDataReceptionStatus::NOT_RECEIVING_TRACKING_DATA) {
+        std::cerr << "Error in Beam tracking data reception." << std::endl;
+    }
+    if (status == TrackingDataReceptionStatus::RECEIVING_TRACKING_DATA) {
+        std::cout << "Beam tracking data reception started successfully." << std::endl;
+    }
+    if (status == TrackingDataReceptionStatus::ATTEMPTING_TRACKING_AUTO_START) {
+        std::cerr << "Beam tracking data reception not started." << std::endl;
+    }
 }
 
 void Beam::on_tracking_state_set_update(const TrackingStateSet& tracking_state_set,
                                         const Timestamp timestamp)
 {
+    std::cout << "Received tracking state set update at timestamp: " << timestamp << std::endl;
     const UserState& user_state = tracking_state_set.user_state();
 
-    if (user_state.timestamp_in_seconds == NULL_DATA_TIMESTAMP) {
-        return;
-    }
-
     const auto& gaze = user_state.viewport_gaze;
+    std::cout << "Received gaze data:" << gaze.normalized_point_of_regard.x
+              << ", " << gaze.normalized_point_of_regard.y << ")"
+              << std::endl;
 
     glm::vec2 screen_norm(
         static_cast<float>(gaze.normalized_point_of_regard.x),

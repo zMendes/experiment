@@ -38,8 +38,10 @@ SaccadeExperiment::SaccadeExperiment(Target *target, const std::vector<float> &r
     raw_gaze_log = std::vector<EyeSample>();
     //create eye tracker according to tracker flag
     tracker = createTracker();
-    if (isEyeTracking)
+    if (tracker && tracker->connect()){
         tracker->start();
+        isEyeTracking = true;
+    }
     else
         std::cerr << "Failed to connect to eye tracker." << std::endl;
 
@@ -219,10 +221,13 @@ glm::vec2 SaccadeExperiment::getTrueGazePosition()
 std::unique_ptr<IEyeTracker> SaccadeExperiment::createTracker()
 {
 #ifdef USE_PUPIL
+    std::cout << "Using Pupil Labs eye tracker." << std::endl;
     return std::make_unique<Pupil>(gazeHistory, raw_gaze_log, gaze_mutex);
 #elif defined(USE_BEAM)
+    std::cout << "Using Beam eye tracker." << std::endl;
     return std::make_unique<Beam>(gazeHistory, raw_gaze_log, gaze_mutex);
-#else 
+#else
+    std::cout << "No eye tracker defined. Running without eye tracking." << std::endl;
     return nullptr;
 #endif
 }
