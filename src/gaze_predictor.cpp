@@ -10,14 +10,19 @@ GazePredictor::GazePredictor(const std::string& model_path)
       input_shape{1, 10, 2}
 {
     session_options.SetIntraOpNumThreads(1);
-    #ifdef _WIN32
-    std::wstring wpath(model_path.begin(), model_path.end());
-    session = Ort::Session(env, wpath.c_str(), session_options);
-    #else
-    session = Ort::Session(env, model_path.c_str(), session_options);
-    #endif
-    input_names[0] = "input";
-    output_names[0] = "output";
+    try {
+        #ifdef _WIN32
+        std::wstring wpath(model_path.begin(), model_path.end());
+        session = Ort::Session(env, wpath.c_str(), session_options);
+        #else
+        session = Ort::Session(env, model_path.c_str(), session_options);
+        #endif
+        input_names[0] = "input";
+        output_names[0] = "output";
+    }
+    catch (const std::exception& e) {
+        throw std::runtime_error("Failed to load ONNX model: " + std::string(e.what()));
+    }
 }
 
 glm::vec2 GazePredictor::predict(const std::deque<glm::vec2> &history)

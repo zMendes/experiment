@@ -10,6 +10,9 @@
 #ifdef USE_BEAM
 #include "beam.h"
 #endif
+#ifdef USE_TOBII
+#include "tobii.h"
+#endif
 
 SaccadeExperiment::SaccadeExperiment(Target *target, const std::vector<float> &radii)
     : m_target(target)
@@ -49,6 +52,7 @@ SaccadeExperiment::SaccadeExperiment(Target *target, const std::vector<float> &r
 
 void SaccadeExperiment::Update(float dt)
 {
+    tracker->update();
     m_phaseTimer += dt;
     glm::vec2 gazeSample = trueGazePosition;
     if (!isEyeTracking)
@@ -67,14 +71,13 @@ void SaccadeExperiment::Update(float dt)
             gazeHistory.pop_front();
 
         if (gazeHistory.size() == GAZE_HISTORY_SIZE)
-            // trueGazePosition = angleToNorm(gazePredictor->predict(gazeHistory));
-            trueGazePosition = angleToNorm(gazeHistory.back());
+            trueGazePosition = angleToNorm(gazePredictor->predict(gazeHistory));
         if (m_showSaccadeDirTime < m_phaseTimer && m_phaseTimer < m_saccadeTime)
             m_target->setShowArrow(true);
         else
             m_target->setShowArrow(false);
         if (m_phase == ExperimentPhase::FOVEAFLEX)
-            foveaflex->update(m_target->getPositionNormalized(), trueGazePosition);
+            foveaflex->update(gazeHistory.back(), trueGazePosition);
         if (m_phaseTimer >= m_saccadeTime && !m_saccadeDone)
         {
             m_target->toNextPosition();
@@ -226,6 +229,9 @@ std::unique_ptr<IEyeTracker> SaccadeExperiment::createTracker()
 #elif defined(USE_BEAM)
     std::cout << "Using Beam eye tracker." << std::endl;
     return std::make_unique<Beam>(gazeHistory, raw_gaze_log, gaze_mutex);
+#elif defined(USE_TOBII)
+    std::cout << "Using Tobii eye tracker." << std::endl;
+    return std::make_unique<Tobii>(gazeHistory, raw_gaze_log, gaze_mutex);
 #else
     std::cout << "No eye tracker defined. Running without eye tracking." << std::endl;
     return nullptr;

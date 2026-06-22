@@ -13,8 +13,8 @@ endif()
 
 
 # Backend selection: none / pupil / beam
-set(EYE_TRACKER "none" CACHE STRING "none;pupil;beam")
-set_property(CACHE EYE_TRACKER PROPERTY STRINGS none pupil beam)
+set(EYE_TRACKER "none" CACHE STRING "none;pupil;beam;tobii")
+set_property(CACHE EYE_TRACKER PROPERTY STRINGS none pupil beam tobii)
 
 if(EYE_TRACKER STREQUAL "beam" AND NOT WIN32)
     message(FATAL_ERROR "Beam backend requires Windows + MSVC/Visual Studio.")
@@ -41,6 +41,8 @@ if(EYE_TRACKER STREQUAL "pupil")
     list(APPEND FOVDOTS_SOURCES src/pupil.cpp)
 elseif(EYE_TRACKER STREQUAL "beam")
     list(APPEND FOVDOTS_SOURCES src/beam.cpp)
+elseif(EYE_TRACKER STREQUAL "tobii")
+    list(APPEND FOVDOTS_SOURCES src/tobii.cpp)
 endif()
 
 add_executable(experiment ${FOVDOTS_SOURCES})
@@ -108,12 +110,21 @@ if(WIN32)
         )
     endif()
 
+    if(EYE_TRACKER STREQUAL "tobii")
+        fovdots_add_imported_library(
+            tobii::client
+            "${THIRD_PARTY_ROOT}/lib/tobii/tobii_gameintegration_x64.lib"
+            "${THIRD_PARTY_ROOT}/include"
+        )
+    endif()
+
     # Copy DLLs next to the executable after build
     set(FOVDOTS_RUNTIME_DLLS
         "${THIRD_PARTY_ROOT}/bin/glfw3.dll"
         "${THIRD_PARTY_ROOT}/bin/assimp-vc145-mt.dll"
         "${THIRD_PARTY_ROOT}/bin/freetype.dll"
         "${THIRD_PARTY_ROOT}/bin/onnxruntime.dll"
+
     )
 
     if(EYE_TRACKER STREQUAL "beam")
@@ -121,6 +132,14 @@ if(WIN32)
             "${THIRD_PARTY_ROOT}/bin/beam_eye_tracker_client_MT.dll"
         )
     endif()
+
+    if(EYE_TRACKER STREQUAL "tobii")
+        list(APPEND FOVDOTS_RUNTIME_DLLS
+            "${THIRD_PARTY_ROOT}/bin/tobii_gameintegration_x64.dll"
+
+        )
+    endif()
+
 
 else()
     # Linux/system install path: search for regular libs
@@ -215,6 +234,30 @@ if(EYE_TRACKER STREQUAL "beam")
         target_link_libraries(experiment PRIVATE beam::client)
     endif()
 endif()
+
+if(EYE_TRACKER STREQUAL "tobii")
+    target_compile_definitions(experiment PRIVATE USE_TOBII)
+
+ if(WIN32)
+        target_link_libraries(experiment PRIVATE tobii::client)
+    else()
+        find_library(TOBII_LIBRARY
+            NAMES tobii_eye_tracker_client_MT tobii_eye_tracker_client
+            HINTS ${CMAKE_SOURCE_DIR}/external/lib/tobii
+            REQUIRED
+        )
+
+        find_path(TOBII_INCLUDE_DIR
+            NAMES tobii/tobii_gameintegration.h
+            HINTS ${CMAKE_SOURCE_DIR}/external/include
+            REQUIRED
+        )
+
+        fovdots_add_imported_library(tobii::client "${TOBII_LIBRARY}" "${TOBII_INCLUDE_DIR}")
+        target_link_libraries(experiment PRIVATE tobii::client)
+    endif()
+endif()
+
 
 add_custom_command(TARGET experiment POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory

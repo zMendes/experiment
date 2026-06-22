@@ -4,6 +4,7 @@ enum class TrackerType
 {
     Pupil,
     Beam,
+    Tobii,
     None
 };
 struct EyeSample
@@ -20,6 +21,7 @@ public:
     virtual bool connect() = 0;
     virtual void start() = 0;
     virtual void stop() = 0;
+    virtual void update() = 0;
 
 };
 

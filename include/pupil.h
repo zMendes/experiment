@@ -9,7 +9,7 @@
 #include "eyetracker.h"
 
 
-class Pupil : IEyeTracker {
+class Pupil : public IEyeTracker {
 public:
     Pupil(std::deque<glm::vec2>& gaze_history, std::vector<EyeSample>& raw, std::mutex& mutex,
           const std::string& host = "localhost", int request_port = 50020);
