@@ -5,7 +5,7 @@ const unsigned int SCR_WIDTH = 1920;
 const unsigned int SCR_HEIGHT = 1080;
 
 const std::string FONT_PATH = "C:\\Users\\loe\\Documents\\liberation_mono\\LiberationMono-Bold.ttf";
-const std::string MODEL_PATH = "c:\\Users\\loe\\experiment\\gaze_models\\continuous_gaze_experiment.onnx";
+const std::string MODEL_PATH = "c:\\Users\\loe\\experiment\\gaze_models\\continuous_gaze_experiment_displacement.onnx";
 const std::string FOVDOTS_PATH = "c:\\Users\\loe\\Documents\\fovdots\\content_1_ref";
 
 const float DIAGONAL_IN_INCHES = 24.0f;

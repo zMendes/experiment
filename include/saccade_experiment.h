@@ -15,10 +15,13 @@
 struct FrameLog
 {
     double timestamp;
+    ExperimentPhase phase;
     glm::vec2 gazePos;
     glm::vec2 predictedPos;
     glm::vec2 targetPos;
     glm::vec2 currentRadius;
+    float currentError;
+    float deltaError;
 };
 
 class SaccadeExperiment : public IExperiment

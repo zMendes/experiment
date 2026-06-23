@@ -15,7 +15,7 @@ enum class FoveationMode
 struct FoveationConfig
 {
     FoveationMode mode;
-    glm::vec2 innerRadius;
-    glm::vec2 outerRadius;
+    float innerRadius;
+    float outerRadius;
     float minRadiusPercentage;
 };

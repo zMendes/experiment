@@ -1,14 +1,14 @@
 #include "foveaflex.h"
 #include <iostream>
 #include "utils.h"
-FoveaFlex ::FoveaFlex(FoveationConfig config)
+FoveaFlex::FoveaFlex(FoveationConfig config)
 {
     maxRadius = config.innerRadius;
     percentageDecrease = config.minRadiusPercentage;
     currentRadius = maxRadius;
     currentError = 0.0f;
-    alpha = 0.1f;
-    beta = 0.3f;
+    alpha = 1.5f;
+    beta = 1.0f;
 }
 
 void FoveaFlex::update(glm::vec2 gazePos, glm::vec2 predictedPos)
@@ -19,18 +19,29 @@ void FoveaFlex::update(glm::vec2 gazePos, glm::vec2 predictedPos)
 
 void FoveaFlex::updateRadius()
 {
-    float errorFactor = alpha * currentError + beta * deltaError;
-    float scale = 1.0f + errorFactor;
+    float baseRadius = maxRadius * (1.0f - percentageDecrease);
+    float error = alpha * currentError + beta * deltaError;
 
-    currentRadius = maxRadius * scale;
+    currentRadius = baseRadius + error;
     currentRadius = glm::clamp(
-        maxRadius * scale,
+        currentRadius,
         maxRadius * (1.0f - percentageDecrease),
         maxRadius);
 }
-glm::vec2 FoveaFlex::getCurrentRadius()
+float FoveaFlex::getCurrentRadius()
 {
+    
     return currentRadius;
+}
+
+float FoveaFlex::getCurrentError()
+{
+    return currentError;
+}
+
+float FoveaFlex::getDeltaError()
+{
+    return deltaError;
 }
 
 void FoveaFlex::computeError(glm::vec2 gazePos, glm::vec2 predictedPos)

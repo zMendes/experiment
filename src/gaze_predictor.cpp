@@ -27,14 +27,17 @@ GazePredictor::GazePredictor(const std::string& model_path)
 
 glm::vec2 GazePredictor::predict(const std::deque<glm::vec2> &history)
 {
+
     if (history.size() != 10)
         throw std::runtime_error("History must contain exactly 10 gaze points");
+
+    const glm::vec2 origin = history.front();
 
     std::vector<float> input_tensor_values;
     for (const auto &pt : history)
     {
-        input_tensor_values.push_back(pt[0]);
-        input_tensor_values.push_back(pt[1]);
+        input_tensor_values.push_back(pt[0] - origin[0]);
+        input_tensor_values.push_back(pt[1] - origin[1]);
     }
 
     Ort::Value input_tensor = Ort::Value::CreateTensor<float>(
@@ -55,5 +58,7 @@ glm::vec2 GazePredictor::predict(const std::deque<glm::vec2> &history)
     );
 
     float* output = output_tensors.front().GetTensorMutableData<float>();
-    return {output[0], output[1]};
+    glm::vec2 pred_rel(output[0], output[1]);
+
+    return origin + pred_rel;
 }

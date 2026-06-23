@@ -10,13 +10,15 @@ public:
 
     void restart();
     void update(glm::vec2 gazePos, glm::vec2 predictedPos);
-    glm::vec2 getCurrentRadius();
+    float getCurrentRadius();
+    float getCurrentError();
+    float getDeltaError();
     void changeConfig(FoveationConfig newConfig);
 
 private:
-    glm::vec2 maxRadius;
+    float maxRadius;
     float percentageDecrease;
-    glm::vec2 currentRadius;
+    float currentRadius;
     float currentError;
     float deltaError;
     float alpha;

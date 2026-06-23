@@ -26,3 +26,15 @@ enum class ExperimentPhase
     PAUSE,
     RESPONSE
 };
+
+inline const char* toString(ExperimentPhase phase)
+{
+    switch (phase)
+    {
+        case ExperimentPhase::FIXED:     return "Fixed";
+        case ExperimentPhase::FOVEAFLEX: return "FoveaFlex";
+        case ExperimentPhase::PAUSE:     return "Pause";
+        case ExperimentPhase::RESPONSE:  return "Response";
+        default:                         return "Unknown";
+    }
+}
