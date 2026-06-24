@@ -250,8 +250,8 @@ void FovdotsScene::OnRender()
         glViewport(0, 0, m_screenWidth, m_screenHeight);
         glClearColor(1.f, 1.f, 1.f, 1.f);
         m_screenShader->setBool("showShading", m_showShading);
-        std::string prompt = "Press any key to start the experiment.";
-        text->Render(prompt, 50.0f, m_screenHeight / 2.0f, 1.0f, glm::vec3(0.0f, 0.0f, 0.0f), m_screenWidth, m_screenHeight);
+        std::string prompt = "Press any key to start the next clip.";
+        text->Render(prompt, 50.0f, 200.0f, 1.0f, glm::vec3(0.0f, 0.0f, 0.0f), m_screenWidth, m_screenHeight);
     }
     GLenum err;
     while ((err = glGetError()) != GL_NO_ERROR)

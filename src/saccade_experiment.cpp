@@ -137,17 +137,18 @@ void SaccadeExperiment::NextTrial(int chosenConfig)
     if (m_phase == ExperimentPhase::RESPONSE)
     {
         if (firstClipMode == ExperimentPhase::FIXED)
-            m_results.push_back(chosenConfig == 0 ? 0 : 1);
+            m_results.push_back(chosenConfig == 1 ? 0 : 1);
         else
-            m_results.push_back(chosenConfig == 0 ? 1 : 0);
+            m_results.push_back(chosenConfig == 1 ? 1 : 0);
         m_currentTrial++;
-    }
 
-
-    if (m_currentTrial >= static_cast<int>(m_trials.size()))
-    {
-        std::cout << "Experiment completed!\n";
-        SaveResultsCsv();
+        if (m_currentTrial >= static_cast<int>(m_trials.size()))
+        {
+            std::cout << "Experiment completed!\n";
+            SaveResultsCsv();
+            return;
+        }
+        m_phase = ExperimentPhase::START;
         return;
     }
 

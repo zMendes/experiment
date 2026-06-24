@@ -103,7 +103,7 @@ void Target::draw(Shader &shader)
         glm::mat4 model(1.0f);
         model = glm::translate(model, glm::vec3(arrowPos, 0.0f));
         model = glm::rotate(model, angle, glm::vec3(0.0f, 0.0f, 1.0f));
-        shader.setVec3("color", glm::vec3(1.0f, 0.5f, 0.5f));
+        shader.setVec3("color", glm::vec3(0.0f, 1.0f, 0.5f));
         shader.setMat4("model", model);
         glBindVertexArray(arrowVAO);
         glDrawArrays(GL_TRIANGLES, 0, 3);

@@ -22,11 +22,11 @@ public:
 
 enum class ExperimentPhase
 {
-    START,
     FIXED,
     FOVEAFLEX,
     PAUSE,
-    RESPONSE
+    RESPONSE,
+    START
 };
 
 inline const char* toString(ExperimentPhase phase)

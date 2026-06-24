@@ -7,7 +7,7 @@ FoveaFlex::FoveaFlex(FoveationConfig config)
     percentageDecrease = config.minRadiusPercentage;
     currentRadius = maxRadius;
     currentError = 0.0f;
-    alpha = 1.5f;
+    alpha = 2.0f;
     beta = 1.0f;
 }
 
