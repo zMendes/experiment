@@ -33,7 +33,7 @@ SaccadeExperiment::SaccadeExperiment(Target *target, const std::vector<float> &r
     MyRandom::Shuffle(m_trials);
     std::cout << "Generated " << m_trials.size() << " trials.\n";
     m_target->getTwoRandomPositions();
-    m_phase = MyRandom::RandomPhase();
+    m_phase = ExperimentPhase::START;
     foveaflex = new FoveaFlex(m_trials[0]);
     gazePredictor = std::unique_ptr<GazePredictor>(new GazePredictor(MODEL_PATH));
     gazeHistory = std::deque<glm::vec2>();
@@ -52,7 +52,8 @@ SaccadeExperiment::SaccadeExperiment(Target *target, const std::vector<float> &r
 
 void SaccadeExperiment::Update(float dt)
 {
-    tracker->update();
+    if (tracker)
+        tracker->update();
     m_phaseTimer += dt;
     glm::vec2 gazeSample = trueGazePosition;
     if (!isEyeTracking)
@@ -116,26 +117,32 @@ void SaccadeExperiment::Update(float dt)
     case ExperimentPhase::RESPONSE:
         m_previousPhase = ExperimentPhase::RESPONSE;
         break;
+    case ExperimentPhase::START:
+        m_previousPhase = ExperimentPhase::START;
+        break;
     default:
         break;
     }
     // get current timestamp
     double timestamp = glfwGetTime();
     glm::vec2 lastGaze = gazeHistory.empty() ? glm::vec2(0.0f) : gazeHistory.back();
-    frame_logs.push_back({timestamp, m_phase, angleToNorm(lastGaze), trueGazePosition, m_target->getNextPositionNormalized(), getCurrentRadius(), m_phase == ExperimentPhase::FOVEAFLEX ? foveaflex->getCurrentError() : 0.0f, m_phase == ExperimentPhase::FOVEAFLEX ? foveaflex->getDeltaError() : 0.0f});
+    frame_logs.push_back({timestamp, m_phase, angleToNorm(lastGaze), trueGazePosition, m_target->getPositionNormalized(), getCurrentRadius(), m_phase == ExperimentPhase::FOVEAFLEX ? foveaflex->getCurrentError() : 0.0f, m_phase == ExperimentPhase::FOVEAFLEX ? foveaflex->getDeltaError() : 0.0f});
 }
 
 void SaccadeExperiment::NextTrial(int chosenConfig)
 {
-    if (m_phase != ExperimentPhase::RESPONSE)
+    if (m_phase != ExperimentPhase::RESPONSE && m_phase != ExperimentPhase::START)
         return;
 
-    if (firstClipMode == ExperimentPhase::FIXED)
-        m_results.push_back(chosenConfig == 0 ? 0 : 1);
-    else
-        m_results.push_back(chosenConfig == 0 ? 1 : 0);
+    if (m_phase == ExperimentPhase::RESPONSE)
+    {
+        if (firstClipMode == ExperimentPhase::FIXED)
+            m_results.push_back(chosenConfig == 0 ? 0 : 1);
+        else
+            m_results.push_back(chosenConfig == 0 ? 1 : 0);
+        m_currentTrial++;
+    }
 
-    m_currentTrial++;
 
     if (m_currentTrial >= static_cast<int>(m_trials.size()))
     {
@@ -173,10 +180,10 @@ void SaccadeExperiment::SaveResultsCsv() const
         }
     }
     std::ofstream frame_log("frame_log.csv");
-    frame_log << "timestamp, phase, last_gaze_x, last_gaze_y, predicted_x, predicted_y, target_x, target_y, radius, error, delta_error\n";
+    frame_log << "timestamp, phase, target_x, target_y, last_gaze_x, last_gaze_y, predicted_x, predicted_y, radius, error, delta_error\n";
     for (const auto &log : frame_logs)
     {
-        frame_log << log.timestamp << "," << toString(log.phase) << "," << log.gazePos.x << "," << log.gazePos.y << "," << log.predictedPos.x << "," << log.predictedPos.y << "," << log.targetPos.x << "," << log.targetPos.y << "," << normRadiusToAngle(log.currentRadius) << "," << log.currentError << "," << log.deltaError << "\n";
+        frame_log << log.timestamp << "," << toString(log.phase) << "," << log.targetPos.x << "," << log.targetPos.y << "," << log.gazePos.x << "," << log.gazePos.y << "," << log.predictedPos.x << "," << log.predictedPos.y << "," << normRadiusToAngle(log.currentRadius) << "," << log.currentError << "," << log.deltaError << "\n";
     }
 }
 int SaccadeExperiment::GetCurrentTrial()
@@ -191,7 +198,7 @@ int SaccadeExperiment::GetTotalTrials()
 
 bool SaccadeExperiment::ShouldDrawScene()
 {
-    return m_phase != ExperimentPhase::PAUSE && m_phase != ExperimentPhase::RESPONSE;
+    return m_phase != ExperimentPhase::PAUSE && m_phase != ExperimentPhase::RESPONSE && m_phase != ExperimentPhase::START;
 }
 bool SaccadeExperiment::ShouldDrawTarget()
 {
@@ -200,6 +207,10 @@ bool SaccadeExperiment::ShouldDrawTarget()
 bool SaccadeExperiment::IsResponse()
 {
     return m_phase == ExperimentPhase::RESPONSE;
+}
+bool SaccadeExperiment::IsStart()
+{
+    return m_phase == ExperimentPhase::START;
 }
 bool SaccadeExperiment::IsCompleted()
 {

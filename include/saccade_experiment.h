@@ -38,6 +38,7 @@ public:
     bool ShouldDrawTarget() override;
     bool IsResponse() override;
     bool IsCompleted() override;
+    bool IsStart() override;
     glm::vec2 getCurrentRadius() override;
     glm::vec2 getTrueGazePosition() override;
 
@@ -59,7 +60,7 @@ private:
     bool m_saccadeDone = false;
     bool isSecondClip = false;
 
-    ExperimentPhase m_previousPhase = ExperimentPhase::RESPONSE;
+    ExperimentPhase m_previousPhase = ExperimentPhase::START;
     ExperimentPhase m_phase;
     ExperimentPhase firstClipMode;
     float m_phaseTimer = 0.0f;

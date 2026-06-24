@@ -15,12 +15,14 @@ public:
     virtual bool ShouldDrawTarget() { return false; }
     virtual bool IsResponse() { return false; }
     virtual bool IsCompleted() { return false; }
+    virtual bool IsStart() { return false; }
     virtual glm::vec2 getCurrentRadius() { return {0.0f, 0.0f}; }
     virtual glm::vec2 getTrueGazePosition() { return {0.0f, 0.0f}; }
 };
 
 enum class ExperimentPhase
 {
+    START,
     FIXED,
     FOVEAFLEX,
     PAUSE,
@@ -31,6 +33,7 @@ inline const char* toString(ExperimentPhase phase)
 {
     switch (phase)
     {
+        case ExperimentPhase::START:    return "Start";
         case ExperimentPhase::FIXED:     return "Fixed";
         case ExperimentPhase::FOVEAFLEX: return "FoveaFlex";
         case ExperimentPhase::PAUSE:     return "Pause";

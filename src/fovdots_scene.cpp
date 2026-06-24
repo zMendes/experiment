@@ -242,6 +242,17 @@ void FovdotsScene::OnRender()
         std::string count = std::to_string(m_experiment->GetCurrentTrial() + 1) + "/" + std::to_string(m_experiment->GetTotalTrials());
         text->Render(count, 50.0f, 100.0f, 1.0f, glm::vec3(0.0f, 0.0f, 0.0f), m_screenWidth, m_screenHeight);
     }
+    if (m_experiment->IsStart())
+    {
+        m_screenShader->use();
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        glDisable(GL_DEPTH_TEST);
+        glViewport(0, 0, m_screenWidth, m_screenHeight);
+        glClearColor(1.f, 1.f, 1.f, 1.f);
+        m_screenShader->setBool("showShading", m_showShading);
+        std::string prompt = "Press any key to start the experiment.";
+        text->Render(prompt, 50.0f, m_screenHeight / 2.0f, 1.0f, glm::vec3(0.0f, 0.0f, 0.0f), m_screenWidth, m_screenHeight);
+    }
     GLenum err;
     while ((err = glGetError()) != GL_NO_ERROR)
         std::cout << err << std::endl;
@@ -313,6 +324,11 @@ void FovdotsScene::key_callback(GLFWwindow *window, int key, int scancode, int a
 {
     if (action != GLFW_PRESS)
         return;
+    if (m_experiment->IsStart())
+    {
+        m_experiment->NextTrial(0);
+        return;
+    }
 
     if (key == GLFW_KEY_ESCAPE)
     {
