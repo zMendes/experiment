@@ -17,6 +17,7 @@ public:
     void start() override;
     void stop() override;
     void update() override;
+    bool hasNewSampleSinceLastUpdate() override;
 
 private:
     void listen();
@@ -27,5 +28,7 @@ private:
 
     TobiiGameIntegration::ITobiiGameIntegrationApi* api;
     TobiiGameIntegration::IStreamsProvider* streamsProvider;
+
+    bool gotNewSampleSinceLastUpdate = false;
 
 };

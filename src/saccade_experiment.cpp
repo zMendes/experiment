@@ -77,7 +77,7 @@ void SaccadeExperiment::Update(float dt)
             m_target->setShowArrow(true);
         else
             m_target->setShowArrow(false);
-        if (m_phase == ExperimentPhase::FOVEAFLEX && gazeHistory.size() > 1)
+        if (m_phase == ExperimentPhase::FOVEAFLEX && gazeHistory.size() > 1 && isEyeTracking && tracker->hasNewSampleSinceLastUpdate())
             foveaflex->update(gazeHistory.back(), normToAngle(trueGazePosition));
         if (m_phaseTimer >= m_saccadeTime && !m_saccadeDone)
         {

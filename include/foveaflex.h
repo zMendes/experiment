@@ -20,9 +20,12 @@ private:
     float percentageDecrease;
     float currentRadius;
     float currentError;
+    float previousSmoothedRadius;
     float deltaError;
     float alpha;
     float beta;
+    float gammaGrow;
+    float gammaShrink;
 
     void computeError(glm::vec2 gazePos, glm::vec2 predictedPos);
     void updateRadius();

@@ -51,4 +51,13 @@ void Tobii::update()
             raw_gaze_log.push_back({glfwGetTime(), normPos, deg, 1.0, TrackerType::Tobii});
         }
     }
+    gotNewSampleSinceLastUpdate = count > 0;
+
+}
+
+bool Tobii::hasNewSampleSinceLastUpdate()
+{
+    bool result = gotNewSampleSinceLastUpdate;
+    gotNewSampleSinceLastUpdate = false;
+    return result;
 }

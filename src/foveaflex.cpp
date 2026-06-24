@@ -6,9 +6,13 @@ FoveaFlex::FoveaFlex(FoveationConfig config)
     maxRadius = config.innerRadius;
     percentageDecrease = config.minRadiusPercentage;
     currentRadius = maxRadius;
+    previousSmoothedRadius = maxRadius;
     currentError = 0.0f;
     alpha = 2.0f;
-    beta = 1.0f;
+    beta = 2.0f;
+
+    gammaGrow = 1.0f;
+    gammaShrink = 0.01f;
 }
 
 void FoveaFlex::update(glm::vec2 gazePos, glm::vec2 predictedPos)
@@ -22,15 +26,21 @@ void FoveaFlex::updateRadius()
     float baseRadius = maxRadius * (1.0f - percentageDecrease);
     float error = alpha * currentError + beta * deltaError;
 
-    currentRadius = baseRadius + error;
+    float rawRadius = baseRadius + alpha * currentError + beta * deltaError;
+
+    // smoothing
+    float gamma = (rawRadius > previousSmoothedRadius) ? gammaGrow : gammaShrink;
+    currentRadius = gamma * rawRadius + (1.0f - gamma) * previousSmoothedRadius;
+
     currentRadius = glm::clamp(
         currentRadius,
         maxRadius * (1.0f - percentageDecrease),
         maxRadius);
+    previousSmoothedRadius = currentRadius;
 }
 float FoveaFlex::getCurrentRadius()
 {
-    
+
     return currentRadius;
 }
 
@@ -56,6 +66,7 @@ void FoveaFlex::restart()
     currentRadius = maxRadius;
     currentError = 0.0f;
     deltaError = 0.0f;
+    previousSmoothedRadius = maxRadius;
 }
 
 void FoveaFlex::changeConfig(FoveationConfig newConfig)
