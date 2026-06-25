@@ -2,6 +2,7 @@
 #include "shader.h"
 #include <glad/glad.h>
 #include <glm/gtc/matrix_transform.hpp>
+#include <glfw/glfw3.h>
 #include "constants.h"
 #include "my_random.h"
 #include "utils.h"
@@ -73,8 +74,27 @@ void Target::setToCenter()
     position = glm::vec2(SCR_WIDTH / 2.0f, SCR_HEIGHT / 2.0f);
 }
 
+void Target::setBlinking(bool enabled)
+{
+    blinkEnabled = enabled;
+    blinkVisible = true;
+    blinkTimer = glfwGetTime();
+}
+
 void Target::draw(Shader &shader)
 {
+    if (blinkEnabled)
+    {
+        float currentTime = glfwGetTime();
+        if (currentTime - blinkTimer >= blinkDuration)
+        {
+            blinkVisible = !blinkVisible;
+            blinkTimer = currentTime;
+        }
+
+        if (!blinkVisible)
+            return;
+    }
     shader.use();
     shader.setVec3("color", glm::vec3(1.0f, 0.0f, 0.0f));
 

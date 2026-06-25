@@ -1,6 +1,8 @@
 #include "foveaflex.h"
 #include <iostream>
 #include "utils.h"
+#include "constants.h"
+
 FoveaFlex::FoveaFlex(FoveationConfig config)
 {
     maxRadius = config.innerRadius;
@@ -8,11 +10,10 @@ FoveaFlex::FoveaFlex(FoveationConfig config)
     currentRadius = maxRadius;
     previousSmoothedRadius = maxRadius;
     currentError = 0.0f;
-    alpha = 2.0f;
-    beta = 2.0f;
-
-    gammaGrow = 1.0f;
-    gammaShrink = 0.01f;
+    alpha = ALPHA;
+    beta = BETA;
+    gammaGrow = 1.0f; //not sure if Ill keep this
+    gammaShrink = GAMMA_SHRINK;
 }
 
 void FoveaFlex::update(glm::vec2 gazePos, glm::vec2 predictedPos)

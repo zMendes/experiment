@@ -26,6 +26,11 @@ extern float far;
 extern unsigned int GAZE_HISTORY_SIZE;
 extern std::vector<float> RADII_VECTOR;
 extern std::vector<float> DROPOFF_PERCENTAGES;
+extern unsigned int N_REPETITIONS_CLIP;
 extern unsigned int FOV_MEDIUM_QUALITY;
 extern unsigned int FOV_LOW_QUALITY;
+
+extern float ALPHA;
+extern float BETA;
+extern float GAMMA_SHRINK;
 #endif // CONSTANTS_H

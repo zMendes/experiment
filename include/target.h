@@ -15,6 +15,7 @@ public:
     glm::vec2 getPositionNormalized();
     glm::vec2 getNextPositionNormalized();
     void setShowArrow(bool show);
+    void setBlinking(bool enabled);
     void toNextPosition();
 
 private:
@@ -28,5 +29,9 @@ private:
     bool hasNextPosition = false;
     glm::mat4 projection;
     bool showArrow = false;
+    bool blinkEnabled = true;
+    bool blinkVisible = true;
+    float blinkTimer = 0.0f;
+    float blinkDuration = 0.15f;
 
 };

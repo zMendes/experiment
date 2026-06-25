@@ -17,6 +17,7 @@
 SaccadeExperiment::SaccadeExperiment(Target *target, const std::vector<float> &radii)
     : m_target(target)
 {
+    m_trialsPerPair = N_REPETITIONS_CLIP;
     for (int i = 0; i < (int)radii.size(); i++)
     {
         for (int j = 0; j < (int)DROPOFF_PERCENTAGES.size(); j++)
@@ -73,6 +74,8 @@ void SaccadeExperiment::Update(float dt)
 
         if (gazeHistory.size() == GAZE_HISTORY_SIZE)
             trueGazePosition = angleToNorm(gazePredictor->predict(gazeHistory));
+        if (m_phaseTimer > m_timeBlinking)
+            m_target->setBlinking(false);
         if (m_showSaccadeDirTime < m_phaseTimer && m_phaseTimer < m_saccadeTime)
             m_target->setShowArrow(true);
         else
@@ -110,6 +113,8 @@ void SaccadeExperiment::Update(float dt)
                 m_phase = ExperimentPhase::FIXED;
             m_previousPhase = ExperimentPhase::PAUSE;
             isSecondClip = true;
+            m_target->setBlinking(true);
+
         }
 
         break;
@@ -160,6 +165,8 @@ void SaccadeExperiment::NextTrial(int chosenConfig)
     firstClipMode = m_phase;
     isSecondClip = false;
     gazeHistory.clear();
+    m_target->setBlinking(true);
+
 }
 
 void SaccadeExperiment::SaveResultsCsv() const
