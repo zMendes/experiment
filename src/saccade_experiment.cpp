@@ -131,7 +131,7 @@ void SaccadeExperiment::Update(float dt)
     // get current timestamp
     double timestamp = glfwGetTime();
     glm::vec2 lastGaze = gazeHistory.empty() ? glm::vec2(0.0f) : gazeHistory.back();
-    frame_logs.push_back({timestamp, m_phase, angleToNorm(lastGaze), trueGazePosition, m_target->getPositionNormalized(), getCurrentRadius(), m_phase == ExperimentPhase::FOVEAFLEX ? foveaflex->getCurrentError() : 0.0f, m_phase == ExperimentPhase::FOVEAFLEX ? foveaflex->getDeltaError() : 0.0f});
+    frame_logs.push_back({timestamp, m_trials[m_currentTrial], m_phase, angleToNorm(lastGaze), trueGazePosition, m_target->getPositionNormalized(), getCurrentRadius(), m_phase == ExperimentPhase::FOVEAFLEX ? foveaflex->getCurrentError() : 0.0f, m_phase == ExperimentPhase::FOVEAFLEX ? foveaflex->getDeltaError() : 0.0f});
 }
 
 void SaccadeExperiment::NextTrial(int chosenConfig)
@@ -172,7 +172,7 @@ void SaccadeExperiment::NextTrial(int chosenConfig)
 void SaccadeExperiment::SaveResultsCsv() const
 {
     std::ofstream results("results.csv");
-    results << "trial, radius, %dropoff, chosen\n";
+    results << "trial, radius, dropoff, chosen\n";
     for (size_t i = 0; i < m_results.size(); ++i)
     {
         results << i << "," << m_trials[i].innerRadius << "," << round(m_trials[i].minRadiusPercentage * 100.0f) << "," << (m_results[i] == 0 ? "FIXED" : "FOVEAFLEX") << "\n";
@@ -188,10 +188,10 @@ void SaccadeExperiment::SaveResultsCsv() const
         }
     }
     std::ofstream frame_log("frame_log.csv");
-    frame_log << "timestamp, phase, target_x, target_y, last_gaze_x, last_gaze_y, predicted_x, predicted_y, radius, error, delta_error\n";
+    frame_log << "timestamp, radius, dropoff, phase, target_x, target_y, last_gaze_x, last_gaze_y, predicted_x, predicted_y, current_radius, error, delta_error\n";
     for (const auto &log : frame_logs)
     {
-        frame_log << log.timestamp << "," << toString(log.phase) << "," << log.targetPos.x << "," << log.targetPos.y << "," << log.gazePos.x << "," << log.gazePos.y << "," << log.predictedPos.x << "," << log.predictedPos.y << "," << normRadiusToAngle(log.currentRadius) << "," << log.currentError << "," << log.deltaError << "\n";
+        frame_log << log.timestamp << "," << log.config.innerRadius << "," << round(log.config.minRadiusPercentage * 100.0f) << "," << toString(log.phase) << "," << log.targetPos.x << "," << log.targetPos.y << "," << log.gazePos.x << "," << log.gazePos.y << "," << log.predictedPos.x << "," << log.predictedPos.y << "," << normRadiusToAngle(log.currentRadius) << "," << log.currentError << "," << log.deltaError << "\n";
     }
 }
 int SaccadeExperiment::GetCurrentTrial()

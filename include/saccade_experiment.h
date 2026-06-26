@@ -15,6 +15,7 @@
 struct FrameLog
 {
     double timestamp;
+    FoveationConfig config;
     ExperimentPhase phase;
     glm::vec2 gazePos;
     glm::vec2 predictedPos;
