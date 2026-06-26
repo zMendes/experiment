@@ -49,6 +49,8 @@ void Tobii::update()
             std::lock_guard<std::mutex> lock(gaze_mutex_);
             gaze_history.push_back(deg);
             raw_gaze_log.push_back({glfwGetTime(), normPos, deg, 1.0, TrackerType::Tobii});
+            if (gaze_history.size() > GAZE_HISTORY_SIZE)
+                gaze_history.pop_front();
         }
     }
     gotNewSampleSinceLastUpdate = count > 0;
