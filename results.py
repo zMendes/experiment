@@ -1,0 +1,106 @@
+import os
+import pandas as pd
+
+
+def load_results(results_path):
+    df = pd.read_csv(results_path)
+    df.columns = df.columns.str.strip()
+    df["chosen"] = df["chosen"].astype(str).str.strip().str.upper()
+    return df
+
+
+def load_frame_log(frame_log_path):
+    df = pd.read_csv(frame_log_path)
+    df.columns = [c.strip() for c in df.columns]
+
+    if "current_radius" not in df.columns:
+        raise ValueError("No current_radius column found in frame_log.csv")
+
+    df["phase"] = df["phase"].astype(str).str.strip()
+    df["radius"] = pd.to_numeric(df["radius"], errors="coerce")
+    df["dropoff"] = pd.to_numeric(df["dropoff"], errors="coerce")
+    df["current_radius"] = pd.to_numeric(df["current_radius"], errors="coerce")
+    df["error"] = pd.to_numeric(df["error"], errors="coerce")
+    df["delta_error"] = pd.to_numeric(df["delta_error"], errors="coerce")
+
+    return df
+
+
+def main():
+    current_directory = os.getcwd()
+    results_file_path = os.path.join(current_directory, "build/Debug/results.csv")
+    frame_log_path = os.path.join(current_directory, "build/Debug/frame_log.csv")
+
+    if not os.path.exists(results_file_path):
+        print(f"results.csv not found at: {results_file_path}")
+        return
+
+    if not os.path.exists(frame_log_path):
+        print(f"frame_log.csv not found at: {frame_log_path}")
+        return
+
+    results_df = load_results(results_file_path)
+    frame_df = load_frame_log(frame_log_path)
+
+    choice_summary = pd.crosstab(
+        index=[results_df["radius"], results_df["dropoff"]],
+        columns=results_df["chosen"]
+    )
+    choice_summary.index.names = ["radius", "dropoff"]
+
+    if "FIXED" not in choice_summary.columns:
+        choice_summary["FIXED"] = 0
+    if "FOVEAFLEX" not in choice_summary.columns:
+        choice_summary["FOVEAFLEX"] = 0
+
+    choice_summary["total_trials"] = choice_summary["FIXED"] + choice_summary["FOVEAFLEX"]
+    choice_summary["foveaflex_ratio"] = choice_summary["FOVEAFLEX"] / choice_summary["total_trials"]
+
+    foveaflex_frames = frame_df[frame_df["phase"].str.lower() == "foveaflex"].copy()
+
+    # Optional cleanup for invalid rows
+    for col in ["current_radius", "error", "delta_error"]:
+        if col in foveaflex_frames.columns:
+            foveaflex_frames[col] = pd.to_numeric(foveaflex_frames[col], errors="coerce")
+
+    foveaflex_frames = foveaflex_frames.dropna(subset=["current_radius"])
+
+    frame_summary = (
+        foveaflex_frames.groupby(["radius", "dropoff"])
+        .agg(
+            avg_foveaflex_radius=("current_radius", "mean"),
+            min_foveaflex_radius=("current_radius", "min"),
+            max_foveaflex_radius=("current_radius", "max"),
+            avg_error=("error", "mean") if "error" in foveaflex_frames.columns else ("current_radius", "mean"),
+            avg_delta_error=("delta_error", "mean") if "delta_error" in foveaflex_frames.columns else ("current_radius", "mean"),
+        )
+        .reset_index()
+    )
+
+    # Merge participant choices with frame statistics
+    summary = choice_summary.reset_index().merge(
+        frame_summary,
+        on=["radius", "dropoff"],
+        how="left"
+    )
+
+    # Print nicely
+    cols_to_show = [
+        "radius", "dropoff",
+        "FIXED", "FOVEAFLEX", 
+        "foveaflex_ratio",
+        "avg_foveaflex_radius",
+        "min_foveaflex_radius",
+        "max_foveaflex_radius"
+    ]
+
+    cols_to_show = [c for c in cols_to_show if c in summary.columns]
+    print(summary[cols_to_show].sort_values(["radius", "dropoff"]))
+
+    out_path = os.path.join(current_directory, "build/Debug/summary.csv")
+    summary.to_csv(out_path, index=False)
+    print(f"\nSaved summary to: {out_path}")
+
+
+if __name__ == "__main__":
+    main()
