@@ -13,6 +13,7 @@
 #include "utils.h"
 #include "my_random.h"
 #include "saccade_experiment.h"
+#include "tracking_error_experiment.h"
 #include "foveaflex.h"
 
 FovdotsScene::FovdotsScene(int argc, char **argv, std::string texture_path, bool isMultipleTextures)
@@ -122,6 +123,18 @@ void FovdotsScene::OnUpdate(float dt)
 void FovdotsScene::OnRender()
 {
     glm::vec2 gaze;
+    // if m_experiment is a SaccadeExperiment instance, call OnRenderSaccadeExperiment
+    if (dynamic_cast<SaccadeExperiment *>(m_experiment) != nullptr)
+        OnRenderSaccadeExperiment();
+    if (dynamic_cast<TrackingErrorExperiment *>(m_experiment) != nullptr)
+        OnRenderTrackingErrorExperiment();
+    GLenum err;
+    while ((err = glGetError()) != GL_NO_ERROR)
+        std::cout << err << std::endl;
+}
+
+void FovdotsScene::OnRenderSaccadeExperiment()
+{
     glm::vec2 currentRadius = m_experiment->getCurrentRadius() * glm::vec2(m_screenWidth, m_screenHeight);
     if (m_experiment->IsCompleted())
     {
@@ -253,9 +266,11 @@ void FovdotsScene::OnRender()
         std::string prompt = "Press any key to start the next clip.";
         text->Render(prompt, 50.0f, 200.0f, 1.0f, glm::vec3(0.0f, 0.0f, 0.0f), m_screenWidth, m_screenHeight);
     }
-    GLenum err;
-    while ((err = glGetError()) != GL_NO_ERROR)
-        std::cout << err << std::endl;
+}
+
+void FovdotsScene::OnRenderTrackingErrorExperiment()
+{
+    return; // Not implemented yet
 }
 
 void FovdotsScene::OnShutdown()

@@ -19,6 +19,8 @@ public:
     void OnInit(SceneContext &ctx) override;
     void OnUpdate(float dt) override;
     void OnRender() override;
+    void OnRenderSaccadeExperiment();
+    void OnRenderTrackingErrorExperiment();
     void OnShutdown() override;
 
     void mouse_callback(GLFWwindow *window, double xpos, double ypos);

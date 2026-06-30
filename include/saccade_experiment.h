@@ -35,12 +35,12 @@ public:
     int GetTotalTrials() override;
     void NextTrial(int chosenConfig) override;
     void SaveResultsCsv() const override;
-    bool ShouldDrawScene() override;
+    bool ShouldDrawScene();
     bool ShouldDrawTarget() override;
     bool IsResponse() override;
     bool IsCompleted() override;
     bool IsStart() override;
-    glm::vec2 getCurrentRadius() override;
+    glm::vec2 getCurrentRadius();
     glm::vec2 getTrueGazePosition() override;
 
 private:
