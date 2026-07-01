@@ -31,6 +31,7 @@ set(FOVDOTS_SOURCES
     src/model.cpp
     src/saccade_experiment.cpp
     src/target.cpp
+    src/tracking_error_experiment.cpp
     src/text.cpp
     src/utils.cpp
     external/glad.c

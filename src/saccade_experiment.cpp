@@ -4,18 +4,9 @@
 #include "utils.h"
 #include "my_random.h"
 #include "constants.h"
-#ifdef USE_PUPIL
-#include "pupil.h"
-#endif
-#ifdef USE_BEAM
-#include "beam.h"
-#endif
-#ifdef USE_TOBII
-#include "tobii.h"
-#endif
 
-SaccadeExperiment::SaccadeExperiment(Target *target, const std::vector<float> &radii)
-    : m_target(target)
+SaccadeExperiment::SaccadeExperiment(IEyeTracker *  tracker, std::mutex& gazeMutex, std::vector<EyeSample>& raw_gaze_log, std::vector<FrameLog>& frame_logs, Target *target, const std::vector<float> &radii)
+    : m_tracker(tracker), gaze_mutex(&gazeMutex), raw_gaze_log(raw_gaze_log), frame_logs(frame_logs), m_target(target)
 {
     m_trialsPerPair = N_REPETITIONS_CLIP;
     for (int i = 0; i < (int)radii.size(); i++)
@@ -32,19 +23,14 @@ SaccadeExperiment::SaccadeExperiment(Target *target, const std::vector<float> &r
         }
     }
     MyRandom::Shuffle(m_trials);
-    std::cout << "Generated " << m_trials.size() << " trials.\n";
+    std::cout << "Generatdddd " << m_trials.size() << " trials.\n";
     m_target->getTwoRandomPositions();
     m_phase = ExperimentPhase::START;
     foveaflex = new FoveaFlex(m_trials[0]);
     gazePredictor = std::unique_ptr<GazePredictor>(new GazePredictor(MODEL_PATH));
-    gazeHistory = std::deque<glm::vec2>();
-    frame_logs = std::vector<FrameLog>();
-    raw_gaze_log = std::vector<EyeSample>();
-    // create eye tracker according to tracker flag
-    tracker = createTracker();
-    if (tracker && tracker->connect())
+    if (m_tracker && m_tracker->connect())
     {
-        tracker->start();
+        m_tracker->start();
         isEyeTracking = true;
     }
     else
@@ -53,8 +39,8 @@ SaccadeExperiment::SaccadeExperiment(Target *target, const std::vector<float> &r
 
 void SaccadeExperiment::Update(float dt)
 {
-    if (tracker)
-        tracker->update();
+    if (m_tracker)
+        m_tracker->update();
     m_phaseTimer += dt;
     glm::vec2 gazeSample = trueGazePosition;
     if (!isEyeTracking)
@@ -80,7 +66,7 @@ void SaccadeExperiment::Update(float dt)
             m_target->setShowArrow(true);
         else
             m_target->setShowArrow(false);
-        if (m_phase == ExperimentPhase::FOVEAFLEX && gazeHistory.size() > 1 && isEyeTracking && tracker->hasNewSampleSinceLastUpdate())
+        if (m_phase == ExperimentPhase::FOVEAFLEX && gazeHistory.size() > 1 && isEyeTracking && m_tracker->hasNewSampleSinceLastUpdate())
             foveaflex->update(gazeHistory.back(), normToAngle(trueGazePosition));
         if (m_phaseTimer >= m_saccadeTime && !m_saccadeDone)
         {
@@ -240,19 +226,3 @@ glm::vec2 SaccadeExperiment::getTrueGazePosition()
     return trueGazePosition;
 }
 
-std::unique_ptr<IEyeTracker> SaccadeExperiment::createTracker()
-{
-#ifdef USE_PUPIL
-    std::cout << "Using Pupil Labs eye tracker." << std::endl;
-    return std::make_unique<Pupil>(gazeHistory, raw_gaze_log, gaze_mutex);
-#elif defined(USE_BEAM)
-    std::cout << "Using Beam eye tracker." << std::endl;
-    return std::make_unique<Beam>(gazeHistory, raw_gaze_log, gaze_mutex);
-#elif defined(USE_TOBII)
-    std::cout << "Using Tobii eye tracker." << std::endl;
-    return std::make_unique<Tobii>(gazeHistory, raw_gaze_log, gaze_mutex);
-#else
-    std::cout << "No eye tracker defined. Running without eye tracking." << std::endl;
-    return nullptr;
-#endif
-}

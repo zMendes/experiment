@@ -10,6 +10,9 @@
 #include "text.h"
 #include "experiment.h"
 #include <cmath>
+#include "eyetracker.h"
+#include <mutex>
+#include "saccade_experiment.h"
 
 class FovdotsScene : public IScene
 {
@@ -30,6 +33,7 @@ public:
 private:
     void InitQuad(GLuint *quadVAO);
     void InitFramebuffers();
+    std::unique_ptr<IEyeTracker> createTracker();
 
 private:
     SceneContext m_ctx;
@@ -67,6 +71,14 @@ private:
     bool m_showShading = false;
     float lastX = 0.0f;
     float lastY = 0.0f;
+
+    //tracker
+    std::unique_ptr<IEyeTracker> tracker;
+    std::mutex gaze_mutex;
+    std::deque<glm::vec2> gaze_history;
+    std::vector<EyeSample> raw_gaze_log;
+    std::vector<FrameLog> frame_logs;
+
 
     // experiment
     IExperiment *m_experiment = nullptr;

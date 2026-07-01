@@ -28,7 +28,7 @@ struct FrameLog
 class SaccadeExperiment : public IExperiment
 {
 public:
-    SaccadeExperiment(Target *target, const std::vector<float> &radii);
+    SaccadeExperiment(IEyeTracker *tracker, std::mutex& gaze_mutex, std::vector<EyeSample>& raw_gaze_log, std::vector<FrameLog>& frame_logs, Target *target, const std::vector<float> &radii);
 
     void Update(float dt) override;
     int GetCurrentTrial() override;
@@ -36,7 +36,7 @@ public:
     void NextTrial(int chosenConfig) override;
     void SaveResultsCsv() const override;
     bool ShouldDrawScene();
-    bool ShouldDrawTarget() override;
+    bool ShouldDrawTarget();
     bool IsResponse() override;
     bool IsCompleted() override;
     bool IsStart() override;
@@ -44,7 +44,6 @@ public:
     glm::vec2 getTrueGazePosition() override;
 
 private:
-    std::unique_ptr<IEyeTracker> createTracker();
 
     Target *m_target = nullptr;
     std::vector<FoveationConfig> m_trials;
@@ -73,8 +72,8 @@ private:
     glm::vec2 trueGazePosition;
 
     bool isEyeTracking = false;
-    std::unique_ptr<IEyeTracker> tracker;
-    std::mutex gaze_mutex;
+    IEyeTracker *m_tracker;
+    std::mutex *gaze_mutex;
 
     //logging
     std::vector<FrameLog> frame_logs;

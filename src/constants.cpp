@@ -19,9 +19,9 @@ float far = 10000.0f;
 unsigned int GAZE_HISTORY_SIZE = 10;
 
 
-const std::string FONT_PATH = "C:\\Users\\loe\\Documents\\liberation_mono\\LiberationMono-Bold.ttf";
-const std::string MODEL_PATH = "c:\\Users\\loe\\experiment\\gaze_models\\continuous_gaze_experiment_displacement.onnx";
-const std::string FOVDOTS_PATH = "c:\\Users\\loe\\Documents\\fovdots\\content_1_ref";
+const std::string FONT_PATH = "C:\\Users\\leo\\Documents\\liberation_mono\\LiberationMono-Bold.ttf";
+const std::string MODEL_PATH = "c:\\Users\\leo\\experiment\\gaze_models\\continuous_gaze_experiment_displacement.onnx";
+const std::string FOVDOTS_PATH = "c:\\Users\\leo\\Documents\\fovdots\\content_1_ref";
 
 //----------EXPERIMENT DEFINITIONS----------
 unsigned int N_REPETITIONS_CLIP = 4;

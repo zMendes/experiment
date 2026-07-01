@@ -16,6 +16,17 @@
 #include "tracking_error_experiment.h"
 #include "foveaflex.h"
 
+#ifdef USE_PUPIL
+#include "pupil.h"
+#endif
+#ifdef USE_BEAM
+#include "beam.h"
+#endif
+#ifdef USE_TOBII
+#include "tobii.h"
+#endif
+
+
 FovdotsScene::FovdotsScene(int argc, char **argv, std::string texture_path, bool isMultipleTextures)
     : m_argc(argc),
       m_argv(argv),
@@ -29,14 +40,14 @@ FovdotsScene::FovdotsScene(int argc, char **argv, std::string texture_path, bool
 
     // Experiment trial data
     m_target = new Target(13.0f);
-    if (argc > 1)
-    {
-        std::string experiment_type = argv[1];
-        m_experiment = new SaccadeExperiment(m_target, RADII_VECTOR);
-        return;
-    }
-    std::cerr << "No experiment type specified. Please specify 'fixation' or 'saccade' as a command line argument." << std::endl;
-    exit(EXIT_FAILURE);
+
+    //tracker
+    tracker = createTracker();
+    gaze_history = std::deque<glm::vec2>();
+    raw_gaze_log = std::vector<EyeSample>();
+    frame_logs = std::vector<FrameLog>();
+    // new SaccadeExperiment(tracker.get(), gaze_mutex, raw_gaze_log, frame_logs, m_target, RADII_VECTOR);
+    m_experiment = new TrackingErrorExperiment(tracker.get(), gaze_mutex, raw_gaze_log, frame_logs, m_target);
 }
 
 void FovdotsScene::OnInit(SceneContext &ctx)
@@ -122,11 +133,10 @@ void FovdotsScene::OnUpdate(float dt)
 
 void FovdotsScene::OnRender()
 {
-    glm::vec2 gaze;
     // if m_experiment is a SaccadeExperiment instance, call OnRenderSaccadeExperiment
     if (dynamic_cast<SaccadeExperiment *>(m_experiment) != nullptr)
         OnRenderSaccadeExperiment();
-    if (dynamic_cast<TrackingErrorExperiment *>(m_experiment) != nullptr)
+    else if (dynamic_cast<TrackingErrorExperiment *>(m_experiment) != nullptr)
         OnRenderTrackingErrorExperiment();
     GLenum err;
     while ((err = glGetError()) != GL_NO_ERROR)
@@ -135,8 +145,12 @@ void FovdotsScene::OnRender()
 
 void FovdotsScene::OnRenderSaccadeExperiment()
 {
-    glm::vec2 currentRadius = m_experiment->getCurrentRadius() * glm::vec2(m_screenWidth, m_screenHeight);
-    if (m_experiment->IsCompleted())
+    glm::vec2 gaze;
+    auto* saccade = dynamic_cast<SaccadeExperiment*>(m_experiment);
+    if (!saccade)
+        return;
+    glm::vec2 currentRadius = saccade->getCurrentRadius() * glm::vec2(m_screenWidth, m_screenHeight);
+    if (saccade->IsCompleted())
     {
         glfwSetWindowShouldClose(m_ctx.window, true);
         return;
@@ -148,10 +162,10 @@ void FovdotsScene::OnRenderSaccadeExperiment()
     glClearColor(1.f, 1.f, 1.f, 1.f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    if (m_experiment->ShouldDrawScene() && currentRadius != glm::vec2(0.0f, 0.0f))
+    if (saccade->ShouldDrawScene() && currentRadius != glm::vec2(0.0f, 0.0f))
     {
         // HIGH RES PASS
-        gaze = m_experiment->getTrueGazePosition();
+        gaze = saccade->getTrueGazePosition();
         glBindFramebuffer(GL_FRAMEBUFFER, m_fboHigh);
         glViewport(0, 0, m_screenWidth, m_screenHeight);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -224,7 +238,7 @@ void FovdotsScene::OnRenderSaccadeExperiment()
         m_cross_shader->use();
         m_target->draw(*m_cross_shader);
     }
-    else if (m_experiment->ShouldDrawScene())
+    else if (saccade->ShouldDrawScene())
     {
         m_screenShader->use();
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
@@ -241,7 +255,7 @@ void FovdotsScene::OnRenderSaccadeExperiment()
         m_target->draw(*m_cross_shader);
     }
 
-    if (m_experiment->IsResponse())
+    if (saccade->IsResponse())
     {
         m_screenShader->use();
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
@@ -252,10 +266,10 @@ void FovdotsScene::OnRenderSaccadeExperiment()
         std::string prompt = "Which was clearer?\n(1) Config A\n(2) Config B";
         text->Render(prompt, 50.0f, m_screenHeight - 100.0f, 1.0f, glm::vec3(0.0f, 0.0f, 0.0f), m_screenWidth, m_screenHeight);
 
-        std::string count = std::to_string(m_experiment->GetCurrentTrial() + 1) + "/" + std::to_string(m_experiment->GetTotalTrials());
+        std::string count = std::to_string(saccade->GetCurrentTrial() + 1) + "/" + std::to_string(saccade->GetTotalTrials());
         text->Render(count, 50.0f, 100.0f, 1.0f, glm::vec3(0.0f, 0.0f, 0.0f), m_screenWidth, m_screenHeight);
     }
-    if (m_experiment->IsStart())
+    if (saccade->IsStart())
     {
         m_screenShader->use();
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
@@ -270,9 +284,25 @@ void FovdotsScene::OnRenderSaccadeExperiment()
 
 void FovdotsScene::OnRenderTrackingErrorExperiment()
 {
-    return; // Not implemented yet
-}
+    auto* trackerErrorExperiment = dynamic_cast<TrackingErrorExperiment*>(m_experiment);
+    if (!trackerErrorExperiment)
+        return;
 
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glViewport(0, 0, m_screenWidth, m_screenHeight);
+    glDisable(GL_DEPTH_TEST);
+
+    glClearColor(1.f, 1.f, 1.f, 1.f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    if (trackerErrorExperiment->IsResponse())
+    {
+        std::cout << "Response phase" << std::endl;
+        std::string prompt = "Press any key to continue.";
+        text->Render(prompt, 50.0f, m_screenHeight - 100.0f, 1.0f,
+                     glm::vec3(0.0f, 0.0f, 0.0f), m_screenWidth, m_screenHeight);
+    }
+}
 void FovdotsScene::OnShutdown()
 {
     delete m_shader;
@@ -374,4 +404,21 @@ void FovdotsScene::framebuffer_size_callback(GLFWwindow *window, int width, int 
     m_screenWidth = width;
     m_screenHeight = height;
     glViewport(0, 0, width, height);
+}
+
+std::unique_ptr<IEyeTracker> FovdotsScene::createTracker()
+{
+#ifdef USE_PUPIL
+    std::cout << "Using Pupil Labs eye tracker." << std::endl;
+    return std::make_unique<Pupil>(gaze_history, raw_gaze_log, gaze_mutex);
+#elif defined(USE_BEAM)
+    std::cout << "Using Beam eye tracker." << std::endl;
+    return std::make_unique<Beam>(gaze_history, raw_gaze_log, gaze_mutex);
+#elif defined(USE_TOBII)
+    std::cout << "Using Tobii eye tracker." << std::endl;
+    return std::make_unique<Tobii>(gaze_history, raw_gaze_log, gaze_mutex);
+#else
+    std::cout << "No eye tracker defined. Running without eye tracking." << std::endl;
+    return nullptr;
+#endif
 }
