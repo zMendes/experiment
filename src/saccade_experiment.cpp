@@ -23,7 +23,7 @@ SaccadeExperiment::SaccadeExperiment(IEyeTracker *  tracker, std::mutex& gazeMut
         }
     }
     MyRandom::Shuffle(m_trials);
-    std::cout << "Generatdddd " << m_trials.size() << " trials.\n";
+    std::cout << "Generated " << m_trials.size() << " trials.\n";
     m_target->getTwoRandomPositions();
     m_phase = ExperimentPhase::START;
     foveaflex = new FoveaFlex(m_trials[0]);

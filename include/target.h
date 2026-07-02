@@ -11,6 +11,7 @@ public:
     void draw(Shader &shader);
     void getTwoRandomPositions();
     void setToCenter();
+    void setPosition(glm::vec2 pos);
     glm::vec2 getPosition();
     glm::vec2 getPositionNormalized();
     glm::vec2 getNextPositionNormalized();

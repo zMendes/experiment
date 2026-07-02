@@ -12,6 +12,14 @@
 #include "saccade_experiment.h"
 #include <mutex>
 
+struct ErrorFrameLog
+{
+    double timestamp;
+    glm::vec2 gazePos;
+    glm::vec2 targetPos;
+};
+
+
 
 class TrackingErrorExperiment : public IExperiment
 {
@@ -20,7 +28,6 @@ public:
         IEyeTracker* tracker,
         std::mutex& gazeMutex,
         std::vector<EyeSample>& rawGazeLog,
-        std::vector<FrameLog>& frameLogs,
         Target* target);
     void Update(float dt) override;
     int GetCurrentTrial() override;
@@ -35,13 +42,20 @@ public:
     glm::vec2 getTrueGazePosition() override;
 
 private:
-    int m_targets;
+    const int rows = 3;
+    const int cols = 3;
+    const int m_targets = rows * cols;
+    const float padX = 80.0f;
+    const float padY = 80.0f; 
+    std::vector<glm::vec2> m_targetPositions;
     std::vector<int> m_results;
 
-    int m_currentTrial = 0;
+    int m_currentPos = 0;
     int m_trialsPerPair;
 
-    float m_targetTime = 7.0f;
+    float m_targetTime = 1.0f;
+    float m_targetTimer = 0.0f;
+    float gaze_range = 0.25f;
     std::deque<glm::vec2> gazeHistory;
     glm::vec2 trueGazePosition;
     
@@ -49,8 +63,12 @@ private:
     IEyeTracker *m_tracker;
     std::mutex *gaze_mutex;
 
+    bool m_isCompleted = false;
+    bool m_isRunning = false;
+    bool m_isWaitingResponse = true;
+
     //logging
-    std::vector<FrameLog> frame_logs;
+    std::vector<ErrorFrameLog> frame_logs;
     std::vector<EyeSample> raw_gaze_log;
 
 

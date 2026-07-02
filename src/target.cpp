@@ -74,6 +74,11 @@ void Target::setToCenter()
     position = glm::vec2(SCR_WIDTH / 2.0f, SCR_HEIGHT / 2.0f);
 }
 
+void Target::setPosition(glm::vec2 pos)
+{
+    position = pos;
+}
+
 void Target::setBlinking(bool enabled)
 {
     blinkEnabled = enabled;

@@ -47,7 +47,7 @@ FovdotsScene::FovdotsScene(int argc, char **argv, std::string texture_path, bool
     raw_gaze_log = std::vector<EyeSample>();
     frame_logs = std::vector<FrameLog>();
     // new SaccadeExperiment(tracker.get(), gaze_mutex, raw_gaze_log, frame_logs, m_target, RADII_VECTOR);
-    m_experiment = new TrackingErrorExperiment(tracker.get(), gaze_mutex, raw_gaze_log, frame_logs, m_target);
+    m_experiment = new TrackingErrorExperiment(tracker.get(), gaze_mutex, raw_gaze_log, m_target);
 }
 
 void FovdotsScene::OnInit(SceneContext &ctx)
@@ -129,6 +129,10 @@ void FovdotsScene::OnUpdate(float dt)
         m_currentTexture = m_fovdots_texture;
     }
     m_experiment->Update(dt);
+    if (m_experiment->IsCompleted())
+    {
+        m_experiment = new SaccadeExperiment(tracker.get(), gaze_mutex, raw_gaze_log, frame_logs, m_target, RADII_VECTOR);
+    }
 }
 
 void FovdotsScene::OnRender()
@@ -279,6 +283,8 @@ void FovdotsScene::OnRenderSaccadeExperiment()
         m_screenShader->setBool("showShading", m_showShading);
         std::string prompt = "Press any key to start the next clip.";
         text->Render(prompt, 50.0f, 200.0f, 1.0f, glm::vec3(0.0f, 0.0f, 0.0f), m_screenWidth, m_screenHeight);
+        std::string count = std::to_string(saccade->GetCurrentTrial() + 1) + "/" + std::to_string(saccade->GetTotalTrials());
+        text->Render(count, 50.0f, 100.0f, 1.0f, glm::vec3(0.0f, 0.0f, 0.0f), m_screenWidth, m_screenHeight);
     }
 }
 
@@ -295,11 +301,12 @@ void FovdotsScene::OnRenderTrackingErrorExperiment()
     glClearColor(1.f, 1.f, 1.f, 1.f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+    m_target->draw(*m_cross_shader);
+
     if (trackerErrorExperiment->IsResponse())
     {
-        std::cout << "Response phase" << std::endl;
-        std::string prompt = "Press any key to continue.";
-        text->Render(prompt, 50.0f, m_screenHeight - 100.0f, 1.0f,
+        std::string prompt = "Press any key while looking at the target to start.";
+        text->Render(prompt, 20.0f, 100.0f, 1.0f,
                      glm::vec3(0.0f, 0.0f, 0.0f), m_screenWidth, m_screenHeight);
     }
 }
@@ -369,15 +376,15 @@ void FovdotsScene::key_callback(GLFWwindow *window, int key, int scancode, int a
 {
     if (action != GLFW_PRESS)
         return;
-    if (m_experiment->IsStart())
-    {
-        m_experiment->NextTrial(0);
-        return;
-    }
 
     if (key == GLFW_KEY_ESCAPE)
     {
         glfwSetWindowShouldClose(window, true);
+        return;
+    }
+    if (m_experiment->IsStart())
+    {
+        m_experiment->NextTrial(0);
         return;
     }
 
