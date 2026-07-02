@@ -19,15 +19,15 @@ float far = 10000.0f;
 unsigned int GAZE_HISTORY_SIZE = 10;
 
 
-const std::string FONT_PATH = "C:\\Users\\leo\\Documents\\liberation_mono\\LiberationMono-Bold.ttf";
-const std::string MODEL_PATH = "c:\\Users\\leo\\experiment\\gaze_models\\continuous_gaze_experiment_displacement.onnx";
-const std::string FOVDOTS_PATH = "c:\\Users\\leo\\Documents\\fovdots\\content_1_ref";
+const std::string FONT_PATH = "C:\\Users\\loe\\Documents\\liberation_mono\\LiberationMono-Bold.ttf";
+const std::string MODEL_PATH = "c:\\Users\\loe\\experiment\\gaze_models\\continuous_gaze_experiment_displacement.onnx";
+const std::string FOVDOTS_PATH = "c:\\Users\\loe\\Documents\\fovdots\\content_1_ref";
 
 //----------EXPERIMENT DEFINITIONS----------
-unsigned int N_REPETITIONS_CLIP = 4;
+unsigned int N_REPETITIONS_CLIP = 1;
 
-std::vector<float> RADII_VECTOR = {3.0f, 6.0f, 12.0f};
-std::vector<float> DROPOFF_PERCENTAGES = { 0.2f, 0.4f, 0.8f };
+std::vector<float> RADII_VECTOR = {3.0f};
+std::vector<float> DROPOFF_PERCENTAGES = { 0.2f};
 
 unsigned int FOV_MEDIUM_QUALITY = 2;
 unsigned int FOV_LOW_QUALITY = 4;

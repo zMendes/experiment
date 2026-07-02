@@ -131,7 +131,13 @@ void FovdotsScene::OnUpdate(float dt)
     m_experiment->Update(dt);
     if (m_experiment->IsCompleted())
     {
-        m_experiment = new SaccadeExperiment(tracker.get(), gaze_mutex, raw_gaze_log, frame_logs, m_target, RADII_VECTOR);
+        experimentCount++;
+        if (experimentCount == 1)
+            m_experiment = new SaccadeExperiment(tracker.get(), gaze_mutex, raw_gaze_log, frame_logs, m_target, RADII_VECTOR);
+        else if (experimentCount == 2)
+        m_experiment = new TrackingErrorExperiment(tracker.get(), gaze_mutex, raw_gaze_log, m_target);
+        else
+            glfwSetWindowShouldClose(m_ctx.window, true);
     }
 }
 
@@ -154,11 +160,7 @@ void FovdotsScene::OnRenderSaccadeExperiment()
     if (!saccade)
         return;
     glm::vec2 currentRadius = saccade->getCurrentRadius() * glm::vec2(m_screenWidth, m_screenHeight);
-    if (saccade->IsCompleted())
-    {
-        glfwSetWindowShouldClose(m_ctx.window, true);
-        return;
-    }
+
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     glDisable(GL_DEPTH_TEST);
     glViewport(0, 0, m_screenWidth, m_screenHeight);

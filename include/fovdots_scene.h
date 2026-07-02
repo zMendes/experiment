@@ -81,6 +81,7 @@ private:
 
 
     // experiment
+    int experimentCount = 0;
     IExperiment *m_experiment = nullptr;
 
     //Foveation parameters
