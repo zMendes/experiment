@@ -28,7 +28,7 @@ struct FrameLog
 class SaccadeExperiment : public IExperiment
 {
 public:
-    SaccadeExperiment(IEyeTracker *tracker, std::mutex& gaze_mutex, std::vector<EyeSample>& raw_gaze_log, std::vector<FrameLog>& frame_logs, Target *target, const std::vector<float> &radii);
+    SaccadeExperiment(IEyeTracker *tracker, std::mutex& gaze_mutex, std::deque<glm::vec2>& gaze_history, std::vector<EyeSample>& raw_gaze_log, std::vector<FrameLog>& frame_logs, Target *target, const std::vector<float> &radii);
 
     void Update(float dt) override;
     int GetCurrentTrial() override;
@@ -68,7 +68,7 @@ private:
 
     FoveaFlex *foveaflex;
     std::unique_ptr<GazePredictor> gazePredictor;
-    std::deque<glm::vec2> gazeHistory;
+    std::deque<glm::vec2> *gazeHistory;
     glm::vec2 trueGazePosition;
 
     bool isEyeTracking = false;

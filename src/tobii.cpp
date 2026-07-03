@@ -23,7 +23,7 @@ bool Tobii::connect()
         return false;
     }
     streamsProvider = api->GetStreamsProvider();
-    return true; // Placeholder until Tobii integration is implemented
+    return true; 
 }
 
 void Tobii::start()

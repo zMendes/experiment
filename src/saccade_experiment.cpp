@@ -5,8 +5,8 @@
 #include "my_random.h"
 #include "constants.h"
 
-SaccadeExperiment::SaccadeExperiment(IEyeTracker *  tracker, std::mutex& gazeMutex, std::vector<EyeSample>& raw_gaze_log, std::vector<FrameLog>& frame_logs, Target *target, const std::vector<float> &radii)
-    : m_tracker(tracker), gaze_mutex(&gazeMutex), raw_gaze_log(raw_gaze_log), frame_logs(frame_logs), m_target(target)
+SaccadeExperiment::SaccadeExperiment(IEyeTracker *  tracker, std::mutex& gazeMutex, std::deque<glm::vec2>& gaze_history, std::vector<EyeSample>& raw_gaze_log, std::vector<FrameLog>& frame_logs, Target *target, const std::vector<float> &radii)
+    : m_tracker(tracker), gaze_mutex(&gazeMutex), gazeHistory(&gaze_history), raw_gaze_log(raw_gaze_log), frame_logs(frame_logs), m_target(target)
 {
     m_trialsPerPair = N_REPETITIONS_CLIP;
     for (int i = 0; i < (int)radii.size(); i++)
@@ -27,6 +27,7 @@ SaccadeExperiment::SaccadeExperiment(IEyeTracker *  tracker, std::mutex& gazeMut
     m_target->getTwoRandomPositions();
     m_phase = ExperimentPhase::START;
     foveaflex = new FoveaFlex(m_trials[0]);
+    gazeHistory->clear();
     gazePredictor = std::unique_ptr<GazePredictor>(new GazePredictor(MODEL_PATH));
     if (m_tracker && m_tracker->connect())
     {
@@ -47,7 +48,7 @@ void SaccadeExperiment::Update(float dt)
     {
         gazeSample = m_target->getPositionNormalized();
         gazeSample = normToAngle(gazeSample);
-        gazeHistory.push_back(gazeSample);
+        gazeHistory->push_back(gazeSample);
     }
     trueGazePosition = gazeSample; // if there are less than 10 samples, use current
 
@@ -55,19 +56,19 @@ void SaccadeExperiment::Update(float dt)
     {
     case ExperimentPhase::FOVEAFLEX:
     case (ExperimentPhase::FIXED):
-        if (gazeHistory.size() > GAZE_HISTORY_SIZE)
-            gazeHistory.pop_front();
+        if (gazeHistory->size() > GAZE_HISTORY_SIZE)
+            gazeHistory->pop_front();
 
-        if (gazeHistory.size() == GAZE_HISTORY_SIZE)
-            trueGazePosition = angleToNorm(gazePredictor->predict(gazeHistory));
+        if (gazeHistory->size() == GAZE_HISTORY_SIZE)
+            trueGazePosition = angleToNorm(gazePredictor->predict(*gazeHistory));
         if (m_phaseTimer > m_timeBlinking)
             m_target->setBlinking(false);
         if (m_showSaccadeDirTime < m_phaseTimer && m_phaseTimer < m_saccadeTime)
             m_target->setShowArrow(true);
         else
             m_target->setShowArrow(false);
-        if (m_phase == ExperimentPhase::FOVEAFLEX && gazeHistory.size() > 1 && isEyeTracking && m_tracker->hasNewSampleSinceLastUpdate())
-            foveaflex->update(gazeHistory.back(), normToAngle(trueGazePosition));
+        if (m_phase == ExperimentPhase::FOVEAFLEX && gazeHistory->size() > 1 && isEyeTracking && m_tracker->hasNewSampleSinceLastUpdate())
+            foveaflex->update(gazeHistory->back(), normToAngle(trueGazePosition));
         if (m_phaseTimer >= m_saccadeTime && !m_saccadeDone)
         {
             m_target->toNextPosition();
@@ -92,7 +93,7 @@ void SaccadeExperiment::Update(float dt)
             m_phaseTimer = 0.0f;
             m_saccadeDone = false;
             m_target->getTwoRandomPositions();
-            gazeHistory.clear();
+            gazeHistory->clear();
             if (m_previousPhase == ExperimentPhase::FIXED)
                 m_phase = ExperimentPhase::FOVEAFLEX;
             else
@@ -116,7 +117,7 @@ void SaccadeExperiment::Update(float dt)
     }
     // get current timestamp
     double timestamp = glfwGetTime();
-    glm::vec2 lastGaze = gazeHistory.empty() ? glm::vec2(0.0f) : gazeHistory.back();
+    glm::vec2 lastGaze = gazeHistory->empty() ? glm::vec2(0.0f) : gazeHistory->back();
     frame_logs.push_back({timestamp, m_trials[m_currentTrial], m_phase, angleToNorm(lastGaze), trueGazePosition, m_target->getPositionNormalized(), getCurrentRadius(), m_phase == ExperimentPhase::FOVEAFLEX ? foveaflex->getCurrentError() : 0.0f, m_phase == ExperimentPhase::FOVEAFLEX ? foveaflex->getDeltaError() : 0.0f});
 }
 
@@ -150,7 +151,7 @@ void SaccadeExperiment::NextTrial(int chosenConfig)
     foveaflex->changeConfig(m_trials[m_currentTrial]);
     firstClipMode = m_phase;
     isSecondClip = false;
-    gazeHistory.clear();
+    gazeHistory->clear();
     m_target->setBlinking(true);
 
 }

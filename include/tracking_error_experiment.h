@@ -27,6 +27,7 @@ public:
     TrackingErrorExperiment(
         IEyeTracker* tracker,
         std::mutex& gazeMutex,
+        std::deque<glm::vec2>& gazeHistory,
         std::vector<EyeSample>& rawGazeLog,
         Target* target);
     void Update(float dt) override;
@@ -56,7 +57,7 @@ private:
     float m_targetTime = 1.0f;
     float m_targetTimer = 0.0f;
     float gaze_range = 0.25f;
-    std::deque<glm::vec2> gazeHistory;
+    std::deque<glm::vec2> *gazeHistory;
     glm::vec2 trueGazePosition;
     
     Target *m_target = nullptr;

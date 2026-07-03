@@ -14,8 +14,8 @@
 #include "tobii.h"
 #endif
 
-TrackingErrorExperiment::TrackingErrorExperiment(IEyeTracker *tracker, std::mutex &gazeMutex, std::vector<EyeSample> &raw_gaze_log, Target *target)
-    : m_tracker(tracker), gaze_mutex(&gazeMutex), raw_gaze_log(raw_gaze_log), m_target(target)
+TrackingErrorExperiment::TrackingErrorExperiment(IEyeTracker *tracker, std::mutex &gazeMutex, std::deque<glm::vec2> &gaze_history, std::vector<EyeSample> &raw_gaze_log, Target *target)
+    : m_tracker(tracker), gaze_mutex(&gazeMutex), gazeHistory(&gaze_history), raw_gaze_log(raw_gaze_log), m_target(target)
 {
 
     float usableWidth = SCR_WIDTH - 2.0f * padX;
@@ -37,18 +37,26 @@ TrackingErrorExperiment::TrackingErrorExperiment(IEyeTracker *tracker, std::mute
 
     m_target->setBlinking(false);
     frame_logs = std::vector<ErrorFrameLog>();
+    gazeHistory->clear();
+    if (m_tracker && m_tracker->connect())
+    {
+        m_tracker->start();
+    }
+    else
+        m_isCompleted = true;
 }
 
 void TrackingErrorExperiment::Update(float dt)
 {
     if (m_isCompleted)
         return;
+    m_tracker->update();
     m_targetTimer += dt;
     m_target->setPosition(m_targetPositions[m_currentPos]);
     // if m_targetTimer is inside gazeRange, record gaze position
     if (m_targetTimer >= gaze_range && m_targetTimer <= m_targetTime - gaze_range && m_isRunning)
     {
-        frame_logs.push_back({glfwGetTime(), gazeHistory.empty() ? glm::vec2(0.0f, 0.0f) : gazeHistory.back(), m_targetPositions[m_currentPos]});
+        frame_logs.push_back({glfwGetTime(), gazeHistory->empty() ? glm::vec2(0.0f, 0.0f) : gazeHistory->back(), m_targetPositions[m_currentPos]/glm::vec2(SCR_WIDTH, SCR_HEIGHT)});
     }
 
     if (m_targetTimer >= m_targetTime && m_isRunning)
@@ -96,7 +104,7 @@ bool TrackingErrorExperiment::IsCompleted()
 
 glm::vec2 TrackingErrorExperiment::getTrueGazePosition()
 {
-    return gazeHistory.empty() ? glm::vec2(0.0f, 0.0f) : gazeHistory.back();
+    return gazeHistory->empty() ? glm::vec2(0.0f, 0.0f) : gazeHistory->back();
 }
 
 void TrackingErrorExperiment::SaveResultsCsv() const
@@ -105,6 +113,6 @@ void TrackingErrorExperiment::SaveResultsCsv() const
     frame_log << "timestamp, target_x, gaze_x, gaze_y, \n";
     for (const auto &log : frame_logs)
     {
-        frame_log << log.timestamp << "," << log.targetPos.x << "," << log.targetPos.y << "," << log.gazePos.x << "," << log.gazePos.y << "\n";
+        frame_log << log.timestamp << "," << log.targetPos.x << "," << log.targetPos.y << "," << angleToNorm(log.gazePos).x  << "," << angleToNorm(log.gazePos).y << "\n";
     }
 }

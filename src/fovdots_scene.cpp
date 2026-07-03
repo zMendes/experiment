@@ -47,7 +47,7 @@ FovdotsScene::FovdotsScene(int argc, char **argv, std::string texture_path, bool
     raw_gaze_log = std::vector<EyeSample>();
     frame_logs = std::vector<FrameLog>();
     // new SaccadeExperiment(tracker.get(), gaze_mutex, raw_gaze_log, frame_logs, m_target, RADII_VECTOR);
-    m_experiment = new TrackingErrorExperiment(tracker.get(), gaze_mutex, raw_gaze_log, m_target);
+    m_experiment = new TrackingErrorExperiment(tracker.get(), gaze_mutex, gaze_history, raw_gaze_log, m_target);
 }
 
 void FovdotsScene::OnInit(SceneContext &ctx)
@@ -133,9 +133,9 @@ void FovdotsScene::OnUpdate(float dt)
     {
         experimentCount++;
         if (experimentCount == 1)
-            m_experiment = new SaccadeExperiment(tracker.get(), gaze_mutex, raw_gaze_log, frame_logs, m_target, RADII_VECTOR);
+            m_experiment = new SaccadeExperiment(tracker.get(), gaze_mutex, gaze_history, raw_gaze_log, frame_logs, m_target, RADII_VECTOR);
         else if (experimentCount == 2)
-        m_experiment = new TrackingErrorExperiment(tracker.get(), gaze_mutex, raw_gaze_log, m_target);
+            m_experiment = new TrackingErrorExperiment(tracker.get(), gaze_mutex, gaze_history, raw_gaze_log, m_target);
         else
             glfwSetWindowShouldClose(m_ctx.window, true);
     }
