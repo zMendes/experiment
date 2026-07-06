@@ -14,8 +14,8 @@
 #include "tobii.h"
 #endif
 
-TrackingErrorExperiment::TrackingErrorExperiment(IEyeTracker *tracker, std::mutex &gazeMutex, std::deque<glm::vec2> &gaze_history, std::vector<EyeSample> &raw_gaze_log, Target *target)
-    : m_tracker(tracker), gaze_mutex(&gazeMutex), gazeHistory(&gaze_history), raw_gaze_log(raw_gaze_log), m_target(target)
+TrackingErrorExperiment::TrackingErrorExperiment(IEyeTracker *tracker, std::mutex &gazeMutex, std::deque<glm::vec2> &gaze_history, std::vector<EyeSample> &raw_gaze_log, Target *target, const std::string subjectPath_, const bool isFirstExperiment_)
+    : m_tracker(tracker), gaze_mutex(&gazeMutex), gazeHistory(&gaze_history), raw_gaze_log(raw_gaze_log), m_target(target), subjectPath(subjectPath_), isFirstExperiment(isFirstExperiment_)
 {
 
     float usableWidth = SCR_WIDTH - 2.0f * padX;
@@ -109,10 +109,16 @@ glm::vec2 TrackingErrorExperiment::getTrueGazePosition()
 
 void TrackingErrorExperiment::SaveResultsCsv() const
 {
-    std::ofstream frame_log("tracking_error_log.csv");
+    std::ofstream frame_log;
+    if (isFirstExperiment)
+        frame_log.open(subjectPath + "/tracking_error_log_init.csv");
+    else
+        frame_log.open(subjectPath + "/tracking_error_log_end.csv", std::ios::app);
+
     frame_log << "timestamp, target_x, target_y, gaze_x, gaze_y, \n";
     for (const auto &log : frame_logs)
     {
         frame_log << log.timestamp << "," << normToAngle(log.targetPos).x << "," << normToAngle(log.targetPos).y << "," << log.gazePos.x << "," << log.gazePos.y << "\n";
     }
+    frame_log.close();
 }

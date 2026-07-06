@@ -8,6 +8,7 @@
 #include <glm/gtc/type_ptr.hpp>
 
 #include <algorithm>
+#include <filesystem>
 
 #include "fovdots_scene.h"
 #include "utils.h"
@@ -15,6 +16,7 @@
 #include "saccade_experiment.h"
 #include "tracking_error_experiment.h"
 #include "foveaflex.h"
+#include "my_random.h"
 
 #ifdef USE_PUPIL
 #include "pupil.h"
@@ -25,7 +27,6 @@
 #ifdef USE_TOBII
 #include "tobii.h"
 #endif
-
 
 FovdotsScene::FovdotsScene(int argc, char **argv, std::string texture_path, bool isMultipleTextures)
     : m_argc(argc),
@@ -38,16 +39,26 @@ FovdotsScene::FovdotsScene(int argc, char **argv, std::string texture_path, bool
                -17.04f)
 {
 
+    int n_subject = -1;
+    if (argc > 1)
+        n_subject = std::stoi(argv[1]);
+    if (!createSubjectFolder(n_subject))
+    {
+        std::cerr << "Failed to create subject folder." << std::endl;
+        return;
+    }
+    subjectPath = "results/subject_" + std::to_string(n_subject);
+
     // Experiment trial data
     m_target = new Target(13.0f);
 
-    //tracker
+    // tracker
     tracker = createTracker();
     gaze_history = std::deque<glm::vec2>();
     raw_gaze_log = std::vector<EyeSample>();
     frame_logs = std::vector<FrameLog>();
     // new SaccadeExperiment(tracker.get(), gaze_mutex, raw_gaze_log, frame_logs, m_target, RADII_VECTOR);
-    m_experiment = new TrackingErrorExperiment(tracker.get(), gaze_mutex, gaze_history, raw_gaze_log, m_target);
+    m_experiment = new TrackingErrorExperiment(tracker.get(), gaze_mutex, gaze_history, raw_gaze_log, m_target, subjectPath);
 }
 
 void FovdotsScene::OnInit(SceneContext &ctx)
@@ -133,9 +144,9 @@ void FovdotsScene::OnUpdate(float dt)
     {
         experimentCount++;
         if (experimentCount == 1)
-            m_experiment = new SaccadeExperiment(tracker.get(), gaze_mutex, gaze_history, raw_gaze_log, frame_logs, m_target, RADII_VECTOR);
+            m_experiment = new SaccadeExperiment(tracker.get(), gaze_mutex, gaze_history, raw_gaze_log, frame_logs, m_target, RADII_VECTOR, subjectPath );
         else if (experimentCount == 2)
-            m_experiment = new TrackingErrorExperiment(tracker.get(), gaze_mutex, gaze_history, raw_gaze_log, m_target);
+            m_experiment = new TrackingErrorExperiment(tracker.get(), gaze_mutex, gaze_history, raw_gaze_log, m_target, subjectPath, false);
         else
             glfwSetWindowShouldClose(m_ctx.window, true);
     }
@@ -156,7 +167,7 @@ void FovdotsScene::OnRender()
 void FovdotsScene::OnRenderSaccadeExperiment()
 {
     glm::vec2 gaze;
-    auto* saccade = dynamic_cast<SaccadeExperiment*>(m_experiment);
+    auto *saccade = dynamic_cast<SaccadeExperiment *>(m_experiment);
     if (!saccade)
         return;
     glm::vec2 currentRadius = saccade->getCurrentRadius() * glm::vec2(m_screenWidth, m_screenHeight);
@@ -292,7 +303,7 @@ void FovdotsScene::OnRenderSaccadeExperiment()
 
 void FovdotsScene::OnRenderTrackingErrorExperiment()
 {
-    auto* trackerErrorExperiment = dynamic_cast<TrackingErrorExperiment*>(m_experiment);
+    auto *trackerErrorExperiment = dynamic_cast<TrackingErrorExperiment *>(m_experiment);
     if (!trackerErrorExperiment)
         return;
 
@@ -430,4 +441,25 @@ std::unique_ptr<IEyeTracker> FovdotsScene::createTracker()
     std::cout << "No eye tracker defined. Running without eye tracking." << std::endl;
     return nullptr;
 #endif
+}
+
+bool FovdotsScene::createSubjectFolder(int &subjectNumber)
+{
+    if (subjectNumber < 0)
+    {
+        // If subject number is not provided, generate a random one
+        subjectNumber = MyRandom::Int(0, 9999);
+        while (std::filesystem::exists("results/subject_" + std::to_string(subjectNumber)))
+        {
+            subjectNumber = MyRandom::Int(0, 9999);
+        }
+    }
+    std::string baseDir = "results";
+    baseDir += "/subject_" + std::to_string(subjectNumber);
+    if (!std::filesystem::exists(baseDir))
+    {
+        std::filesystem::create_directories(baseDir);
+        std::cout << "Created directory: " << baseDir << std::endl;
+    }
+    return true;
 }

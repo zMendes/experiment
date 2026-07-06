@@ -5,8 +5,8 @@
 #include "my_random.h"
 #include "constants.h"
 
-SaccadeExperiment::SaccadeExperiment(IEyeTracker *  tracker, std::mutex& gazeMutex, std::deque<glm::vec2>& gaze_history, std::vector<EyeSample>& raw_gaze_log, std::vector<FrameLog>& frame_logs, Target *target, const std::vector<float> &radii)
-    : m_tracker(tracker), gaze_mutex(&gazeMutex), gazeHistory(&gaze_history), raw_gaze_log(raw_gaze_log), frame_logs(frame_logs), m_target(target)
+SaccadeExperiment::SaccadeExperiment(IEyeTracker *  tracker, std::mutex& gazeMutex, std::deque<glm::vec2>& gaze_history, std::vector<EyeSample>& raw_gaze_log, std::vector<FrameLog>& frame_logs, Target *target, const std::vector<float> &radii, const std::string subjectPath_)
+    : m_tracker(tracker), gaze_mutex(&gazeMutex), gazeHistory(&gaze_history), raw_gaze_log(raw_gaze_log), frame_logs(frame_logs), m_target(target), subjectPath(subjectPath_)
 {
     m_trialsPerPair = N_REPETITIONS_CLIP;
     for (int i = 0; i < (int)radii.size(); i++)
@@ -158,7 +158,7 @@ void SaccadeExperiment::NextTrial(int chosenConfig)
 
 void SaccadeExperiment::SaveResultsCsv() const
 {
-    std::ofstream results("results.csv");
+    std::ofstream results(subjectPath + "/results.csv");
     results << "trial, radius, dropoff, chosen\n";
     for (size_t i = 0; i < m_results.size(); ++i)
     {
@@ -167,14 +167,14 @@ void SaccadeExperiment::SaveResultsCsv() const
     // if include pupil or beam, save gaze log
     if (isEyeTracking)
     {
-        std::ofstream raw_gaze("gaze_log.csv");
+        std::ofstream raw_gaze(subjectPath + "/gaze_log.csv");
         raw_gaze << "timestamp, confidence, norm_x, norm_y, deg_x, deg_y\n";
         for (const auto &sample : raw_gaze_log)
         {
             raw_gaze << sample.timestamp << "," << sample.confidence << "," << sample.screenNorm.x << "," << sample.screenNorm.y << ", " << sample.dva.x << "," << sample.dva.y << "\n";
         }
     }
-    std::ofstream frame_log("frame_log.csv");
+    std::ofstream frame_log(subjectPath + "/frame_log.csv");
     frame_log << "timestamp, radius, dropoff, phase, target_x, target_y, last_gaze_x, last_gaze_y, predicted_x, predicted_y, current_radius, error, delta_error\n";
     for (const auto &log : frame_logs)
     {

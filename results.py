@@ -34,10 +34,24 @@ def load_tracking_error_log(tracking_error_log_path):
 
 
 def main():
+    args = os.sys.argv[1:]
+    if len(args) <= 0:
+        print("Please provide the subject number as an argument.")
+        return
+    has_end_error = False
+    subject_number = int(args[0])
     current_directory = os.getcwd()
-    results_file_path = os.path.join(current_directory, "build/Debug/results.csv")
-    frame_log_path = os.path.join(current_directory, "build/Debug/frame_log.csv")
-    tracking_error_log_path = os.path.join(current_directory, "build/Debug/tracking_error_log.csv")
+    results_dir = f"build/Debug/results/subject_{subject_number:04d}"
+    subject_directory = os.path.join(current_directory, results_dir)
+    if not os.path.exists(subject_directory):
+        print(f"Results directory not found for subject {subject_number}: {results_dir}")
+        return
+    results_file_path = os.path.join(subject_directory, "results.csv")
+    frame_log_path = os.path.join(subject_directory, "frame_log.csv")
+    tracking_error_log_init_path = os.path.join(subject_directory, "tracking_error_log_init.csv")
+    tracking_error_log_end_path = os.path.join(subject_directory, "tracking_error_log_end.csv")
+    if os.path.exists(tracking_error_log_end_path):
+        has_end_error = True
 
     if not os.path.exists(results_file_path):
         print(f"results.csv not found at: {results_file_path}")
@@ -47,13 +61,19 @@ def main():
         print(f"frame_log.csv not found at: {frame_log_path}")
         return
 
-    if not os.path.exists(tracking_error_log_path):
-        print(f"tracking_error_log.csv not found at: {tracking_error_log_path}")
+    if not os.path.exists(tracking_error_log_init_path):
+        print(f"tracking_error_log_init.csv not found at: {tracking_error_log_init_path}")
+        return
+
+    if not os.path.exists(tracking_error_log_end_path):
+        print(f"tracking_error_log_end.csv not found at: {tracking_error_log_end_path}")
         return
 
     results_df = load_results(results_file_path)
     frame_df = load_frame_log(frame_log_path)
-    tracking_error_df = load_tracking_error_log(tracking_error_log_path)
+    tracking_error_init_df = load_tracking_error_log(tracking_error_log_init_path)
+    if has_end_error:
+        tracking_error_end_df = load_tracking_error_log(tracking_error_log_end_path)
     choice_summary = pd.crosstab(
         index=[results_df["radius"], results_df["dropoff"]],
         columns=results_df["chosen"]
@@ -114,13 +134,13 @@ def main():
     print(f"\nSaved summary to: {out_path}")
 
     #Eye tracking error analysis
-    error_summary = tracking_error_df.groupby(["target_x", "target_y"]).agg(
+    error_summary = tracking_error_init_df.groupby(["target_x", "target_y"]).agg(
         avg_error=("error", "mean"),
         std_error=("error", "std")
     ).reset_index()
     #add a row for overall average and std
-    overall_avg_error = tracking_error_df["error"].mean()
-    overall_std_error = tracking_error_df["error"].std()
+    overall_avg_error = tracking_error_init_df["error"].mean()
+    overall_std_error = tracking_error_init_df["error"].std()
     overall_row = pd.DataFrame({
         "target_x": ["Overall"],
         "target_y": ["Overall"],
@@ -129,13 +149,34 @@ def main():
     })
     error_summary = pd.concat([error_summary, overall_row], ignore_index=True)
 
-    print("\nEye Tracking Error Summary:")
+    print("\nEye Tracking Error Summary (Init):")
     print(error_summary)
 
+    if has_end_error:
+        print("\nEye Tracking Error Summary (End):")
+        end_error_summary = tracking_error_end_df.groupby(["target_x", "target_y"]).agg(
+            avg_error=("error", "mean"),
+            std_error=("error", "std")
+        ).reset_index()
+        #add a row for overall average and std
+        overall_avg_error_end = tracking_error_end_df["error"].mean()
+        overall_std_error_end = tracking_error_end_df["error"].std()
+        overall_row_end = pd.DataFrame({
+            "target_x": ["Overall"],
+            "target_y": ["Overall"],
+            "avg_error": [overall_avg_error_end],
+            "std_error": [overall_std_error_end]
+        })
+        end_error_summary = pd.concat([end_error_summary, overall_row_end], ignore_index=True)
+        print(end_error_summary)
 
     #save error summary to CSV
-    error_summary_path = os.path.join(current_directory, "build/Debug/tracking_error_summary.csv")
+    error_summary_path = os.path.join(subject_directory, "error_init_summary.csv")
     error_summary.to_csv(error_summary_path, index=False)
+
+    if has_end_error:
+        end_error_summary_path = os.path.join(subject_directory, "error_end_summary.csv")
+        end_error_summary.to_csv(end_error_summary_path, index=False)
 
 
 if __name__ == "__main__":

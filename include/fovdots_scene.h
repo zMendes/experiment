@@ -34,6 +34,7 @@ private:
     void InitQuad(GLuint *quadVAO);
     void InitFramebuffers();
     std::unique_ptr<IEyeTracker> createTracker();
+    bool createSubjectFolder(int &subjectNumber);
 
 private:
     SceneContext m_ctx;
@@ -83,6 +84,7 @@ private:
     // experiment
     int experimentCount = 0;
     IExperiment *m_experiment = nullptr;
+    std::string subjectPath;
 
     //Foveation parameters
     unsigned int m_fboHigh, m_textureHigh, m_rboHigh;

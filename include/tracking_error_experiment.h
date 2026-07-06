@@ -29,7 +29,10 @@ public:
         std::mutex& gazeMutex,
         std::deque<glm::vec2>& gazeHistory,
         std::vector<EyeSample>& rawGazeLog,
-        Target* target);
+        Target* target,
+        const std::string subjectPath = "",
+        const bool isFirstExperiment_ = true
+    );
     void Update(float dt) override;
     int GetCurrentTrial() override;
     int GetTotalTrials() override;
@@ -43,6 +46,8 @@ public:
     glm::vec2 getTrueGazePosition() override;
 
 private:
+    std::string subjectPath;
+    bool isFirstExperiment;
     const int rows = 3;
     const int cols = 3;
     const int m_targets = rows * cols;
