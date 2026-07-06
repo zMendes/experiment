@@ -318,9 +318,11 @@ void FovdotsScene::OnRenderTrackingErrorExperiment()
 
     if (trackerErrorExperiment->IsResponse())
     {
-        std::string prompt = "Press any key while looking at the target to start.";
-        text->Render(prompt, 20.0f, 100.0f, 1.0f,
+        if (trackerErrorExperiment->IsFirstTarget()){
+            std::string prompt = "Pressione qualquer tecla enquanto estiver olhando para o alvo \npara continuar.";
+            text->Render(prompt, 20.0f, 140.0f, 1.0f,
                      glm::vec3(0.0f, 0.0f, 0.0f), m_screenWidth, m_screenHeight);
+        }
     }
 }
 void FovdotsScene::OnShutdown()

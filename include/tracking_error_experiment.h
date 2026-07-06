@@ -44,6 +44,7 @@ public:
     bool IsCompleted() override;
     bool IsStart() override;
     glm::vec2 getTrueGazePosition() override;
+    bool IsFirstTarget() const { return m_currentPos == 0; }
 
 private:
     std::string subjectPath;
