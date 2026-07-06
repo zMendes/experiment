@@ -4,6 +4,13 @@
 
 class Shader;
 
+enum class SaccadeType
+{
+    SMALL,
+    MEDIUM,
+    LARGE
+};
+
 class Target
 {
 public:
@@ -34,5 +41,7 @@ private:
     bool blinkVisible = true;
     float blinkTimer = 0.0f;
     float blinkDuration = 0.15f;
+
+    SaccadeType nextSaccade;
 
 };

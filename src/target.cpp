@@ -60,13 +60,23 @@ void Target::getTwoRandomPositions()
     position = glm::vec2(MyRandom::Int(0, SCR_WIDTH - 1), MyRandom::Int(0, SCR_HEIGHT - 1));
     nextPosition = glm::vec2(MyRandom::Int(0, SCR_WIDTH - 1), MyRandom::Int(0, SCR_HEIGHT - 1));
     glm::vec2 minDist = angleToNormRadius(2.0f) * glm::vec2(SCR_WIDTH, SCR_HEIGHT);
+    glm::vec2 maxDist = angleToNormRadius(30.0f) * glm::vec2(SCR_WIDTH, SCR_HEIGHT);
     float minPossible = std::max(minDist.x, minDist.y);
+    float maxPossible = std::min(maxDist.x, maxDist.y);
 
-    while (glm::distance(position, nextPosition) < minPossible)
+    while (glm::distance(position, nextPosition) < minPossible && glm::distance(position, nextPosition) > maxPossible)
     {
         nextPosition = glm::vec2(MyRandom::Int(0, SCR_WIDTH - 1), MyRandom::Int(0, SCR_HEIGHT - 1));
     }
     hasNextPosition = true;
+    float dist = glm::distance(position, nextPosition);
+    float distDva = normRadiusToAngle(glm::vec2(dist / SCR_WIDTH, dist / SCR_HEIGHT));
+    if (distDva < 6.0f)
+        nextSaccade = SaccadeType::SMALL;
+    else if (distDva < 15.0f)
+        nextSaccade = SaccadeType::MEDIUM;
+    else
+        nextSaccade = SaccadeType::LARGE;
 }
 
 void Target::setToCenter()
@@ -128,6 +138,12 @@ void Target::draw(Shader &shader)
         glm::mat4 model(1.0f);
         model = glm::translate(model, glm::vec3(arrowPos, 0.0f));
         model = glm::rotate(model, angle, glm::vec3(0.0f, 0.0f, 1.0f));
+        if (nextSaccade == SaccadeType::SMALL)
+            model = glm::scale(model, glm::vec3(0.5f, 0.5f, 0.5f));
+        else if (nextSaccade == SaccadeType::MEDIUM)
+            model = glm::scale(model, glm::vec3(1.0f, 1.0f, 1.0f));
+        else if (nextSaccade == SaccadeType::LARGE)
+            model = glm::scale(model, glm::vec3(1.5f, 1.5f, 1.5f));
         shader.setVec3("color", glm::vec3(0.0f, 1.0f, 0.5f));
         shader.setMat4("model", model);
         glBindVertexArray(arrowVAO);
