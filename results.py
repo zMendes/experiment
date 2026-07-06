@@ -25,11 +25,19 @@ def load_frame_log(frame_log_path):
 
     return df
 
+def load_tracking_error_log(tracking_error_log_path):
+    df = pd.read_csv(tracking_error_log_path)
+    df.columns = [c.strip() for c in df.columns]
+    df["error"] = ((df["gaze_x"] - df["target_x"]) ** 2 + (df["gaze_y"] - df["target_y"]) ** 2) ** 0.5
+
+    return df
+
 
 def main():
     current_directory = os.getcwd()
     results_file_path = os.path.join(current_directory, "build/Debug/results.csv")
     frame_log_path = os.path.join(current_directory, "build/Debug/frame_log.csv")
+    tracking_error_log_path = os.path.join(current_directory, "build/Debug/tracking_error_log.csv")
 
     if not os.path.exists(results_file_path):
         print(f"results.csv not found at: {results_file_path}")
@@ -39,9 +47,13 @@ def main():
         print(f"frame_log.csv not found at: {frame_log_path}")
         return
 
+    if not os.path.exists(tracking_error_log_path):
+        print(f"tracking_error_log.csv not found at: {tracking_error_log_path}")
+        return
+
     results_df = load_results(results_file_path)
     frame_df = load_frame_log(frame_log_path)
-
+    tracking_error_df = load_tracking_error_log(tracking_error_log_path)
     choice_summary = pd.crosstab(
         index=[results_df["radius"], results_df["dropoff"]],
         columns=results_df["chosen"]
@@ -100,6 +112,30 @@ def main():
     out_path = os.path.join(current_directory, "build/Debug/summary.csv")
     summary.to_csv(out_path, index=False)
     print(f"\nSaved summary to: {out_path}")
+
+    #Eye tracking error analysis
+    error_summary = tracking_error_df.groupby(["target_x", "target_y"]).agg(
+        avg_error=("error", "mean"),
+        std_error=("error", "std")
+    ).reset_index()
+    #add a row for overall average and std
+    overall_avg_error = tracking_error_df["error"].mean()
+    overall_std_error = tracking_error_df["error"].std()
+    overall_row = pd.DataFrame({
+        "target_x": ["Overall"],
+        "target_y": ["Overall"],
+        "avg_error": [overall_avg_error],
+        "std_error": [overall_std_error]
+    })
+    error_summary = pd.concat([error_summary, overall_row], ignore_index=True)
+
+    print("\nEye Tracking Error Summary:")
+    print(error_summary)
+
+
+    #save error summary to CSV
+    error_summary_path = os.path.join(current_directory, "build/Debug/tracking_error_summary.csv")
+    error_summary.to_csv(error_summary_path, index=False)
 
 
 if __name__ == "__main__":

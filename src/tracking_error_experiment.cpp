@@ -109,10 +109,10 @@ glm::vec2 TrackingErrorExperiment::getTrueGazePosition()
 
 void TrackingErrorExperiment::SaveResultsCsv() const
 {
-    std::ofstream frame_log("tracking_error_frame_log.csv");
-    frame_log << "timestamp, target_x, gaze_x, gaze_y, \n";
+    std::ofstream frame_log("tracking_error_log.csv");
+    frame_log << "timestamp, target_x, target_y, gaze_x, gaze_y, \n";
     for (const auto &log : frame_logs)
     {
-        frame_log << log.timestamp << "," << log.targetPos.x << "," << log.targetPos.y << "," << angleToNorm(log.gazePos).x  << "," << angleToNorm(log.gazePos).y << "\n";
+        frame_log << log.timestamp << "," << normToAngle(log.targetPos).x << "," << normToAngle(log.targetPos).y << "," << log.gazePos.x << "," << log.gazePos.y << "\n";
     }
 }
