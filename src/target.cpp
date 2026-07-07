@@ -142,7 +142,6 @@ void Target::draw(Shader &shader)
         //normalize scale factor to be between 0.5 and 3.0
         scaleFactor = scaleFactor * 3.0f;
         scaleFactor = std::clamp(scaleFactor, 0.3f, 3.0f);
-        std::cout << "Scale factor: " << scaleFactor << std::endl;
 
         model = glm::scale(model, glm::vec3(1.0f, scaleFactor, 1.0f));
         shader.setVec3("color", glm::vec3(0.0f, 1.0f, 0.5f));
