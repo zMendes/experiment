@@ -138,12 +138,13 @@ void Target::draw(Shader &shader)
         glm::mat4 model(1.0f);
         model = glm::translate(model, glm::vec3(arrowPos, 0.0f));
         model = glm::rotate(model, angle, glm::vec3(0.0f, 0.0f, 1.0f));
-        if (nextSaccade == SaccadeType::SMALL)
-            model = glm::scale(model, glm::vec3(0.5f, 0.5f, 0.5f));
-        else if (nextSaccade == SaccadeType::MEDIUM)
-            model = glm::scale(model, glm::vec3(1.0f, 1.0f, 1.0f));
-        else if (nextSaccade == SaccadeType::LARGE)
-            model = glm::scale(model, glm::vec3(1.5f, 1.5f, 1.5f));
+        float scaleFactor = glm::distance(position / glm::vec2(SCR_WIDTH, SCR_HEIGHT), nextPosition / glm::vec2(SCR_WIDTH, SCR_HEIGHT));
+        //normalize scale factor to be between 0.5 and 3.0
+        scaleFactor = scaleFactor * 3.0f;
+        scaleFactor = std::clamp(scaleFactor, 0.3f, 3.0f);
+        std::cout << "Scale factor: " << scaleFactor << std::endl;
+
+        model = glm::scale(model, glm::vec3(1.0f, scaleFactor, 1.0f));
         shader.setVec3("color", glm::vec3(0.0f, 1.0f, 0.5f));
         shader.setMat4("model", model);
         glBindVertexArray(arrowVAO);

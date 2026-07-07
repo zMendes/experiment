@@ -280,7 +280,7 @@ void FovdotsScene::OnRenderSaccadeExperiment()
         glViewport(0, 0, m_screenWidth, m_screenHeight);
         glClearColor(1.f, 1.f, 1.f, 1.f);
         m_screenShader->setBool("showShading", m_showShading);
-        std::string prompt = "Which was clearer?\n(1) Config A\n(2) Config B";
+        std::string prompt = "Qual clipe apresentou melhores detalhes?\n(1) Clipe 1\n(2) Clipe 2";
         text->Render(prompt, 50.0f, m_screenHeight - 100.0f, 1.0f, glm::vec3(0.0f, 0.0f, 0.0f), m_screenWidth, m_screenHeight);
 
         std::string count = std::to_string(saccade->GetCurrentTrial() + 1) + "/" + std::to_string(saccade->GetTotalTrials());
@@ -294,7 +294,7 @@ void FovdotsScene::OnRenderSaccadeExperiment()
         glViewport(0, 0, m_screenWidth, m_screenHeight);
         glClearColor(1.f, 1.f, 1.f, 1.f);
         m_screenShader->setBool("showShading", m_showShading);
-        std::string prompt = "Press any key to start the next clip.";
+        std::string prompt = "Pressione qualquer tecla para iniciar o próximo clipe.";
         text->Render(prompt, 50.0f, 200.0f, 1.0f, glm::vec3(0.0f, 0.0f, 0.0f), m_screenWidth, m_screenHeight);
         std::string count = std::to_string(saccade->GetCurrentTrial() + 1) + "/" + std::to_string(saccade->GetTotalTrials());
         text->Render(count, 50.0f, 100.0f, 1.0f, glm::vec3(0.0f, 0.0f, 0.0f), m_screenWidth, m_screenHeight);
@@ -319,7 +319,7 @@ void FovdotsScene::OnRenderTrackingErrorExperiment()
     if (trackerErrorExperiment->IsResponse())
     {
         if (trackerErrorExperiment->IsFirstTarget()){
-            std::string prompt = "Pressione qualquer tecla enquanto estiver olhando para o alvo \npara continuar.";
+            std::string prompt = "Pressione qualquer tecla enquanto estiver olhando para o alvo \npara prosseguir.";
             text->Render(prompt, 20.0f, 140.0f, 1.0f,
                      glm::vec3(0.0f, 0.0f, 0.0f), m_screenWidth, m_screenHeight);
         }
