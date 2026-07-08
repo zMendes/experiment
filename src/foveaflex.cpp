@@ -36,7 +36,7 @@ void FoveaFlex::updateRadius()
     currentRadius = glm::clamp(
         currentRadius,
         maxRadius * (1.0f - percentageDecrease),
-        maxRadius);
+        maxRadius * (1.0f + percentageDecrease));
     previousSmoothedRadius = currentRadius;
 }
 float FoveaFlex::getCurrentRadius()

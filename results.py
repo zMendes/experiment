@@ -41,7 +41,7 @@ def main():
     has_end_error = False
     subject_number = int(args[0])
     current_directory = os.getcwd()
-    results_dir = f"build/Debug/results/subject_{subject_number:04d}"
+    results_dir = f"build/Debug/results/subject_{subject_number}"
     subject_directory = os.path.join(current_directory, results_dir)
     if not os.path.exists(subject_directory):
         print(f"Results directory not found for subject {subject_number}: {results_dir}")
@@ -129,7 +129,7 @@ def main():
     cols_to_show = [c for c in cols_to_show if c in summary.columns]
     print(summary[cols_to_show].sort_values(["radius", "dropoff"]))
 
-    out_path = os.path.join(current_directory, "build/Debug/summary.csv")
+    out_path = os.path.join(subject_directory, "summary.csv")
     summary.to_csv(out_path, index=False)
     print(f"\nSaved summary to: {out_path}")
 

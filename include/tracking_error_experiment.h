@@ -60,9 +60,9 @@ private:
     int m_currentPos = 0;
     int m_trialsPerPair;
 
-    float m_targetTime = 1.0f;
+    float m_targetTime = 2.0f;
     float m_targetTimer = 0.0f;
-    float gaze_range = 0.25f;
+    float gaze_range = 0.50f;
     std::deque<glm::vec2> *gazeHistory;
     glm::vec2 trueGazePosition;
     
