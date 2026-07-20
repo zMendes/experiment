@@ -64,7 +64,8 @@ private:
 
     int m_screenWidth = SCR_WIDTH;
     int m_screenHeight = SCR_HEIGHT;
-
+    int m_textureWidth;
+    int m_textureHeight;
     float m_deltaTime = 0.0f;
     float m_posX = 0.5f;
     float m_posY = 0.5f;
