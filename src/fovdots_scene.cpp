@@ -267,6 +267,9 @@ void FovdotsScene::OnRenderSaccadeExperiment()
 
         glBindVertexArray(m_contentVAO);
         glDrawArrays(GL_TRIANGLES, 0, 6);
+
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        glViewport(0, 0, m_screenWidth, m_screenHeight);
         m_cross_shader->use();
         m_target->draw(*m_cross_shader);
     }

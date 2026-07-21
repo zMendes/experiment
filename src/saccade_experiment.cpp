@@ -9,24 +9,30 @@ SaccadeExperiment::SaccadeExperiment(IEyeTracker *  tracker, std::mutex& gazeMut
     : m_tracker(tracker), gaze_mutex(&gazeMutex), gazeHistory(&gaze_history), raw_gaze_log(raw_gaze_log), frame_logs(frame_logs), m_target(target), subjectPath(subjectPath_)
 {
     m_trialsPerPair = N_REPETITIONS_CLIP;
+    std::vector<SaccadeType> saccadeTypes = {SaccadeType::SMALL, SaccadeType::MEDIUM, SaccadeType::LARGE};
     for (int i = 0; i < (int)radii.size(); i++)
     {
         for (int j = 0; j < (int)DROPOFF_PERCENTAGES.size(); j++)
         {
-            float r1 = radii[i];
-            float dropoff = DROPOFF_PERCENTAGES[j];
-            FoveationConfig a{FoveationMode::STATIC, r1, std::max(10.0f, r1 * 2.0f), dropoff};
-            for (int n = 0; n < m_trialsPerPair; n++)
+            for (SaccadeType saccadeType : saccadeTypes)
             {
-                m_trials.push_back(a);
+                float r1 = radii[i];
+                float dropoff = DROPOFF_PERCENTAGES[j];
+                FoveationConfig a{FoveationMode::STATIC, r1, r1 * 2.0f, dropoff};
+                ExperimentConfig config{a, saccadeType};
+                for (int n = 0; n < m_trialsPerPair; n++)
+                {
+                    m_trials.push_back(config);
+                }
             }
         }
     }
     MyRandom::Shuffle(m_trials);
     std::cout << "Generated " << m_trials.size() << " trials.\n";
+    m_target->setNextClipSaccadeType(m_trials[m_currentTrial].saccadeType);
     m_target->getTwoRandomPositions();
     m_phase = ExperimentPhase::START;
-    foveaflex = new FoveaFlex(m_trials[0]);
+    foveaflex = new FoveaFlex(m_trials[0].foveationConfig);
     gazeHistory->clear();
     gazePredictor = std::unique_ptr<GazePredictor>(new GazePredictor(MODEL_PATH));
     if (m_tracker && m_tracker->connect())
@@ -118,7 +124,7 @@ void SaccadeExperiment::Update(float dt)
     // get current timestamp
     double timestamp = glfwGetTime();
     glm::vec2 lastGaze = gazeHistory->empty() ? glm::vec2(0.0f) : gazeHistory->back();
-    frame_logs.push_back({timestamp, m_trials[m_currentTrial], m_phase, angleToNorm(lastGaze), trueGazePosition, m_target->getPositionNormalized(), getCurrentRadius(), m_phase == ExperimentPhase::FOVEAFLEX ? foveaflex->getCurrentError() : 0.0f, m_phase == ExperimentPhase::FOVEAFLEX ? foveaflex->getDeltaError() : 0.0f});
+    frame_logs.push_back({timestamp, m_trials[m_currentTrial].foveationConfig, m_phase, angleToNorm(lastGaze), trueGazePosition, m_target->getPositionNormalized(), getCurrentRadius(), m_phase == ExperimentPhase::FOVEAFLEX ? foveaflex->getCurrentError() : 0.0f, m_phase == ExperimentPhase::FOVEAFLEX ? foveaflex->getDeltaError() : 0.0f});
 }
 
 void SaccadeExperiment::NextTrial(int chosenConfig)
@@ -146,9 +152,10 @@ void SaccadeExperiment::NextTrial(int chosenConfig)
 
     m_phaseTimer = 0.0f;
     m_saccadeDone = false;
+    m_target->setNextClipSaccadeType(m_trials[m_currentTrial].saccadeType);
     m_target->getTwoRandomPositions();
     m_phase = MyRandom::RandomPhase();
-    foveaflex->changeConfig(m_trials[m_currentTrial]);
+    foveaflex->changeConfig(m_trials[m_currentTrial].foveationConfig);
     firstClipMode = m_phase;
     isSecondClip = false;
     gazeHistory->clear();
@@ -162,7 +169,7 @@ void SaccadeExperiment::SaveResultsCsv() const
     results << "trial, radius, dropoff, chosen\n";
     for (size_t i = 0; i < m_results.size(); ++i)
     {
-        results << i << "," << m_trials[i].innerRadius << "," << round(m_trials[i].minRadiusPercentage * 100.0f) << "," << (m_results[i] == 0 ? "FIXED" : "FOVEAFLEX") << "\n";
+        results << i << "," << m_trials[i].foveationConfig.innerRadius << "," << round(m_trials[i].foveationConfig.minRadiusPercentage * 100.0f) << "," << (m_results[i] == 0 ? "FIXED" : "FOVEAFLEX") << "\n";
     }
     // if include pupil or beam, save gaze log
     if (isEyeTracking)
@@ -215,7 +222,7 @@ bool SaccadeExperiment::IsCompleted()
 glm::vec2 SaccadeExperiment::getCurrentRadius()
 {
     if (m_phase == ExperimentPhase::FIXED)
-        return angleToNormRadius(m_trials[m_currentTrial].innerRadius);
+        return angleToNormRadius(m_trials[m_currentTrial].foveationConfig.innerRadius);
     else if (m_phase == ExperimentPhase::FOVEAFLEX)
         return angleToNormRadius(foveaflex->getCurrentRadius());
     else

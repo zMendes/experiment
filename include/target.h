@@ -16,6 +16,7 @@ class Target
 public:
     Target(float size);
     void draw(Shader &shader);
+    void setNextClipSaccadeType(SaccadeType type);
     void getTwoRandomPositions();
     void setToCenter();
     void setPosition(glm::vec2 pos);
@@ -41,7 +42,12 @@ private:
     bool blinkVisible = true;
     float blinkTimer = 0.0f;
     float blinkDuration = 0.15f;
-
     SaccadeType nextSaccade;
+
+    float minSaccadeDistanceDva = 2.0f;
+    float maxSaccadeDistanceDva = 25.0f;
+
+    float smallSaccadeMaxDva = 5.0f;
+    float mediumSaccadeMaxDva = 15.0f;
 
 };

@@ -25,6 +25,12 @@ struct FrameLog
     float deltaError;
 };
 
+struct ExperimentConfig
+{
+    FoveationConfig foveationConfig;
+    SaccadeType saccadeType;
+};
+
 class SaccadeExperiment : public IExperiment
 {
 public:
@@ -47,7 +53,7 @@ private:
 
     std::string subjectPath;
     Target *m_target = nullptr;
-    std::vector<FoveationConfig> m_trials;
+    std::vector<ExperimentConfig> m_trials;
     std::vector<int> m_results;
 
     int m_currentTrial = 0;

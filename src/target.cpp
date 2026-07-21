@@ -55,28 +55,48 @@ void Target::init()
         0.0f, (float)SCR_HEIGHT);
 }
 
+void Target::setNextClipSaccadeType(SaccadeType type)
+{
+    nextSaccade = type;
+}
+
 void Target::getTwoRandomPositions()
 {
     position = glm::vec2(MyRandom::Int(0, SCR_WIDTH - 1), MyRandom::Int(0, SCR_HEIGHT - 1));
     nextPosition = glm::vec2(MyRandom::Int(0, SCR_WIDTH - 1), MyRandom::Int(0, SCR_HEIGHT - 1));
-    glm::vec2 minDist = angleToNormRadius(2.0f) * glm::vec2(SCR_WIDTH, SCR_HEIGHT);
-    glm::vec2 maxDist = angleToNormRadius(30.0f) * glm::vec2(SCR_WIDTH, SCR_HEIGHT);
+    glm::vec2 minDist, maxDist;
+    if (nextSaccade == SaccadeType::SMALL)
+    {
+        minDist = angleToNormRadius(minSaccadeDistanceDva) * glm::vec2(SCR_WIDTH, SCR_HEIGHT);
+        maxDist = angleToNormRadius(smallSaccadeMaxDva) * glm::vec2(SCR_WIDTH, SCR_HEIGHT);
+    }
+    else if (nextSaccade == SaccadeType::MEDIUM)
+    {
+        minDist = angleToNormRadius(smallSaccadeMaxDva) * glm::vec2(SCR_WIDTH, SCR_HEIGHT);
+        maxDist = angleToNormRadius(mediumSaccadeMaxDva) * glm::vec2(SCR_WIDTH, SCR_HEIGHT);
+    }
+    else if (nextSaccade == SaccadeType::LARGE)
+    {
+        minDist = angleToNormRadius(mediumSaccadeMaxDva) * glm::vec2(SCR_WIDTH, SCR_HEIGHT);
+        maxDist = angleToNormRadius(maxSaccadeDistanceDva) * glm::vec2(SCR_WIDTH, SCR_HEIGHT);
+    }
     float minPossible = std::max(minDist.x, minDist.y);
     float maxPossible = std::min(maxDist.x, maxDist.y);
 
-    while (glm::distance(position, nextPosition) < minPossible && glm::distance(position, nextPosition) > maxPossible)
+    while (glm::distance(position, nextPosition) < minPossible ||
+           glm::distance(position, nextPosition) > maxPossible ||
+           nextPosition.x < 0 ||
+           nextPosition.x >= SCR_WIDTH ||
+           nextPosition.y < 0 ||
+           nextPosition.y >= SCR_HEIGHT)
     {
-        nextPosition = glm::vec2(MyRandom::Int(0, SCR_WIDTH - 1), MyRandom::Int(0, SCR_HEIGHT - 1));
+        nextPosition = glm::vec2(
+            MyRandom::Int(0, SCR_WIDTH - 1),
+            MyRandom::Int(0, SCR_HEIGHT - 1));
     }
     hasNextPosition = true;
     float dist = glm::distance(position, nextPosition);
     float distDva = normRadiusToAngle(glm::vec2(dist / SCR_WIDTH, dist / SCR_HEIGHT));
-    if (distDva < 6.0f)
-        nextSaccade = SaccadeType::SMALL;
-    else if (distDva < 15.0f)
-        nextSaccade = SaccadeType::MEDIUM;
-    else
-        nextSaccade = SaccadeType::LARGE;
 }
 
 void Target::setToCenter()
@@ -139,7 +159,7 @@ void Target::draw(Shader &shader)
         model = glm::translate(model, glm::vec3(arrowPos, 0.0f));
         model = glm::rotate(model, angle, glm::vec3(0.0f, 0.0f, 1.0f));
         float scaleFactor = glm::distance(position / glm::vec2(SCR_WIDTH, SCR_HEIGHT), nextPosition / glm::vec2(SCR_WIDTH, SCR_HEIGHT));
-        //normalize scale factor to be between 0.5 and 3.0
+        // normalize scale factor to be between 0.5 and 3.0
         scaleFactor = scaleFactor * 3.0f;
         scaleFactor = std::clamp(scaleFactor, 0.3f, 3.0f);
 
