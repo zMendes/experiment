@@ -4,6 +4,9 @@
 const unsigned int SCR_WIDTH = 1920;
 const unsigned int SCR_HEIGHT = 1080;
 
+const unsigned int TEXTURE_WIDTH = 800;
+const unsigned int TEXTURE_HEIGHT = 700;
+
 const float DIAGONAL_IN_INCHES = 24.0f;
 const float DIST_MM = 600.0f;
 const float diag_px = std::sqrt(SCR_WIDTH * SCR_WIDTH + SCR_HEIGHT * SCR_HEIGHT);

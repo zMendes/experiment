@@ -13,6 +13,8 @@ extern const std::string FOVDOTS_PATH;
 extern const float DIST_MM;
 extern const float SCR_WIDTH_MM;
 extern const float SCR_HEIGHT_MM;
+extern const unsigned int TEXTURE_WIDTH;
+extern const unsigned int TEXTURE_HEIGHT;
 
 extern const float DIAGONAL_IN_INCHES;
 extern const float diag_px;

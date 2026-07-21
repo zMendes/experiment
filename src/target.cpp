@@ -62,8 +62,12 @@ void Target::setNextClipSaccadeType(SaccadeType type)
 
 void Target::getTwoRandomPositions()
 {
-    position = glm::vec2(MyRandom::Int(0, SCR_WIDTH - 1), MyRandom::Int(0, SCR_HEIGHT - 1));
-    nextPosition = glm::vec2(MyRandom::Int(0, SCR_WIDTH - 1), MyRandom::Int(0, SCR_HEIGHT - 1));
+    int contentW = TEXTURE_WIDTH;
+    int contentH = TEXTURE_HEIGHT;
+    int contentX = (SCR_WIDTH - contentW) / 2;
+    int contentY = (SCR_HEIGHT - contentH) / 2;
+    position = glm::vec2(MyRandom::Int(contentX, contentX + contentW - 10), MyRandom::Int(contentY, contentY + contentH - 10));
+    nextPosition = glm::vec2(MyRandom::Int(contentX, contentX + contentW - 10), MyRandom::Int(contentY, contentY + contentH - 10));
     glm::vec2 minDist, maxDist;
     if (nextSaccade == SaccadeType::SMALL)
     {
@@ -84,15 +88,9 @@ void Target::getTwoRandomPositions()
     float maxPossible = std::min(maxDist.x, maxDist.y);
 
     while (glm::distance(position, nextPosition) < minPossible ||
-           glm::distance(position, nextPosition) > maxPossible ||
-           nextPosition.x < 0 ||
-           nextPosition.x >= SCR_WIDTH ||
-           nextPosition.y < 0 ||
-           nextPosition.y >= SCR_HEIGHT)
+           glm::distance(position, nextPosition) > maxPossible)
     {
-        nextPosition = glm::vec2(
-            MyRandom::Int(0, SCR_WIDTH - 1),
-            MyRandom::Int(0, SCR_HEIGHT - 1));
+        nextPosition = glm::vec2(MyRandom::Int(contentX, contentX + contentW - 10), MyRandom::Int(contentY, contentY + contentH - 10));
     }
     hasNextPosition = true;
     float dist = glm::distance(position, nextPosition);
