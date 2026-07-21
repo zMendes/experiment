@@ -255,7 +255,7 @@ void FovdotsScene::OnRenderSaccadeExperiment()
         m_compositeShader->setInt("mediumTexture", 1);
         m_compositeShader->setInt("lowTexture", 2);
         m_compositeShader->setVec2("gaze", gazeInContentPx / glm::vec2(m_textureWidth, m_textureHeight));
-        m_compositeShader->setVec2("radius", currentRadius / glm::vec2(m_screenWidth, m_screenHeight));
+        m_compositeShader->setVec2("radius", currentRadius / glm::vec2(m_textureWidth, m_textureHeight));
         m_compositeShader->setBool("showShading", m_showShading);
 
         glActiveTexture(GL_TEXTURE0);

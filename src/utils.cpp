@@ -14,13 +14,12 @@ float deg2rad(float deg)
 
 glm::vec2 angleToNormRadius(float deg)
 {
-    float rad = glm::radians(deg);
-    float sizeMM = 2.0f * DIST_MM * std::tan(rad / 2.0f);
+    float radiusMM = DIST_MM * std::tan(glm::radians(deg));
 
-    float normRadiusX = (sizeMM / SCR_WIDTH_MM) * 0.5f;
-    float normRadiusY = (sizeMM / SCR_HEIGHT_MM) * 0.5f;
+    float normRadiusX = radiusMM / SCR_WIDTH_MM;
+    float normRadiusY = radiusMM / SCR_HEIGHT_MM;
 
-    return {normRadiusX, normRadiusY};
+    return { normRadiusX, normRadiusY };
 }
 
 glm::vec2 angleToNorm(glm::vec2 anglePos)
