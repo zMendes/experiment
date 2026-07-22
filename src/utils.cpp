@@ -67,8 +67,7 @@ float normRadiusToAngle(glm::vec2 norm_radius)
 
     float radiusMM = 0.5f * (radiusMMX + radiusMMY);
 
-    float rad = 2.0f * std::atan(radiusMM / DIST_MM);
-    return rad * (180.0f / M_PI);
+    return glm::degrees(std::atan(radiusMM / DIST_MM));
 }
 
 unsigned int loadTexture(char const *path)

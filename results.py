@@ -67,7 +67,7 @@ def main():
     if not os.path.exists(tracking_error_log_end_path):
         print(f"tracking_error_log_end.csv not found at: {tracking_error_log_end_path}")
 
-    if not has_results or not has_frame_log or not has_init_error:
+    if not has_results and not has_frame_log and not has_init_error:
         print("Missing required files. Exiting.")
         return
         
@@ -132,10 +132,12 @@ def main():
         out_path = os.path.join(subject_directory, "summary.csv")
         summary.to_csv(out_path, index=False)
         print(f"\nSaved summary to: {out_path}")
-    tracking_error_init_df = load_tracking_error_log(tracking_error_log_init_path)
+    if has_init_error:
+        tracking_error_init_df = load_tracking_error_log(tracking_error_log_init_path)
     if has_end_error:
         tracking_error_end_df = load_tracking_error_log(tracking_error_log_end_path)
-
+    if not has_init_error and not has_end_error:
+        return
     #Eye tracking error analysis
     error_summary = tracking_error_init_df.groupby(["target_x", "target_y"]).agg(
         avg_error=("error", "mean"),
