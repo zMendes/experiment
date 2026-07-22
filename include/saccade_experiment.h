@@ -59,11 +59,11 @@ private:
     int m_currentTrial = 0;
     int m_trialsPerPair;
 
-    float m_clipTime = 7.0f;
+    float m_clipTime = 5.0f;
     float m_pauseTime = 1.0f;
     float m_elapsedTime = 0.0f;
-    float m_saccadeTime = 4.0f;
-    float m_showSaccadeDirTime = 2.0f;
+    float m_saccadeTime = 2.5f;
+    float m_showSaccadeDirTime = 1.8f;
     bool m_saccadeDone = false;
     bool isSecondClip = false;
     float m_timeBlinking = 1.0f;

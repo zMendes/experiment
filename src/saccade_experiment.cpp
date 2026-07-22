@@ -67,7 +67,7 @@ void SaccadeExperiment::Update(float dt)
 
         if (gazeHistory->size() == GAZE_HISTORY_SIZE)
             trueGazePosition = angleToNorm(gazePredictor->predict(*gazeHistory));
-        if (m_phaseTimer > m_timeBlinking)
+        if ((m_phaseTimer > m_timeBlinking && !m_saccadeDone) || m_phaseTimer - m_saccadeTime > m_timeBlinking)
             m_target->setBlinking(false);
         if (m_showSaccadeDirTime < m_phaseTimer && m_phaseTimer < m_saccadeTime)
             m_target->setShowArrow(true);
@@ -79,6 +79,7 @@ void SaccadeExperiment::Update(float dt)
         {
             m_target->toNextPosition();
             m_saccadeDone = true;
+            m_target->setBlinking(true);
         }
 
         if (m_phaseTimer >= m_clipTime)
