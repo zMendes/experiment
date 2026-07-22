@@ -22,6 +22,20 @@ glm::vec2 angleToNormRadius(float deg)
     return { normRadiusX, normRadiusY };
 }
 
+float pixelsToAngle(float pixels)
+{
+    float mmPerPixel = SCR_WIDTH_MM / SCR_WIDTH;
+    float radiusMM = pixels * mmPerPixel;
+
+    return glm::degrees(std::atan(radiusMM / DIST_MM));
+}
+float angleToPixels(float angle)
+{
+    float radiusMM = DIST_MM * std::tan(glm::radians(angle));
+    float mmPerPixel = SCR_WIDTH_MM / SCR_WIDTH;
+    return radiusMM / mmPerPixel;
+}
+
 glm::vec2 angleToNorm(glm::vec2 anglePos)
 {
     float dx_mm = DIST_MM * std::tan(glm::radians(anglePos.x));

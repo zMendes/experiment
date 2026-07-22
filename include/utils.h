@@ -19,6 +19,8 @@ typedef struct
 
 float deg2rad(float deg);
 glm::vec2 angleToNormRadius(float deg);
+float pixelsToAngle(float pixels);
+float angleToPixels(float angle);
 glm::vec2 angleToNorm(glm::vec2 angle);
 glm::vec2 normToAngle(glm::vec2 normPos);
 float normRadiusToAngle(glm::vec2 norm_radius);

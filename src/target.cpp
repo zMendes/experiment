@@ -66,35 +66,62 @@ void Target::getTwoRandomPositions()
     int contentH = TEXTURE_HEIGHT;
     int contentX = (SCR_WIDTH - contentW) / 2;
     int contentY = (SCR_HEIGHT - contentH) / 2;
-    position = glm::vec2(MyRandom::Int(contentX, contentX + contentW - 10), MyRandom::Int(contentY, contentY + contentH - 10));
-    nextPosition = glm::vec2(MyRandom::Int(contentX, contentX + contentW - 10), MyRandom::Int(contentY, contentY + contentH - 10));
-    glm::vec2 minDist, maxDist;
+
+    float minDist, maxDist;
     if (nextSaccade == SaccadeType::SMALL)
     {
-        minDist = angleToNormRadius(minSaccadeDistanceDva) * glm::vec2(SCR_WIDTH, SCR_HEIGHT);
-        maxDist = angleToNormRadius(smallSaccadeMaxDva) * glm::vec2(SCR_WIDTH, SCR_HEIGHT);
+        minDist = minSaccadeDistanceDva;
+        maxDist = smallSaccadeMaxDva;
     }
     else if (nextSaccade == SaccadeType::MEDIUM)
     {
-        minDist = angleToNormRadius(smallSaccadeMaxDva) * glm::vec2(SCR_WIDTH, SCR_HEIGHT);
-        maxDist = angleToNormRadius(mediumSaccadeMaxDva) * glm::vec2(SCR_WIDTH, SCR_HEIGHT);
+        minDist = smallSaccadeMaxDva;
+        maxDist = mediumSaccadeMaxDva;
     }
-    else if (nextSaccade == SaccadeType::LARGE)
+    else
     {
-        minDist = angleToNormRadius(mediumSaccadeMaxDva) * glm::vec2(SCR_WIDTH, SCR_HEIGHT);
-        maxDist = angleToNormRadius(maxSaccadeDistanceDva) * glm::vec2(SCR_WIDTH, SCR_HEIGHT);
+        minDist = mediumSaccadeMaxDva;
+        maxDist = maxSaccadeDistanceDva;
     }
-    float minPossible = std::max(minDist.x, minDist.y);
-    float maxPossible = std::min(maxDist.x, maxDist.y);
 
-    while (glm::distance(position, nextPosition) < minPossible ||
-           glm::distance(position, nextPosition) > maxPossible)
+    float maxFitPx = 0.5f * std::min(contentW, contentH) - 1.0f;
+    float maxFitDva = pixelsToAngle(maxFitPx);
+    maxDist = std::min(maxDist, maxFitDva);
+    if (minDist > maxDist)
     {
-        nextPosition = glm::vec2(MyRandom::Int(contentX, contentX + contentW - 10), MyRandom::Int(contentY, contentY + contentH - 10));
+        std::cerr << "Saccade range does not fit inside content.\n";
+        return;
     }
+
+    float distDva = MyRandom::Float(minDist, maxDist);
+    float dist = angleToPixels(distDva);
+
+    float left = contentX + dist;
+    float right = contentX + contentW - 1.0f - dist;
+    float bottom = contentY + dist;
+    float top = contentY + contentH - 1.0f - dist;
+
+    while (left > right || bottom > top)
+    {
+        distDva = MyRandom::Float(minDist, maxDist);
+        dist = angleToPixels(distDva);
+
+        left = contentX + dist;
+        right = contentX + contentW - 1.0f - dist;
+        bottom = contentY + dist;
+        top = contentY + contentH - 1.0f - dist;
+    }
+
+    position = glm::vec2(
+        MyRandom::Float(left, right),
+        MyRandom::Float(bottom, top));
+
+    float angle = MyRandom::Float(0.0f, glm::two_pi<float>());
+    nextPosition = position + glm::vec2(
+                                  dist * std::cos(angle),
+                                  dist * std::sin(angle));
+
     hasNextPosition = true;
-    float dist = glm::distance(position, nextPosition);
-    float distDva = normRadiusToAngle(glm::vec2(dist / SCR_WIDTH, dist / SCR_HEIGHT));
 }
 
 void Target::setToCenter()

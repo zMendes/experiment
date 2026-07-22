@@ -20,7 +20,6 @@ extern const float DIAGONAL_IN_INCHES;
 extern const float diag_px;
 extern const float diag_mm;
 
-extern float diagonal_in_inches;
 extern float ASPECT_RATIO;
 extern float near;
 extern float far;
