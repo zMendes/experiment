@@ -65,7 +65,7 @@ void FovdotsScene::OnInit(SceneContext &ctx)
 {
     MyRandom::Init();
     m_ctx = ctx;
-    glfwSetInputMode(m_ctx.window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+    glfwSetInputMode(m_ctx.window, GLFW_CURSOR, GLFW_CURSOR_HIDDEN);
     glfwGetFramebufferSize(m_ctx.window, &m_screenWidth, &m_screenHeight);
     glfwSetWindowUserPointer(m_ctx.window, this);
     glfwSetCursorPosCallback(m_ctx.window,
