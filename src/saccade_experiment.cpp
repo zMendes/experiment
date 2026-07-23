@@ -125,7 +125,7 @@ void SaccadeExperiment::Update(float dt)
     // get current timestamp
     double timestamp = glfwGetTime();
     glm::vec2 lastGaze = gazeHistory->empty() ? glm::vec2(0.0f) : gazeHistory->back();
-    frame_logs.push_back({timestamp, m_trials[m_currentTrial].foveationConfig, m_phase, angleToNorm(lastGaze), trueGazePosition, m_target->getPositionNormalized(), getCurrentRadius(), m_phase == ExperimentPhase::FOVEAFLEX ? foveaflex->getCurrentError() : 0.0f, m_phase == ExperimentPhase::FOVEAFLEX ? foveaflex->getDeltaError() : 0.0f});
+    frame_logs.push_back({timestamp, m_currentTrial, m_trials[m_currentTrial], m_phase, angleToNorm(lastGaze), trueGazePosition, m_target->getPositionNormalized(), getCurrentRadius(), m_phase == ExperimentPhase::FOVEAFLEX ? foveaflex->getCurrentError() : 0.0f, m_phase == ExperimentPhase::FOVEAFLEX ? foveaflex->getDeltaError() : 0.0f});
 }
 
 void SaccadeExperiment::NextTrial(int chosenConfig)
@@ -167,10 +167,10 @@ void SaccadeExperiment::NextTrial(int chosenConfig)
 void SaccadeExperiment::SaveResultsCsv() const
 {
     std::ofstream results(subjectPath + "/results.csv");
-    results << "trial, radius, dropoff, chosen\n";
+    results << "trial, radius, dropoff, saccade_type, chosen\n";
     for (size_t i = 0; i < m_results.size(); ++i)
     {
-        results << i << "," << m_trials[i].foveationConfig.innerRadius << "," << round(m_trials[i].foveationConfig.minRadiusPercentage * 100.0f) << "," << (m_results[i] == 0 ? "FIXED" : "FOVEAFLEX") << "\n";
+        results << i << "," << m_trials[i].foveationConfig.innerRadius << "," << round(m_trials[i].foveationConfig.minRadiusPercentage * 100.0f) << "," << (int) m_trials[i].saccadeType << "," <<(m_results[i] == 0 ? "FIXED" : "FOVEAFLEX") << "\n";
     }
     // if include pupil or beam, save gaze log
     if (isEyeTracking)
@@ -183,10 +183,10 @@ void SaccadeExperiment::SaveResultsCsv() const
         }
     }
     std::ofstream frame_log(subjectPath + "/frame_log.csv");
-    frame_log << "timestamp, radius, dropoff, phase, target_x, target_y, last_gaze_x, last_gaze_y, predicted_x, predicted_y, current_radius, error, delta_error\n";
+    frame_log << "timestamp, trial, radius, dropoff, saccade_type, phase, target_x, target_y, last_gaze_x, last_gaze_y, predicted_x, predicted_y, current_radius, error, delta_error\n";
     for (const auto &log : frame_logs)
     {
-        frame_log << log.timestamp << "," << log.config.innerRadius << "," << round(log.config.minRadiusPercentage * 100.0f) << "," << toString(log.phase) << "," << log.targetPos.x << "," << log.targetPos.y << "," << log.gazePos.x << "," << log.gazePos.y << "," << log.predictedPos.x << "," << log.predictedPos.y << "," << normRadiusToAngle(log.currentRadius) << "," << log.currentError << "," << log.deltaError << "\n";
+        frame_log << log.timestamp << "," << log.trial << "," << log.config.foveationConfig.innerRadius << "," << round(log.config.foveationConfig.minRadiusPercentage * 100.0f) << "," << (int) log.config.saccadeType << "," << toString(log.phase) << "," << log.targetPos.x << "," << log.targetPos.y << "," << log.gazePos.x << "," << log.gazePos.y << "," << log.predictedPos.x << "," << log.predictedPos.y << "," << normRadiusToAngle(log.currentRadius) << "," << log.currentError << "," << log.deltaError << "\n";
     }
 }
 int SaccadeExperiment::GetCurrentTrial()

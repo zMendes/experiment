@@ -11,11 +11,17 @@
 #include "eyetracker.h"
 #include <mutex>
 
+struct ExperimentConfig
+{
+    FoveationConfig foveationConfig;
+    SaccadeType saccadeType;
+};
 
 struct FrameLog
 {
     double timestamp;
-    FoveationConfig config;
+    int trial;
+    ExperimentConfig config;
     ExperimentPhase phase;
     glm::vec2 gazePos;
     glm::vec2 predictedPos;
@@ -23,12 +29,6 @@ struct FrameLog
     glm::vec2 currentRadius;
     float currentError;
     float deltaError;
-};
-
-struct ExperimentConfig
-{
-    FoveationConfig foveationConfig;
-    SaccadeType saccadeType;
 };
 
 class SaccadeExperiment : public IExperiment
