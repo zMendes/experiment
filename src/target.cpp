@@ -84,44 +84,84 @@ void Target::getTwoRandomPositions()
         maxDist = maxSaccadeDistanceDva;
     }
 
-    float maxFitPx = 0.5f * std::min(contentW, contentH) - 1.0f;
-    float maxFitDva = pixelsToAngle(maxFitPx);
-    maxDist = std::min(maxDist, maxFitDva);
-    if (minDist > maxDist)
+    if (nextSaccade != SaccadeType::LARGE)
     {
-        std::cerr << "Saccade range does not fit inside content.\n";
-        return;
+        float maxFitPx = 0.5 * std::min(contentW, contentH) - 1.0f;
+        float maxFitDva = pixelsToAngle(maxFitPx);
+        maxDist = std::min(maxDist, maxFitDva);
+        if (minDist > maxDist)
+        {
+            std::cerr << "Saccade range does not fit inside content.\n";
+            return;
+        }
+
+        float distDva = MyRandom::Float(minDist, maxDist);
+        float dist = angleToPixels(distDva);
+
+        float left = contentX + dist;
+        float right = contentX + contentW - 1.0f - dist;
+        float bottom = contentY + dist;
+        float top = contentY + contentH - 1.0f - dist;
+
+        while (left > right || bottom > top)
+        {
+            distDva = MyRandom::Float(minDist, maxDist);
+            dist = angleToPixels(distDva);
+
+            left = contentX + dist;
+            right = contentX + contentW - 1.0f - dist;
+            bottom = contentY + dist;
+            top = contentY + contentH - 1.0f - dist;
+        }
+
+        position = glm::vec2(
+            MyRandom::Float(left, right),
+            MyRandom::Float(bottom, top));
+
+        float angle = MyRandom::Float(0.0f, glm::two_pi<float>());
+        nextPosition = position + glm::vec2(
+                                      dist * std::cos(angle),
+                                      dist * std::sin(angle));
+
+        hasNextPosition = true;
     }
-
-    float distDva = MyRandom::Float(minDist, maxDist);
-    float dist = angleToPixels(distDva);
-
-    float left = contentX + dist;
-    float right = contentX + contentW - 1.0f - dist;
-    float bottom = contentY + dist;
-    float top = contentY + contentH - 1.0f - dist;
-
-    while (left > right || bottom > top)
+    else
     {
-        distDva = MyRandom::Float(minDist, maxDist);
-        dist = angleToPixels(distDva);
+        int MAX_POSITION_TRIES = 100;
+        int MAX_ANGLE_TRIES = 100;
 
-        left = contentX + dist;
-        right = contentX + contentW - 1.0f - dist;
-        bottom = contentY + dist;
-        top = contentY + contentH - 1.0f - dist;
+        for (int posTry = 0; posTry < MAX_POSITION_TRIES; posTry++)
+        {
+            float distDva = MyRandom::Float(minDist, maxDist);
+            float dist = angleToPixels(distDva);
+
+            glm::vec2 p(
+                MyRandom::Float(contentX, contentX + contentW - 1.0f),
+                MyRandom::Float(contentY, contentY + contentH - 1.0f));
+
+            for (int angleTry = 0; angleTry < MAX_ANGLE_TRIES; angleTry++)
+            {
+                float angle = MyRandom::Float(0.0f, glm::two_pi<float>());
+
+                glm::vec2 q = p + glm::vec2(
+                                      dist * cos(angle),
+                                      dist * sin(angle));
+
+                if (q.x >= contentX &&
+                    q.x < contentX + contentW &&
+                    q.y >= contentY &&
+                    q.y < contentY + contentH)
+                {
+                    position = p;
+                    nextPosition = q;
+                    hasNextPosition = true;
+                    std::cout << "Found valid positions for large saccade after " << angleTry *MAX_POSITION_TRIES + posTry + 1 << " tries. Distance of " << distDva << " dva (" << dist << " px)." << std::endl;
+                    return;
+                }
+            }
+        }
+        std::cout << "Failed to find valid positions for large saccade after " << MAX_POSITION_TRIES << " tries." << std::endl;
     }
-
-    position = glm::vec2(
-        MyRandom::Float(left, right),
-        MyRandom::Float(bottom, top));
-
-    float angle = MyRandom::Float(0.0f, glm::two_pi<float>());
-    nextPosition = position + glm::vec2(
-                                  dist * std::cos(angle),
-                                  dist * std::sin(angle));
-
-    hasNextPosition = true;
 }
 
 void Target::setToCenter()
