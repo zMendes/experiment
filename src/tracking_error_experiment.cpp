@@ -17,9 +17,10 @@
 TrackingErrorExperiment::TrackingErrorExperiment(IEyeTracker *tracker, std::mutex &gazeMutex, std::deque<glm::vec2> &gaze_history, std::vector<EyeSample> &raw_gaze_log, Target *target, const std::string subjectPath_, const bool isFirstExperiment_)
     : m_tracker(tracker), gaze_mutex(&gazeMutex), gazeHistory(&gaze_history), raw_gaze_log(raw_gaze_log), m_target(target), subjectPath(subjectPath_), isFirstExperiment(isFirstExperiment_)
 {
-
-    float usableWidth = SCR_WIDTH - 2.0f * padX;
-    float usableHeight = SCR_HEIGHT - 2.0f * padY;
+    float startX = SCR_WIDTH / 2.0f - TEXTURE_WIDTH / 2.0f;
+    float startY = SCR_HEIGHT / 2.0f + TEXTURE_HEIGHT / 2.0f;
+    float usableWidth = TEXTURE_WIDTH - 2.0f * padX;
+    float usableHeight = TEXTURE_HEIGHT - 2.0f * padY;
 
     float stepX = usableWidth / (cols - 1);
     float stepY = usableHeight / (rows - 1);
@@ -28,9 +29,8 @@ TrackingErrorExperiment::TrackingErrorExperiment(IEyeTracker *tracker, std::mute
     {
         for (int col = 0; col < cols; ++col)
         {
-            float x = padX + col * stepX;
-            float y = SCR_HEIGHT - padY - row * stepY; // top to bottom
-
+            float x = startX + padX + col * stepX;
+            float y = startY - padY - row * stepY; // top to bottom
             m_targetPositions.push_back(glm::vec2(x, y));
         }
     }
