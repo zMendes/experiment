@@ -4,15 +4,6 @@
 #include "utils.h"
 #include "my_random.h"
 #include "constants.h"
-#ifdef USE_PUPIL
-#include "pupil.h"
-#endif
-#ifdef USE_BEAM
-#include "beam.h"
-#endif
-#ifdef USE_TOBII
-#include "tobii.h"
-#endif
 
 TrackingErrorExperiment::TrackingErrorExperiment(IEyeTracker *tracker, std::mutex &gazeMutex, std::deque<glm::vec2> &gaze_history, std::vector<EyeSample> &raw_gaze_log, Target *target, const std::string subjectPath_, const bool isFirstExperiment_)
     : m_tracker(tracker), gaze_mutex(&gazeMutex), gazeHistory(&gaze_history), raw_gaze_log(raw_gaze_log), m_target(target), subjectPath(subjectPath_), isFirstExperiment(isFirstExperiment_)

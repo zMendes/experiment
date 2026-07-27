@@ -27,6 +27,9 @@
 #ifdef USE_TOBII
 #include "tobii.h"
 #endif
+#ifdef USE_GAZEPOINT
+#include "gazepoint.h"
+#endif
 
 FovdotsScene::FovdotsScene(int argc, char **argv, std::string texture_path, bool isMultipleTextures)
     : m_argc(argc),
@@ -459,6 +462,9 @@ std::unique_ptr<IEyeTracker> FovdotsScene::createTracker()
 #elif defined(USE_TOBII)
     std::cout << "Using Tobii eye tracker." << std::endl;
     return std::make_unique<Tobii>(gaze_history, raw_gaze_log, gaze_mutex);
+#elif defined(USE_GAZEPOINT)
+    std::cout << "Using Gazepoint eye tracker." << std::endl;
+    return std::make_unique<Gazepoint>(gaze_history, raw_gaze_log, gaze_mutex);
 #else
     std::cout << "No eye tracker defined. Running without eye tracking." << std::endl;
     return nullptr;

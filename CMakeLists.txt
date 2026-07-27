@@ -44,6 +44,8 @@ elseif(EYE_TRACKER STREQUAL "beam")
     list(APPEND FOVDOTS_SOURCES src/beam.cpp)
 elseif(EYE_TRACKER STREQUAL "tobii")
     list(APPEND FOVDOTS_SOURCES src/tobii.cpp)
+elseif(EYE_TRACKER STREQUAL "gazepoint")
+    list(APPEND FOVDOTS_SOURCES src/gazepoint.cpp)
 endif()
 
 add_executable(experiment ${FOVDOTS_SOURCES})
@@ -259,6 +261,9 @@ if(EYE_TRACKER STREQUAL "tobii")
     endif()
 endif()
 
+if(EYE_TRACKER STREQUAL "gazepoint")
+    target_compile_definitions(experiment PRIVATE USE_GAZEPOINT)
+endif()
 
 add_custom_command(TARGET experiment POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory

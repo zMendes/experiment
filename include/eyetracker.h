@@ -5,6 +5,7 @@ enum class TrackerType
     Pupil,
     Beam,
     Tobii,
+    Gazepoint,
     None
 };
 struct EyeSample
