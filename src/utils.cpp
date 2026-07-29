@@ -14,17 +14,17 @@ float deg2rad(float deg)
 
 glm::vec2 angleToNormRadius(float deg)
 {
-    float radiusMM = DIST_MM * std::tan(glm::radians(deg));
+    float radiusPixels = angleToPixels(deg);
 
-    float normRadiusX = radiusMM / SCR_WIDTH_MM;
-    float normRadiusY = radiusMM / SCR_HEIGHT_MM;
+    float normRadiusX = radiusPixels / static_cast<float>(SCR_WIDTH);
+    float normRadiusY = radiusPixels / static_cast<float>(SCR_HEIGHT);
 
     return { normRadiusX, normRadiusY };
 }
 
 float pixelsToAngle(float pixels)
 {
-    float mmPerPixel = SCR_WIDTH_MM / SCR_WIDTH;
+    float mmPerPixel = SCR_WIDTH_MM / static_cast<float>(SCR_WIDTH);
     float radiusMM = pixels * mmPerPixel;
 
     return glm::degrees(std::atan(radiusMM / DIST_MM));
@@ -32,17 +32,17 @@ float pixelsToAngle(float pixels)
 float angleToPixels(float angle)
 {
     float radiusMM = DIST_MM * std::tan(glm::radians(angle));
-    float mmPerPixel = SCR_WIDTH_MM / SCR_WIDTH;
+    float mmPerPixel = SCR_WIDTH_MM / static_cast<float>(SCR_WIDTH);
     return radiusMM / mmPerPixel;
 }
 
 glm::vec2 angleToNorm(glm::vec2 anglePos)
 {
-    float dx_mm = DIST_MM * std::tan(glm::radians(anglePos.x));
-    float dy_mm = DIST_MM * std::tan(glm::radians(anglePos.y));
+    float dx_px = angleToPixels(anglePos.x);
+    float dy_px = angleToPixels(anglePos.y);
 
-    float norm_x = dx_mm / SCR_WIDTH_MM + 0.5f;
-    float norm_y = dy_mm / SCR_HEIGHT_MM + 0.5f;
+    float norm_x = dx_px / static_cast<float>(SCR_WIDTH) + 0.5f;
+    float norm_y = dy_px / static_cast<float>(SCR_HEIGHT) + 0.5f;
 
     return glm::vec2(norm_x, norm_y);
 }
@@ -54,18 +54,15 @@ glm::vec2 normToAngle(glm::vec2 normPos)
     float dx_mm = cx * SCR_WIDTH_MM;
     float dy_mm = cy * SCR_HEIGHT_MM;
 
-    float angle_x = atan(dx_mm / DIST_MM) * 180.0f / M_PI;
-    float angle_y = atan(dy_mm / DIST_MM) * 180.0f / M_PI;
+    float angle_x = glm::degrees(std::atan(dx_mm / DIST_MM));
+    float angle_y = glm::degrees(std::atan(dy_mm / DIST_MM));
 
     return glm::vec2(angle_x, angle_y);
 }
 
 float normRadiusToAngle(glm::vec2 norm_radius)
 {
-    float radiusMMX = norm_radius.x * SCR_WIDTH_MM;
-    float radiusMMY = norm_radius.y * SCR_HEIGHT_MM;
-
-    float radiusMM = 0.5f * (radiusMMX + radiusMMY);
+    float radiusMM = norm_radius.x * SCR_WIDTH_MM;
 
     return glm::degrees(std::atan(radiusMM / DIST_MM));
 }
