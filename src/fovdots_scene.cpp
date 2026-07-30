@@ -251,7 +251,7 @@ void FovdotsScene::OnRenderSaccadeExperiment()
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
         glDisable(GL_DEPTH_TEST);
         glViewport(m_screenWidth / 2 - m_textureWidth / 2, m_screenHeight / 2 - m_textureHeight / 2, m_textureWidth, m_textureHeight);
-        glClearColor(0.f, 0.f, 0.f, 1.f);
+        glClearColor(0.53f, 0.53f, 0.53f, 1.f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         m_compositeShader->use();
