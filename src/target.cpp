@@ -66,7 +66,7 @@ void Target::getTwoRandomPositions()
     int contentH = TEXTURE_HEIGHT;
     int contentX = (SCR_WIDTH - contentW) / 2;
     int contentY = (SCR_HEIGHT - contentH) / 2;
-    int borderPadding = 10; // pixels
+    int borderPadding = 20 + m_size; // padding to avoid target being too close to the edge
 
     float minDist, maxDist;
     if (nextSaccade == SaccadeType::SMALL)
@@ -109,10 +109,10 @@ void Target::getTwoRandomPositions()
             distDva = MyRandom::Float(minDist, maxDist);
             dist = angleToPixels(distDva);
 
-            left = contentX + dist;
-            right = contentX + contentW - 1.0f - dist;
-            bottom = contentY + dist;
-            top = contentY + contentH - 1.0f - dist;
+            left = contentX + dist + borderPadding;
+            right = contentX + contentW - 1.0f - dist - borderPadding;
+            bottom = contentY + dist + borderPadding;
+            top = contentY + contentH - 1.0f - dist - borderPadding;
         }
 
         position = glm::vec2(
@@ -148,10 +148,10 @@ void Target::getTwoRandomPositions()
                                       dist * cos(angle),
                                       dist * sin(angle));
 
-                if (q.x >= contentX &&
-                    q.x < contentX + contentW &&
-                    q.y >= contentY &&
-                    q.y < contentY + contentH)
+            if (q.x >= contentX + borderPadding &&
+                q.x <  contentX + contentW - borderPadding &&
+                q.y >= contentY + borderPadding &&
+                q.y <  contentY + contentH - borderPadding)
                 {
                     position = p;
                     nextPosition = q;
@@ -211,12 +211,7 @@ void Target::draw(Shader &shader)
         glm::vec2 delta = nextPosition - position;
         float len = glm::length(delta);
         glm::vec2 dir = delta / len;
-        glm::vec2 perp(-dir.y, dir.x);
-
-        if (perp.y < 0.0f)
-            perp = -perp;
-
-        glm::vec2 arrowPos = position + dir * (m_size * 1.5f) + perp * (m_size * 1.2f);
+        glm::vec2 arrowPos = position + dir * (m_size * 1.5f);
 
         glm::vec2 arrowDir = nextPosition - arrowPos;
         float angle = std::atan2(arrowDir.y, arrowDir.x) - glm::half_pi<float>();
