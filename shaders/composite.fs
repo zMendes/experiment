@@ -16,7 +16,7 @@ void main()
 {
     vec2 d = texCoords - gaze;
 
-    float padding = 0.01;
+    float padding = 0.009;
 
     vec2 innerRadius  = radius - vec2(padding);
     vec2 middleRadius = radius * 2.0 - vec2(padding);
