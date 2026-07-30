@@ -66,6 +66,7 @@ void Target::getTwoRandomPositions()
     int contentH = TEXTURE_HEIGHT;
     int contentX = (SCR_WIDTH - contentW) / 2;
     int contentY = (SCR_HEIGHT - contentH) / 2;
+    int borderPadding = 10; // pixels
 
     float minDist, maxDist;
     if (nextSaccade == SaccadeType::SMALL)
@@ -98,10 +99,10 @@ void Target::getTwoRandomPositions()
         float distDva = MyRandom::Float(minDist, maxDist);
         float dist = angleToPixels(distDva);
 
-        float left = contentX + dist;
-        float right = contentX + contentW - 1.0f - dist;
-        float bottom = contentY + dist;
-        float top = contentY + contentH - 1.0f - dist;
+        float left = contentX + dist + borderPadding;
+        float right = contentX + contentW - 1.0f - dist - borderPadding;
+        float bottom = contentY + dist + borderPadding;
+        float top = contentY + contentH - 1.0f - dist - borderPadding;
 
         while (left > right || bottom > top)
         {
@@ -136,8 +137,8 @@ void Target::getTwoRandomPositions()
             float dist = angleToPixels(distDva);
 
             glm::vec2 p(
-                MyRandom::Float(contentX, contentX + contentW - 1.0f),
-                MyRandom::Float(contentY, contentY + contentH - 1.0f));
+                MyRandom::Float(contentX + borderPadding, contentX + contentW - 1.0f - borderPadding),
+                MyRandom::Float(contentY + borderPadding, contentY + contentH - 1.0f - borderPadding));
 
             for (int angleTry = 0; angleTry < MAX_ANGLE_TRIES; angleTry++)
             {
