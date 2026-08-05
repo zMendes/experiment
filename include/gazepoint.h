@@ -29,7 +29,7 @@ public:
     void start() override;
     void stop() override;
     void update() override; // no-op, streaming happens in thread
-    bool hasNewSampleSinceLastUpdate() override;
+    std::vector<eyeSample> getSamplesSinceLastUpdate();
 
 private:
     void listen();
@@ -50,6 +50,6 @@ private:
 
     std::thread listen_thread_;
     std::atomic<bool> running_{false};
-    std::atomic<bool> gotNewSampleSinceLastUpdate_{false};
+    std::vector<eyeSample> samplesSinceLastUpdate_;
     bool connected_ = false;
 };

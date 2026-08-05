@@ -33,8 +33,7 @@ SaccadeExperiment::SaccadeExperiment(IEyeTracker *  tracker, std::mutex& gazeMut
     m_target->getTwoRandomPositions();
     m_phase = ExperimentPhase::START;
     foveaflex = new FoveaFlex(m_trials[0].foveationConfig);
-    gazeHistory->clear();
-    gazePredictor = std::unique_ptr<GazePredictor>(new GazePredictor(MODEL_PATH));
+    gazePipeline = std::unique_ptr<GazePipeline>(new GazePipeline(m_tracker));
     if (m_tracker && m_tracker->connect())
     {
         m_tracker->start();
@@ -62,11 +61,7 @@ void SaccadeExperiment::Update(float dt)
     {
     case ExperimentPhase::FOVEAFLEX:
     case (ExperimentPhase::FIXED):
-        if (gazeHistory->size() > GAZE_HISTORY_SIZE)
-            gazeHistory->pop_front();
-
-        if (gazeHistory->size() == GAZE_HISTORY_SIZE)
-            trueGazePosition = angleToNorm(gazePredictor->predict(*gazeHistory));
+        trueGazePosition = angleToNorm(gazePipeline->getPredictedGaze());
         if ((m_phaseTimer > m_timeBlinking && !m_saccadeDone) || m_phaseTimer - m_saccadeTime > m_timeBlinking)
             m_target->setBlinking(false);
         if (m_showSaccadeDirTime < m_phaseTimer && m_phaseTimer < m_saccadeTime)
@@ -124,7 +119,7 @@ void SaccadeExperiment::Update(float dt)
     }
     // get current timestamp
     double timestamp = glfwGetTime();
-    glm::vec2 lastGaze = gazeHistory->empty() ? glm::vec2(0.0f) : gazeHistory->back();
+    glm::vec2 lastGaze = gazePipeline->getLastGaze();
     frame_logs.push_back({timestamp, m_currentTrial, m_trials[m_currentTrial], m_phase, angleToNorm(lastGaze), trueGazePosition, m_target->getPositionNormalized(), getCurrentRadius(), m_phase == ExperimentPhase::FOVEAFLEX ? foveaflex->getCurrentError() : 0.0f, m_phase == ExperimentPhase::FOVEAFLEX ? foveaflex->getDeltaError() : 0.0f});
 }
 

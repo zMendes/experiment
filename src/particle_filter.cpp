@@ -1,0 +1,205 @@
+#include "particle_filter.h"
+
+#include <algorithm>
+#include <cmath>
+#include <numeric>
+
+ParticleFilter::ParticleFilter(std::size_t numParticles,
+                               float dt,
+                               float processPosStd,
+                               float processVelStd,
+                               float measurementStd,
+                               float initPosStd,
+                               float initVelStd)
+    : N_(numParticles),
+      defaultDt_(dt),
+      processPosStd_(processPosStd),
+      processVelStd_(processVelStd),
+      measurementStd_(measurementStd),
+      initPosStd_(initPosStd),
+      initVelStd_(initVelStd),
+      initialized_(false),
+      particles_(numParticles),
+      rng_(std::random_device{}())
+{
+}
+
+float ParticleFilter::gaussianNoise(float stddev)
+{
+    if (stddev <= 0.0f)
+        return 0.0f;
+
+    std::normal_distribution<float> dist(0.0f, stddev);
+    return dist(rng_);
+}
+
+void ParticleFilter::reset(const glm::vec2& firstMeasurement)
+{
+    std::normal_distribution<float> posNoise(0.0f, initPosStd_);
+    std::normal_distribution<float> velNoise(0.0f, initVelStd_);
+
+    const float uniformW = 1.0f / static_cast<float>(N_);
+
+    for (auto& p : particles_) {
+        p.position.x = firstMeasurement.x + posNoise(rng_);
+        p.position.y = firstMeasurement.y + posNoise(rng_);
+        p.velocity.x = velNoise(rng_);
+        p.velocity.y = velNoise(rng_);
+        p.weight = uniformW;
+    }
+
+    initialized_ = true;
+}
+
+void ParticleFilter::predict(float dt)
+{
+    if (!initialized_)
+        return;
+
+    const float stepDt = (dt > 0.0f) ? dt : defaultDt_;
+
+    for (auto& p : particles_) {
+        p.position += p.velocity * stepDt;
+
+        p.position.x += gaussianNoise(processPosStd_);
+        p.position.y += gaussianNoise(processPosStd_);
+
+        p.velocity.x += gaussianNoise(processVelStd_);
+        p.velocity.y += gaussianNoise(processVelStd_);
+    }
+}
+
+void ParticleFilter::update(const glm::vec2& measurement)
+{
+    if (!initialized_) {
+        reset(measurement);
+        return;
+    }
+
+    const float sigma2 = measurementStd_ * measurementStd_;
+    if (sigma2 <= 0.0f)
+        return;
+
+    float sumW = 0.0f;
+
+    for (auto& p : particles_) {
+        const glm::vec2 d = p.position - measurement;
+        const float dist2 = glm::dot(d, d);
+
+        p.weight = std::exp(-0.5f * dist2 / sigma2) + 1e-12f;
+        sumW += p.weight;
+    }
+
+    if (sumW <= 0.0f) {
+        const float uniformW = 1.0f / static_cast<float>(N_);
+        for (auto& p : particles_) {
+            p.weight = uniformW;
+        }
+        return;
+    }
+
+    for (auto& p : particles_) {
+        p.weight /= sumW;
+    }
+
+    resampleIfNeeded();
+}
+
+void ParticleFilter::step(const glm::vec2& measurement, float dt)
+{
+    if (!initialized_) {
+        reset(measurement);
+        return;
+    }
+
+    predict(dt);
+    update(measurement);
+}
+
+void ParticleFilter::predictOnly(float dt)
+{
+    if (!initialized_)
+        return;
+
+    predict(dt);
+}
+
+glm::vec2 ParticleFilter::weightedPositionMean() const
+{
+    glm::vec2 mean(0.0f, 0.0f);
+    for (const auto& p : particles_) {
+        mean += p.weight * p.position;
+    }
+    return mean;
+}
+
+glm::vec2 ParticleFilter::weightedVelocityMean() const
+{
+    glm::vec2 mean(0.0f, 0.0f);
+    for (const auto& p : particles_) {
+        mean += p.weight * p.velocity;
+    }
+    return mean;
+}
+
+glm::vec2 ParticleFilter::getFilteredGaze() const
+{
+    if (!initialized_ || particles_.empty())
+        return {0.0f, 0.0f};
+
+    return weightedPositionMean();
+}
+
+glm::vec2 ParticleFilter::getPredictedGaze(float latencySeconds) const
+{
+    if (!initialized_ || particles_.empty())
+        return {0.0f, 0.0f};
+
+    const glm::vec2 pos = weightedPositionMean();
+    const glm::vec2 vel = weightedVelocityMean();
+    return pos + vel * latencySeconds;
+}
+
+float ParticleFilter::effectiveSampleSize() const
+{
+    float sumSq = 0.0f;
+    for (const auto& p : particles_) {
+        sumSq += p.weight * p.weight;
+    }
+
+    if (sumSq <= 0.0f)
+        return 0.0f;
+
+    return 1.0f / sumSq;
+}
+
+void ParticleFilter::resampleIfNeeded()
+{
+    const float nEff = effectiveSampleSize();
+    if (nEff >= static_cast<float>(N_) * 0.5f)
+        return;
+
+    std::vector<Particle> newParticles(N_);
+
+    std::vector<float> cdf(N_);
+    cdf[0] = particles_[0].weight;
+    for (std::size_t i = 1; i < N_; ++i) {
+        cdf[i] = cdf[i - 1] + particles_[i].weight;
+    }
+    cdf.back() = 1.0f;
+
+    std::uniform_real_distribution<float> uni(0.0f, 1.0f / static_cast<float>(N_));
+    const float start = uni(rng_);
+
+    std::size_t i = 0;
+    for (std::size_t m = 0; m < N_; ++m) {
+        const float u = start + static_cast<float>(m) / static_cast<float>(N_);
+        while (i + 1 < N_ && u > cdf[i]) {
+            ++i;
+        }
+        newParticles[m] = particles_[i];
+        newParticles[m].weight = 1.0f / static_cast<float>(N_);
+    }
+
+    particles_.swap(newParticles);
+}

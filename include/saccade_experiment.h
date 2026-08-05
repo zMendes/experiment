@@ -6,7 +6,7 @@
 #include "target.h"
 #include "foveation.h"
 #include "foveaflex.h"
-#include "gaze_predictor.h"
+#include "gaze_pipeline.h"
 #include <deque>
 #include "eyetracker.h"
 #include <mutex>
@@ -74,7 +74,7 @@ private:
     float m_phaseTimer = 0.0f;
 
     FoveaFlex *foveaflex;
-    std::unique_ptr<GazePredictor> gazePredictor;
+    std::unique_ptr<GazePipeline> gazePipeline;
     std::deque<glm::vec2> *gazeHistory;
     glm::vec2 trueGazePosition;
 

@@ -14,6 +14,7 @@ Gazepoint::Gazepoint(std::deque<glm::vec2> &shared_history,
       gaze_history(shared_history),
       raw_gaze_log(shared_raw)
 {
+    samplesSinceLastUpdate_ = std::vector<eyeSample>();
 }
 
 Gazepoint::~Gazepoint()
@@ -88,10 +89,6 @@ void Gazepoint::update()
     // Intentionally empty: listen() runs in its own thread.
 }
 
-bool Gazepoint::hasNewSampleSinceLastUpdate()
-{
-    return gotNewSampleSinceLastUpdate_.exchange(false);
-}
 
 bool Gazepoint::sendCommand(const std::string &cmd)
 {
@@ -171,15 +168,21 @@ void Gazepoint::parseRecord(const std::string &rec)
 
     glm::vec2 normPos{x, 1.0f - y};
     glm::vec2 degPos = normToAngle(normPos);
+    
 
     const double t = glfwGetTime();
 
     std::lock_guard<std::mutex> lock(gaze_mutex_);
-    gaze_history.push_back(degPos);
+    samplesSinceLastUpdate_.push_back({t, normPos, degPos, 1.0f, TrackerType::Gazepoint});
+
     raw_gaze_log.push_back({t, normPos, degPos, 1.0f, TrackerType::Gazepoint});
-
-    if (gaze_history.size() > GAZE_HISTORY_SIZE)
-        gaze_history.pop_front();
-
     gotNewSampleSinceLastUpdate_ = true;
+}
+
+std::vector<eyeSample> Gazepoint::getSamplesSinceLastUpdate()
+{
+    std::lock_guard<std::mutex> lock(gaze_mutex_);
+    std::vector<eyeSample> samples = samplesSinceLastUpdate_;
+    samplesSinceLastUpdate_.clear();
+    return samples;
 }
