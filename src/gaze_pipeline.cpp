@@ -5,7 +5,7 @@
 GazePipeline::GazePipeline(IEyeTracker *tracker)
     : m_tracker(tracker)
 {
-    particleFilter_ = std::make_unique<ParticleFilter>(1000, 1.0f / 60.0f, 0.01f, 0.005f, 0.02f, 0.05f, 0.02f);
+    particleFilter_ = std::make_unique<ParticleFilter>(1000, 1.0f / 60.0f, 0.02f, 0.05f, 0.02f);
 }
 
 void GazePipeline::start()

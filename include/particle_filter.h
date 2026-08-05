@@ -4,14 +4,13 @@
 #include <cstddef>
 #include <random>
 #include <vector>
+#include <array>
 
 class ParticleFilter
 {
 public:
     ParticleFilter(unsigned int numParticles,
                    float dt,
-                   float processPosStd,
-                   float processVelStd,
                    float measurementStd,
                    float initPosStd,
                    float initVelStd);
@@ -29,7 +28,13 @@ private:
     {
         glm::vec2 position{0.0f, 0.0f};
         glm::vec2 velocity{0.0f, 0.0f};
+        int mode; // 0 fixation 1 saccademe
         float weight{0.0f};
+    };
+    struct NoiseParams
+    {
+        float posStd;
+        float velStd;
     };
 
     void reset(const glm::vec2 &firstMeasurement, double timestamp);
@@ -46,8 +51,6 @@ private:
 private:
     unsigned int N_;
     float defaultDt_;
-    float processPosStd_;
-    float processVelStd_;
     float measurementStd_;
     float initPosStd_;
     float initVelStd_;
@@ -57,4 +60,14 @@ private:
     std::vector<Particle> particles_;
 
     std::mt19937 rng_;
+
+std::array<std::array<float, 2>, 2> pChange = {{
+    {0.98f, 0.02f},   // fixation -> fixation / saccade
+    {0.20f, 0.80f}    // saccade   -> fixation / saccade
+}};
+
+NoiseParams modeNoise_[2] = {
+    {0.0005f, 0.003f}, // fixation
+    {0.02f, 0.20f}   // saccade
+};
 };

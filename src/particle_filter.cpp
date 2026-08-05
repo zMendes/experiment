@@ -6,15 +6,11 @@
 
 ParticleFilter::ParticleFilter(unsigned int numParticles,
                                float dt,
-                               float processPosStd,
-                               float processVelStd,
                                float measurementStd,
                                float initPosStd,
                                float initVelStd)
     : N_(numParticles),
       defaultDt_(dt),
-      processPosStd_(processPosStd),
-      processVelStd_(processVelStd),
       measurementStd_(measurementStd),
       initPosStd_(initPosStd),
       initVelStd_(initVelStd),
@@ -46,6 +42,7 @@ void ParticleFilter::reset(const glm::vec2 &firstMeasurement, double timestamp)
         p.position.y = firstMeasurement.y + posNoise(rng_);
         p.velocity.x = velNoise(rng_);
         p.velocity.y = velNoise(rng_);
+        p.mode = 0; // start in fixation mode
         p.weight = uniformW;
     }
 
@@ -60,15 +57,26 @@ void ParticleFilter::predict(float dt)
 
     const float stepDt = (dt > 0.0f) ? dt : defaultDt_;
 
+    std::uniform_real_distribution<float> uni(0.0f, 1.0f);
+
     for (auto &p : particles_)
     {
+        int currentMode = p.mode;
+        float r = uni(rng_);
+        if (r < pChange[currentMode][1])
+            p.mode = 1; 
+        else
+            p.mode = 0; // fixation
         p.position += p.velocity * stepDt;
 
-        p.position.x += gaussianNoise(processPosStd_);
-        p.position.y += gaussianNoise(processPosStd_);
+        float posStd = modeNoise_[p.mode].posStd;
+        float velStd = modeNoise_[p.mode].velStd;
 
-        p.velocity.x += gaussianNoise(processVelStd_);
-        p.velocity.y += gaussianNoise(processVelStd_);
+        p.position.x += gaussianNoise(posStd);
+        p.position.y += gaussianNoise(posStd);
+
+        p.velocity.x += gaussianNoise(velStd);
+        p.velocity.y += gaussianNoise(velStd);
     }
 }
 
