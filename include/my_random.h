@@ -31,14 +31,14 @@ public:
         return static_cast<ExperimentPhase>(phaseIndex);
     }
 
-    template<typename T>
-    static void Shuffle(std::vector<T>& vec)
+    template <typename T>
+    static void Shuffle(std::vector<T> &vec)
     {
         std::shuffle(vec.begin(), vec.end(), engine());
     }
 
 private:
-    static std::mt19937& engine()
+    static std::mt19937 &engine()
     {
         static std::mt19937 eng;
         return eng;

@@ -12,7 +12,7 @@ FoveaFlex::FoveaFlex(FoveationConfig config)
     currentError = 0.0f;
     alpha = ALPHA;
     beta = BETA;
-    gammaGrow = 1.0f; //not sure if Ill keep this
+    gammaGrow = 1.0f; // not sure if Ill keep this
     gammaShrink = GAMMA_SHRINK;
 }
 

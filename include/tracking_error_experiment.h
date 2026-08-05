@@ -6,11 +6,10 @@
 #include "target.h"
 #include "foveation.h"
 #include "foveaflex.h"
-#include "gaze_predictor.h"
+#include "gaze_pipeline.h"
 #include <deque>
 #include "eyetracker.h"
 #include "saccade_experiment.h"
-#include <mutex>
 
 struct ErrorFrameLog
 {
@@ -19,20 +18,15 @@ struct ErrorFrameLog
     glm::vec2 targetPos;
 };
 
-
-
 class TrackingErrorExperiment : public IExperiment
 {
 public:
     TrackingErrorExperiment(
-        IEyeTracker* tracker,
-        std::mutex& gazeMutex,
-        std::deque<glm::vec2>& gazeHistory,
-        std::vector<EyeSample>& rawGazeLog,
-        Target* target,
+        GazePipeline *gazePipeline,
+        std::vector<EyeSample> &rawGazeLog,
+        Target *target,
         const std::string subjectPath = "",
-        const bool isFirstExperiment_ = true
-    );
+        const bool isFirstExperiment_ = true);
     void Update(float dt) override;
     int GetCurrentTrial() override;
     int GetTotalTrials() override;
@@ -53,7 +47,7 @@ private:
     const int cols = 3;
     const int m_targets = rows * cols;
     const float padX = 80.0f;
-    const float padY = 80.0f; 
+    const float padY = 80.0f;
     std::vector<glm::vec2> m_targetPositions;
     std::vector<int> m_results;
 
@@ -63,20 +57,16 @@ private:
     float m_targetTime = 2.0f;
     float m_targetTimer = 0.0f;
     float gaze_range = 0.50f;
-    std::deque<glm::vec2> *gazeHistory;
     glm::vec2 trueGazePosition;
-    
+
     Target *m_target = nullptr;
-    IEyeTracker *m_tracker;
-    std::mutex *gaze_mutex;
+    GazePipeline *gazePipeline;
 
     bool m_isCompleted = false;
     bool m_isRunning = false;
     bool m_isWaitingResponse = true;
 
-    //logging
+    // logging
     std::vector<ErrorFrameLog> frame_logs;
     std::vector<EyeSample> raw_gaze_log;
-
-
 };

@@ -148,15 +148,15 @@ void Target::getTwoRandomPositions()
                                       dist * cos(angle),
                                       dist * sin(angle));
 
-            if (q.x >= contentX + borderPadding &&
-                q.x <  contentX + contentW - borderPadding &&
-                q.y >= contentY + borderPadding &&
-                q.y <  contentY + contentH - borderPadding)
+                if (q.x >= contentX + borderPadding &&
+                    q.x < contentX + contentW - borderPadding &&
+                    q.y >= contentY + borderPadding &&
+                    q.y < contentY + contentH - borderPadding)
                 {
                     position = p;
                     nextPosition = q;
                     hasNextPosition = true;
-                    std::cout << "Found valid positions for large saccade after " << angleTry *MAX_POSITION_TRIES + posTry + 1 << " tries. Distance of " << distDva << " dva (" << dist << " px)." << std::endl;
+                    std::cout << "Found valid positions for large saccade after " << angleTry * MAX_POSITION_TRIES + posTry + 1 << " tries. Distance of " << distDva << " dva (" << dist << " px)." << std::endl;
                     return;
                 }
             }

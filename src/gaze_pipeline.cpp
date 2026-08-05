@@ -1,61 +1,60 @@
 #include "gaze_pipeline.h"
+#include <GLFW/glfw3.h>
+#include <iostream>
 
-GazePipeline::GazePipeline(std::unique_ptr<IEyeTracker> tracker,
-                           std::unique_ptr<ParticleFilter> particleFilter)
-    : tracker_(std::move(tracker)),
-      particleFilter_(std::move(particleFilter))
+GazePipeline::GazePipeline(IEyeTracker *tracker)
+    : m_tracker(tracker)
 {
+    particleFilter_ = std::make_unique<ParticleFilter>(1000, 1.0f / 60.0f, 0.01f, 0.005f, 0.02f, 0.05f, 0.02f);
 }
 
 void GazePipeline::start()
 {
-    if (tracker_) {
-        tracker_->start();
-    }
+    if (m_tracker && m_tracker->connect())
+        m_tracker->start();
+    else
+        std::cerr << "Failed to connect to eye tracker." << std::endl;
 }
 
 void GazePipeline::stop()
 {
-    if (tracker_) {
-        tracker_->stop();
+    if (m_tracker)
+    {
+        m_tracker->stop();
     }
 }
 
-void GazePipeline::update(double dt)
+void GazePipeline::update(float dt)
 {
-    if (!tracker_ || !particleFilter_)
-        return;
+    if (m_tracker)
+        m_tracker->update();
 
-    tracker_->update();
+    const std::vector<EyeSample> samples = m_tracker->getSamplesSinceLastUpdate();
 
-    const std::vector<EyeSample> samples = tracker_->getSamplesSinceLastUpdate();
-
-    if (samples.empty()) {
-        particleFilter_->predictOnly(static_cast<float>(dt));
-        return;
+    for (const EyeSample &s : samples)
+    {
+        particleFilter_->step(s.screenNorm, s.timestamp);
+        lastGaze_ = s.screenNorm;
+        hasNewGaze = true;
     }
 
-    // Keep it low-latency: use the latest sample only.
-    const EyeSample& s = samples.back();
-    particleFilter_->step(s.screenNorm, static_cast<float>(dt));
-
-    lastGaze_ = s.screenNorm;
-    hasLastGaze_ = true;
+    if (samples.empty())
+        particleFilter_->predictOnly(glfwGetTime());
 }
 
 glm::vec2 GazePipeline::getLastGaze() const
 {
-    if (!hasLastGaze_ || !particleFilter_ || !particleFilter_->isInitialized()) {
-        return {0.0f, 0.0f};
-    }
-
-    return particleFilter_->getFilteredGaze();
+    return lastGaze_;
 }
 
-glm::vec2 GazePipeline::getPredictedGaze(double latencySeconds) const
+glm::vec2 GazePipeline::getPredictedGaze(float latencySeconds) const
 {
-    if (!particleFilter_)
-        return {0.0f, 0.0f};
+    return particleFilter_->getPredictedGaze(latencySeconds);
+}
 
-    return particleFilter_->getPredictedGaze(static_cast<float>(latencySeconds));
+bool GazePipeline::hasNewSampleSinceLastUpdate()
+{
+    bool a = hasNewGaze;
+    hasNewGaze = false;
+    return a;
 }

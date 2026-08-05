@@ -6,7 +6,7 @@ class AssetManager;
 
 struct SceneContext
 {
-    Renderer* renderer;
-    GLFWwindow* window;
-    AssetManager* assets;
+    Renderer *renderer;
+    GLFWwindow *window;
+    AssetManager *assets;
 };

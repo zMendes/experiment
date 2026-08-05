@@ -5,8 +5,8 @@
 #include "my_random.h"
 #include "constants.h"
 
-SaccadeExperiment::SaccadeExperiment(IEyeTracker *  tracker, std::mutex& gazeMutex, std::deque<glm::vec2>& gaze_history, std::vector<EyeSample>& raw_gaze_log, std::vector<FrameLog>& frame_logs, Target *target, const std::vector<float> &radii, const std::string subjectPath_)
-    : m_tracker(tracker), gaze_mutex(&gazeMutex), gazeHistory(&gaze_history), raw_gaze_log(raw_gaze_log), frame_logs(frame_logs), m_target(target), subjectPath(subjectPath_)
+SaccadeExperiment::SaccadeExperiment(GazePipeline *gazePipeline, std::vector<EyeSample> &raw_gaze_log, std::vector<FrameLog> &frame_logs, Target *target, const std::vector<float> &radii, const std::string subjectPath_)
+    : gazePipeline(gazePipeline), raw_gaze_log(raw_gaze_log), frame_logs(frame_logs), m_target(target), subjectPath(subjectPath_)
 {
     m_trialsPerPair = N_REPETITIONS_CLIP;
     std::vector<SaccadeType> saccadeTypes = {SaccadeType::SMALL, SaccadeType::MEDIUM, SaccadeType::LARGE};
@@ -33,43 +33,28 @@ SaccadeExperiment::SaccadeExperiment(IEyeTracker *  tracker, std::mutex& gazeMut
     m_target->getTwoRandomPositions();
     m_phase = ExperimentPhase::START;
     foveaflex = new FoveaFlex(m_trials[0].foveationConfig);
-    gazePipeline = std::unique_ptr<GazePipeline>(new GazePipeline(m_tracker));
-    if (m_tracker && m_tracker->connect())
-    {
-        m_tracker->start();
-        isEyeTracking = true;
-    }
-    else
-        std::cerr << "Failed to connect to eye tracker." << std::endl;
 }
 
 void SaccadeExperiment::Update(float dt)
 {
-    if (m_tracker)
-        m_tracker->update();
+    gazePipeline->update(dt);
     m_phaseTimer += dt;
     glm::vec2 gazeSample = trueGazePosition;
-    if (!isEyeTracking)
-    {
-        gazeSample = m_target->getPositionNormalized();
-        gazeSample = normToAngle(gazeSample);
-        gazeHistory->push_back(gazeSample);
-    }
-    trueGazePosition = gazeSample; // if there are less than 10 samples, use current
 
     switch (m_phase)
     {
     case ExperimentPhase::FOVEAFLEX:
     case (ExperimentPhase::FIXED):
-        trueGazePosition = angleToNorm(gazePipeline->getPredictedGaze());
+        trueGazePosition = gazePipeline->getPredictedGaze(dt);
         if ((m_phaseTimer > m_timeBlinking && !m_saccadeDone) || m_phaseTimer - m_saccadeTime > m_timeBlinking)
             m_target->setBlinking(false);
         if (m_showSaccadeDirTime < m_phaseTimer && m_phaseTimer < m_saccadeTime)
             m_target->setShowArrow(true);
         else
             m_target->setShowArrow(false);
-        if (m_phase == ExperimentPhase::FOVEAFLEX && gazeHistory->size() > 1 && isEyeTracking && m_tracker->hasNewSampleSinceLastUpdate())
-            foveaflex->update(gazeHistory->back(), normToAngle(trueGazePosition));
+        if (m_phase == ExperimentPhase::FOVEAFLEX && gazePipeline->hasNewSampleSinceLastUpdate())
+            foveaflex->update(normToAngle(trueGazePosition), normToAngle(trueGazePosition));
+
         if (m_phaseTimer >= m_saccadeTime && !m_saccadeDone)
         {
             m_target->toNextPosition();
@@ -95,7 +80,6 @@ void SaccadeExperiment::Update(float dt)
             m_phaseTimer = 0.0f;
             m_saccadeDone = false;
             m_target->getTwoRandomPositions();
-            gazeHistory->clear();
             if (m_previousPhase == ExperimentPhase::FIXED)
                 m_phase = ExperimentPhase::FOVEAFLEX;
             else
@@ -103,7 +87,6 @@ void SaccadeExperiment::Update(float dt)
             m_previousPhase = ExperimentPhase::PAUSE;
             isSecondClip = true;
             m_target->setBlinking(true);
-
         }
 
         break;
@@ -154,9 +137,7 @@ void SaccadeExperiment::NextTrial(int chosenConfig)
     foveaflex->changeConfig(m_trials[m_currentTrial].foveationConfig);
     firstClipMode = m_phase;
     isSecondClip = false;
-    gazeHistory->clear();
     m_target->setBlinking(true);
-
 }
 
 void SaccadeExperiment::SaveResultsCsv() const
@@ -165,23 +146,19 @@ void SaccadeExperiment::SaveResultsCsv() const
     results << "trial, radius, dropoff, saccade_type, chosen\n";
     for (size_t i = 0; i < m_results.size(); ++i)
     {
-        results << i << "," << m_trials[i].foveationConfig.innerRadius << "," << round(m_trials[i].foveationConfig.minRadiusPercentage * 100.0f) << "," << (int) m_trials[i].saccadeType << "," <<(m_results[i] == 0 ? "FIXED" : "FOVEAFLEX") << "\n";
+        results << i << "," << m_trials[i].foveationConfig.innerRadius << "," << round(m_trials[i].foveationConfig.minRadiusPercentage * 100.0f) << "," << (int)m_trials[i].saccadeType << "," << (m_results[i] == 0 ? "FIXED" : "FOVEAFLEX") << "\n";
     }
-    // if include pupil or beam, save gaze log
-    if (isEyeTracking)
+    std::ofstream raw_gaze(subjectPath + "/gaze_log.csv");
+    raw_gaze << "timestamp, confidence, norm_x, norm_y, deg_x, deg_y\n";
+    for (const auto &sample : raw_gaze_log)
     {
-        std::ofstream raw_gaze(subjectPath + "/gaze_log.csv");
-        raw_gaze << "timestamp, confidence, norm_x, norm_y, deg_x, deg_y\n";
-        for (const auto &sample : raw_gaze_log)
-        {
-            raw_gaze << sample.timestamp << "," << sample.confidence << "," << sample.screenNorm.x << "," << sample.screenNorm.y << ", " << sample.dva.x << "," << sample.dva.y << "\n";
-        }
+        raw_gaze << sample.timestamp << "," << sample.confidence << "," << sample.screenNorm.x << "," << sample.screenNorm.y << ", " << sample.dva.x << "," << sample.dva.y << "\n";
     }
     std::ofstream frame_log(subjectPath + "/frame_log.csv");
     frame_log << "timestamp, trial, radius, dropoff, saccade_type, phase, target_x, target_y, last_gaze_x, last_gaze_y, predicted_x, predicted_y, current_radius, error, delta_error\n";
     for (const auto &log : frame_logs)
     {
-        frame_log << log.timestamp << "," << log.trial << "," << log.config.foveationConfig.innerRadius << "," << round(log.config.foveationConfig.minRadiusPercentage * 100.0f) << "," << (int) log.config.saccadeType << "," << toString(log.phase) << "," << log.targetPos.x << "," << log.targetPos.y << "," << log.gazePos.x << "," << log.gazePos.y << "," << log.predictedPos.x << "," << log.predictedPos.y << "," << normRadiusToAngle(log.currentRadius) << "," << log.currentError << "," << log.deltaError << "\n";
+        frame_log << log.timestamp << "," << log.trial << "," << log.config.foveationConfig.innerRadius << "," << round(log.config.foveationConfig.minRadiusPercentage * 100.0f) << "," << (int)log.config.saccadeType << "," << toString(log.phase) << "," << log.targetPos.x << "," << log.targetPos.y << "," << log.gazePos.x << "," << log.gazePos.y << "," << log.predictedPos.x << "," << log.predictedPos.y << "," << normRadiusToAngle(log.currentRadius) << "," << log.currentError << "," << log.deltaError << "\n";
     }
 }
 int SaccadeExperiment::GetCurrentTrial()
@@ -229,4 +206,3 @@ glm::vec2 SaccadeExperiment::getTrueGazePosition()
 {
     return trueGazePosition;
 }
-

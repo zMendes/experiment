@@ -12,8 +12,8 @@
 struct Character
 {
     unsigned int TextureID;
-    glm::ivec2   Size;
-    glm::ivec2   Bearing;
+    glm::ivec2 Size;
+    glm::ivec2 Bearing;
     unsigned int Advance;
 };
 
@@ -23,23 +23,23 @@ public:
     Text();
     ~Text();
 
-    bool Init(const std::string& fontPath,
-              const std::string& vertexShaderPath,
-              const std::string& fragmentShaderPath,
+    bool Init(const std::string &fontPath,
+              const std::string &vertexShaderPath,
+              const std::string &fragmentShaderPath,
               unsigned int fontSize);
 
-    void Render(const std::string& text,
+    void Render(const std::string &text,
                 float x,
                 float y,
                 float scale,
-                const glm::vec3& color,
+                const glm::vec3 &color,
                 int screenWidth,
                 int screenHeight);
 
     void Shutdown();
 
 private:
-    Shader* m_shader = nullptr;
+    Shader *m_shader = nullptr;
     std::map<char, Character> m_characters;
     unsigned int m_VAO = 0;
     unsigned int m_VBO = 0;

@@ -2,7 +2,7 @@
 #include <stdexcept>
 #include <cmath>
 
-GazePredictor::GazePredictor(const std::string& model_path)
+GazePredictor::GazePredictor(const std::string &model_path)
     : env(ORT_LOGGING_LEVEL_WARNING, "saccade_predictor"),
       session_options(),
       session(nullptr),
@@ -10,17 +10,19 @@ GazePredictor::GazePredictor(const std::string& model_path)
       input_shape{1, 10, 2}
 {
     session_options.SetIntraOpNumThreads(1);
-    try {
-        #ifdef _WIN32
+    try
+    {
+#ifdef _WIN32
         std::wstring wpath(model_path.begin(), model_path.end());
         session = Ort::Session(env, wpath.c_str(), session_options);
-        #else
+#else
         session = Ort::Session(env, model_path.c_str(), session_options);
-        #endif
+#endif
         input_names[0] = "input";
         output_names[0] = "output";
     }
-    catch (const std::exception& e) {
+    catch (const std::exception &e)
+    {
         throw std::runtime_error("Failed to load ONNX model: " + std::string(e.what()));
     }
 }
@@ -45,8 +47,7 @@ glm::vec2 GazePredictor::predict(const std::deque<glm::vec2> &history)
         input_tensor_values.data(),
         input_tensor_values.size(),
         input_shape.data(),
-        input_shape.size()
-    );
+        input_shape.size());
 
     auto output_tensors = session.Run(
         Ort::RunOptions{nullptr},
@@ -54,10 +55,9 @@ glm::vec2 GazePredictor::predict(const std::deque<glm::vec2> &history)
         &input_tensor,
         1,
         output_names,
-        1
-    );
+        1);
 
-    float* output = output_tensors.front().GetTensorMutableData<float>();
+    float *output = output_tensors.front().GetTensorMutableData<float>();
     glm::vec2 pred_rel(output[0], output[1]);
 
     return origin + pred_rel;

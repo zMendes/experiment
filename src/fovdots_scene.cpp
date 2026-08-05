@@ -55,13 +55,13 @@ FovdotsScene::FovdotsScene(int argc, char **argv, std::string texture_path, bool
     // Experiment trial data
     m_target = new Target(13.0f);
 
-    // tracker
     tracker = createTracker();
-    gaze_history = std::deque<glm::vec2>();
+    gazePipeline = std::make_unique<GazePipeline>(tracker.get());
+    gazePipeline->start();
     raw_gaze_log = std::vector<EyeSample>();
     frame_logs = std::vector<FrameLog>();
-    // m_experiment = new SaccadeExperiment(tracker.get(), gaze_mutex, gaze_history, raw_gaze_log, frame_logs, m_target, RADII_VECTOR, subjectPath);
-    m_experiment = new TrackingErrorExperiment(tracker.get(), gaze_mutex, gaze_history, raw_gaze_log, m_target, subjectPath);
+    m_experiment = new SaccadeExperiment(gazePipeline.get(), raw_gaze_log, frame_logs, m_target, RADII_VECTOR, subjectPath);
+    // m_experiment = new TrackingErrorExperiment(gazePipeline.get(), raw_gaze_log, m_target, subjectPath);
 }
 
 void FovdotsScene::OnInit(SceneContext &ctx)
@@ -154,9 +154,9 @@ void FovdotsScene::OnUpdate(float dt)
     {
         experimentCount++;
         if (experimentCount == 1)
-            m_experiment = new SaccadeExperiment(tracker.get(), gaze_mutex, gaze_history, raw_gaze_log, frame_logs, m_target, RADII_VECTOR, subjectPath);
+            m_experiment = new SaccadeExperiment(gazePipeline.get(), raw_gaze_log, frame_logs, m_target, RADII_VECTOR, subjectPath);
         else if (experimentCount == 2)
-            m_experiment = new TrackingErrorExperiment(tracker.get(), gaze_mutex, gaze_history, raw_gaze_log, m_target, subjectPath, false);
+            m_experiment = new TrackingErrorExperiment(gazePipeline.get(), raw_gaze_log, m_target, subjectPath, false);
         else
             glfwSetWindowShouldClose(m_ctx.window, true);
     }
@@ -251,7 +251,7 @@ void FovdotsScene::OnRenderSaccadeExperiment()
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
         glDisable(GL_DEPTH_TEST);
         glViewport(m_screenWidth / 2 - m_textureWidth / 2, m_screenHeight / 2 - m_textureHeight / 2, m_textureWidth, m_textureHeight);
-        glClearColor(0.53f, 0.53f, 0.53f, 1.f);
+        glClearColor(0.23f, 0.23f, 0.23f, 1.f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         m_compositeShader->use();
@@ -455,16 +455,16 @@ std::unique_ptr<IEyeTracker> FovdotsScene::createTracker()
 {
 #ifdef USE_PUPIL
     std::cout << "Using Pupil Labs eye tracker." << std::endl;
-    return std::make_unique<Pupil>(gaze_history, raw_gaze_log, gaze_mutex);
+    return std::make_unique<Pupil>(raw_gaze_log);
 #elif defined(USE_BEAM)
     std::cout << "Using Beam eye tracker." << std::endl;
-    return std::make_unique<Beam>(gaze_history, raw_gaze_log, gaze_mutex);
+    return std::make_unique<Beam>(raw_gaze_log);
 #elif defined(USE_TOBII)
     std::cout << "Using Tobii eye tracker." << std::endl;
-    return std::make_unique<Tobii>(gaze_history, raw_gaze_log, gaze_mutex);
+    return std::make_unique<Tobii>(raw_gaze_log);
 #elif defined(USE_GAZEPOINT)
     std::cout << "Using Gazepoint eye tracker." << std::endl;
-    return std::make_unique<Gazepoint>(gaze_history, raw_gaze_log, gaze_mutex);
+    return std::make_unique<Gazepoint>(raw_gaze_log);
 #else
     std::cout << "No eye tracker defined. Running without eye tracking." << std::endl;
     return nullptr;

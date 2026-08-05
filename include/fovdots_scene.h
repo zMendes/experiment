@@ -11,7 +11,6 @@
 #include "experiment.h"
 #include <cmath>
 #include "eyetracker.h"
-#include <mutex>
 #include "saccade_experiment.h"
 
 class FovdotsScene : public IScene
@@ -74,25 +73,22 @@ private:
     float lastX = 0.0f;
     float lastY = 0.0f;
 
-    //tracker
+    // tracker
     std::unique_ptr<IEyeTracker> tracker;
-    std::mutex gaze_mutex;
-    std::deque<glm::vec2> gaze_history;
+    std::unique_ptr<GazePipeline> gazePipeline;
     std::vector<EyeSample> raw_gaze_log;
     std::vector<FrameLog> frame_logs;
-
 
     // experiment
     int experimentCount = 0;
     IExperiment *m_experiment = nullptr;
     std::string subjectPath;
 
-    //Foveation parameters
+    // Foveation parameters
     unsigned int m_fboHigh, m_textureHigh, m_rboHigh;
     unsigned int m_fboMedium, m_textureMedium, m_rboMedium;
     unsigned int m_fboLow, m_textureLow, m_rboLow;
 
     unsigned int fovQualityMedium;
     unsigned int fovQualityLow;
-
 };

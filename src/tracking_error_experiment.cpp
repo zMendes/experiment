@@ -5,8 +5,8 @@
 #include "my_random.h"
 #include "constants.h"
 
-TrackingErrorExperiment::TrackingErrorExperiment(IEyeTracker *tracker, std::mutex &gazeMutex, std::deque<glm::vec2> &gaze_history, std::vector<EyeSample> &raw_gaze_log, Target *target, const std::string subjectPath_, const bool isFirstExperiment_)
-    : m_tracker(tracker), gaze_mutex(&gazeMutex), gazeHistory(&gaze_history), raw_gaze_log(raw_gaze_log), m_target(target), subjectPath(subjectPath_), isFirstExperiment(isFirstExperiment_)
+TrackingErrorExperiment::TrackingErrorExperiment(GazePipeline *gazePipeline, std::vector<EyeSample> &raw_gaze_log, Target *target, const std::string subjectPath_, const bool isFirstExperiment_)
+    : gazePipeline(gazePipeline), raw_gaze_log(raw_gaze_log), m_target(target), subjectPath(subjectPath_), isFirstExperiment(isFirstExperiment_)
 {
     float startX = SCR_WIDTH / 2.0f - TEXTURE_WIDTH / 2.0f;
     float startY = SCR_HEIGHT / 2.0f + TEXTURE_HEIGHT / 2.0f;
@@ -28,26 +28,19 @@ TrackingErrorExperiment::TrackingErrorExperiment(IEyeTracker *tracker, std::mute
 
     m_target->setBlinking(false);
     frame_logs = std::vector<ErrorFrameLog>();
-    gazeHistory->clear();
-    if (m_tracker && m_tracker->connect())
-    {
-        m_tracker->start();
-    }
-    else
-        m_isCompleted = true;
 }
 
 void TrackingErrorExperiment::Update(float dt)
 {
     if (m_isCompleted)
         return;
-    m_tracker->update();
+    gazePipeline->update(dt);
     m_targetTimer += dt;
     m_target->setPosition(m_targetPositions[m_currentPos]);
     // if m_targetTimer is inside gazeRange, record gaze position
     if (m_targetTimer >= gaze_range && m_targetTimer <= m_targetTime - gaze_range && m_isRunning)
     {
-        frame_logs.push_back({glfwGetTime(), gazeHistory->empty() ? glm::vec2(0.0f, 0.0f) : gazeHistory->back(), m_targetPositions[m_currentPos]/glm::vec2(SCR_WIDTH, SCR_HEIGHT)});
+        frame_logs.push_back({glfwGetTime(), gazePipeline->getLastGaze(), m_targetPositions[m_currentPos] / glm::vec2(SCR_WIDTH, SCR_HEIGHT)});
     }
 
     if (m_targetTimer >= m_targetTime && m_isRunning)
@@ -95,7 +88,7 @@ bool TrackingErrorExperiment::IsCompleted()
 
 glm::vec2 TrackingErrorExperiment::getTrueGazePosition()
 {
-    return gazeHistory->empty() ? glm::vec2(0.0f, 0.0f) : gazeHistory->back();
+    return gazePipeline->getLastGaze();
 }
 
 void TrackingErrorExperiment::SaveResultsCsv() const

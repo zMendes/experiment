@@ -96,19 +96,18 @@ void Engine::MainLoop()
         now = glfwGetTime();
         m_deltaTime = now - currentTime;
         currentTime = now;
-        if (showFPS && currentTime - m_lastTime >= FPS_SHOW_SECONDS) {
+        if (showFPS && currentTime - m_lastTime >= FPS_SHOW_SECONDS)
+        {
             std::cout << "FPS: " << frameCount << std::endl;
             m_lastTime = currentTime;
             frameCount = 0;
         }
-
 
         m_scene->OnUpdate(m_deltaTime);
 
         m_scene->OnRender();
         glfwSwapBuffers(m_window);
         glfwPollEvents();
-
     }
 }
 

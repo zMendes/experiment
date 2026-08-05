@@ -19,7 +19,7 @@ glm::vec2 angleToNormRadius(float deg)
     float normRadiusX = radiusPixels / static_cast<float>(SCR_WIDTH);
     float normRadiusY = radiusPixels / static_cast<float>(SCR_HEIGHT);
 
-    return { normRadiusX, normRadiusY };
+    return {normRadiusX, normRadiusY};
 }
 
 float pixelsToAngle(float pixels)

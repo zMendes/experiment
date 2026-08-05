@@ -8,7 +8,7 @@
 class ParticleFilter
 {
 public:
-    ParticleFilter(std::size_t numParticles,
+    ParticleFilter(unsigned int numParticles,
                    float dt,
                    float processPosStd,
                    float processVelStd,
@@ -16,8 +16,8 @@ public:
                    float initPosStd,
                    float initVelStd);
 
-    void step(const glm::vec2& measurement, float dt);
-    void predictOnly(float dt);
+    void step(const glm::vec2 &measurement, double timestamp);
+    void predictOnly(double timestamp);
 
     glm::vec2 getFilteredGaze() const;
     glm::vec2 getPredictedGaze(float latencySeconds) const;
@@ -32,9 +32,9 @@ private:
         float weight{0.0f};
     };
 
-    void reset(const glm::vec2& firstMeasurement);
+    void reset(const glm::vec2 &firstMeasurement, double timestamp);
     void predict(float dt);
-    void update(const glm::vec2& measurement);
+    void applyMeasurement(const glm::vec2 &measurement); // renamed
     void resampleIfNeeded();
     float effectiveSampleSize() const;
 
@@ -44,13 +44,14 @@ private:
     float gaussianNoise(float stddev);
 
 private:
-    std::size_t N_;
+    unsigned int N_;
     float defaultDt_;
     float processPosStd_;
     float processVelStd_;
     float measurementStd_;
     float initPosStd_;
     float initVelStd_;
+    double lastTime_ = 0.0;
 
     bool initialized_;
     std::vector<Particle> particles_;

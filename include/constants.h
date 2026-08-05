@@ -24,7 +24,6 @@ extern float ASPECT_RATIO;
 extern float near;
 extern float far;
 
-extern unsigned int GAZE_HISTORY_SIZE;
 extern std::vector<float> RADII_VECTOR;
 extern std::vector<float> DROPOFF_PERCENTAGES;
 extern unsigned int N_REPETITIONS_CLIP;

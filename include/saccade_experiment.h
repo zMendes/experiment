@@ -9,7 +9,6 @@
 #include "gaze_pipeline.h"
 #include <deque>
 #include "eyetracker.h"
-#include <mutex>
 
 struct ExperimentConfig
 {
@@ -34,7 +33,7 @@ struct FrameLog
 class SaccadeExperiment : public IExperiment
 {
 public:
-    SaccadeExperiment(IEyeTracker *tracker, std::mutex& gaze_mutex, std::deque<glm::vec2>& gaze_history, std::vector<EyeSample>& raw_gaze_log, std::vector<FrameLog>& frame_logs, Target *target, const std::vector<float> &radii, const std::string subjectPath = "");
+    SaccadeExperiment(GazePipeline *gazePipeline, std::vector<EyeSample> &raw_gaze_log, std::vector<FrameLog> &frame_logs, Target *target, const std::vector<float> &radii, const std::string subjectPath = "");
 
     void Update(float dt) override;
     int GetCurrentTrial() override;
@@ -50,7 +49,6 @@ public:
     glm::vec2 getTrueGazePosition() override;
 
 private:
-
     std::string subjectPath;
     Target *m_target = nullptr;
     std::vector<ExperimentConfig> m_trials;
@@ -74,16 +72,12 @@ private:
     float m_phaseTimer = 0.0f;
 
     FoveaFlex *foveaflex;
-    std::unique_ptr<GazePipeline> gazePipeline;
-    std::deque<glm::vec2> *gazeHistory;
+    GazePipeline *gazePipeline;
     glm::vec2 trueGazePosition;
 
-    bool isEyeTracking = false;
     IEyeTracker *m_tracker;
-    std::mutex *gaze_mutex;
 
-    //logging
+    // logging
     std::vector<FrameLog> frame_logs;
     std::vector<EyeSample> raw_gaze_log;
-
 };

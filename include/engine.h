@@ -17,7 +17,7 @@ private:
     bool InitGLAD();
     void MainLoop();
     void Shutdown();
-    static void glfwError_callback(int error, const char* description);
+    static void glfwError_callback(int error, const char *description);
 
 private:
     int m_width;

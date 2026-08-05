@@ -49,5 +49,4 @@ private:
 
     float smallSaccadeMaxDva = 5.0f;
     float mediumSaccadeMaxDva = 15.0f;
-
 };

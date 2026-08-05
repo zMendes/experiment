@@ -1,6 +1,7 @@
 #pragma once
 
-namespace NVShadingRate {
+namespace NVShadingRate
+{
     constexpr unsigned int IMAGE = 0x9563;
     constexpr unsigned int PER_PRIMITIVE = 0x95B1;
     constexpr unsigned int TEXEL_WIDTH = 0x955C;
