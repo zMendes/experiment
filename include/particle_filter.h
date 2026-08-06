@@ -62,12 +62,12 @@ private:
     std::mt19937 rng_;
 
 std::array<std::array<float, 2>, 2> pChange = {{
-    {0.98f, 0.02f},   // fixation -> fixation / saccade
+    {0.96f, 0.04f},   // fixation -> fixation / saccade
     {0.20f, 0.80f}    // saccade   -> fixation / saccade
 }};
 
 NoiseParams modeNoise_[2] = {
-    {0.0005f, 0.003f}, // fixation
-    {0.02f, 0.20f}   // saccade
+    {0.00005f, 0.0003f}, // fixation
+    {0.09f, 0.20f}   // saccade
 };
 };

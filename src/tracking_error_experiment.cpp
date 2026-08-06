@@ -40,7 +40,7 @@ void TrackingErrorExperiment::Update(float dt)
     // if m_targetTimer is inside gazeRange, record gaze position
     if (m_targetTimer >= gaze_range && m_targetTimer <= m_targetTime - gaze_range && m_isRunning)
     {
-        frame_logs.push_back({glfwGetTime(), gazePipeline->getLastGaze(), m_targetPositions[m_currentPos] / glm::vec2(SCR_WIDTH, SCR_HEIGHT)});
+        frame_logs.push_back({glfwGetTime(), gazePipeline->getPredictedGaze(dt), m_targetPositions[m_currentPos] / glm::vec2(SCR_WIDTH, SCR_HEIGHT)});
     }
 
     if (m_targetTimer >= m_targetTime && m_isRunning)
@@ -102,7 +102,7 @@ void TrackingErrorExperiment::SaveResultsCsv() const
     frame_log << "timestamp, target_x, target_y, gaze_x, gaze_y, \n";
     for (const auto &log : frame_logs)
     {
-        frame_log << log.timestamp << "," << normToAngle(log.targetPos).x << "," << normToAngle(log.targetPos).y << "," << log.gazePos.x << "," << log.gazePos.y << "\n";
+        frame_log << log.timestamp << "," << normToAngle(log.targetPos).x << "," << normToAngle(log.targetPos).y << "," << normToAngle(log.gazePos).x << "," << normToAngle(log.gazePos).y << "\n";
     }
     frame_log.close();
 }
