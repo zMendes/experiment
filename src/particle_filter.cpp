@@ -18,6 +18,7 @@ ParticleFilter::ParticleFilter(unsigned int numParticles,
       particles_(numParticles),
       rng_(std::random_device{}())
 {
+
 }
 
 float ParticleFilter::gaussianNoise(float stddev)

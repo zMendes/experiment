@@ -44,7 +44,7 @@ void GazePipeline::update(float dt)
 
 glm::vec2 GazePipeline::getLastGaze() const
 {
-    return lastGaze_;
+    return particleFilter_->getFilteredGaze();
 }
 
 glm::vec2 GazePipeline::getPredictedGaze(float latencySeconds) const

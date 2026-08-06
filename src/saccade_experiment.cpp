@@ -40,6 +40,7 @@ void SaccadeExperiment::Update(float dt)
     gazePipeline->update(dt);
     m_phaseTimer += dt;
     glm::vec2 gazeSample = trueGazePosition;
+    lastGaze = gazePipeline->getLastGaze();
 
     switch (m_phase)
     {
@@ -53,7 +54,7 @@ void SaccadeExperiment::Update(float dt)
         else
             m_target->setShowArrow(false);
         if (m_phase == ExperimentPhase::FOVEAFLEX && gazePipeline->hasNewSampleSinceLastUpdate())
-            foveaflex->update(normToAngle(trueGazePosition), normToAngle(trueGazePosition));
+            foveaflex->update(normToAngle(lastGaze), normToAngle(trueGazePosition));
 
         if (m_phaseTimer >= m_saccadeTime && !m_saccadeDone)
         {
@@ -100,9 +101,8 @@ void SaccadeExperiment::Update(float dt)
     default:
         break;
     }
-    // get current timestamp
+
     double timestamp = glfwGetTime();
-    glm::vec2 lastGaze = gazePipeline->getLastGaze();
     frame_logs.push_back({timestamp, m_currentTrial, m_trials[m_currentTrial], m_phase, angleToNorm(lastGaze), trueGazePosition, m_target->getPositionNormalized(), getCurrentRadius(), m_phase == ExperimentPhase::FOVEAFLEX ? foveaflex->getCurrentError() : 0.0f, m_phase == ExperimentPhase::FOVEAFLEX ? foveaflex->getDeltaError() : 0.0f});
 }
 

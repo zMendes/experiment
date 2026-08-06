@@ -74,6 +74,7 @@ private:
     FoveaFlex *foveaflex;
     GazePipeline *gazePipeline;
     glm::vec2 trueGazePosition;
+    glm::vec2 lastGaze = glm::vec2(0.0f, 0.0f);
 
     IEyeTracker *m_tracker;
 
