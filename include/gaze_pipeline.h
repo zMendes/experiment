@@ -27,5 +27,5 @@ private:
 
     bool useRecordedGaze_;
     std::vector<EyeSample> recordedGazeSamples;
-    std::string recordedGazeFilePath = "results/recorded_gaze_samples.csv";
+    std::string recordedGazeFilePath = "results/raw_gaze.csv";
 };

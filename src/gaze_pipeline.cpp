@@ -1,6 +1,8 @@
 #include "gaze_pipeline.h"
 #include <GLFW/glfw3.h>
 #include <iostream>
+#include <fstream>
+#include <sstream>
 
 GazePipeline::GazePipeline(IEyeTracker *tracker, bool useRecordedGaze)
     : m_tracker(tracker), useRecordedGaze_(useRecordedGaze)
@@ -35,11 +37,64 @@ void GazePipeline::stop()
 
 void GazePipeline::readRecordedGazeSamples()
 {
-    
+    std::ifstream file(recordedGazeFilePath);
+    if (!file.is_open())
+    {
+        std::cerr << "Failed to open recorded gaze samples file: " << recordedGazeFilePath << std::endl;
+        return;
+    }
+
+    std::string line;
+    // Skip the header
+    std::getline(file, line);
+
+    while (std::getline(file, line))
+    {
+        std::istringstream ss(line);
+        std::string token;
+        EyeSample sample;
+
+        std::getline(ss, token, ',');
+        sample.timestamp = std::stod(token);
+
+        std::getline(ss, token, ',');
+        sample.screenNorm.x = std::stof(token);
+
+        std::getline(ss, token, ',');
+        sample.screenNorm.y = std::stof(token);
+
+        std::getline(ss, token, ',');
+        sample.dva.x = std::stof(token);
+
+        std::getline(ss, token, ',');
+        sample.dva.y = std::stof(token);
+
+        recordedGazeSamples.push_back(sample);
+    }
+
+    file.close();
 }
 
 void GazePipeline::update(float dt)
 {
+    std::cout << "GazePipe update" << std::endl;
+
+    if (useRecordedGaze_)
+    {
+        double currentTime = glfwGetTime();
+        for (const EyeSample &s : recordedGazeSamples)
+        {
+            if (s.timestamp <= currentTime)
+            {
+                particleFilter_->step(s.screenNorm, s.timestamp);
+                lastGaze_ = s.screenNorm;
+                hasNewGaze = true;
+                recordedGazeSamples.erase(recordedGazeSamples.begin());
+                break;
+            }
+        }
+        return;
+    }
     if (m_tracker)
         m_tracker->update();
 
