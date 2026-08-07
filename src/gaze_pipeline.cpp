@@ -2,14 +2,23 @@
 #include <GLFW/glfw3.h>
 #include <iostream>
 
-GazePipeline::GazePipeline(IEyeTracker *tracker)
-    : m_tracker(tracker)
+GazePipeline::GazePipeline(IEyeTracker *tracker, bool useRecordedGaze)
+    : m_tracker(tracker), useRecordedGaze_(useRecordedGaze)
 {
-    particleFilter_ = std::make_unique<ParticleFilter>(1000, 1.0f / 60.0f, 0.02f, 0.05f, 0.02f);
+    particleFilter_ = std::make_unique<ParticleFilter>(2000,
+                                                       1.0f / 60.0f, // step
+                                                       0.02f, //measurementStd
+                                                       0.005f, //initPosStd
+                                                       0.02f); //initVelStd
 }
 
 void GazePipeline::start()
 {
+    if (useRecordedGaze_)
+    {
+        readRecordedGazeSamples();
+        return;
+    }
     if (m_tracker && m_tracker->connect())
         m_tracker->start();
     else

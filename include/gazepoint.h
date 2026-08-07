@@ -19,7 +19,7 @@
 class Gazepoint : public IEyeTracker
 {
 public:
-    Gazepoint(std::vector<EyeSample> &raw);
+    Gazepoint(std::string subjectPath_);
 
     ~Gazepoint();
 
@@ -33,14 +33,14 @@ private:
     void listen();
     bool sendCommand(const std::string &cmd);
     void parseRecord(const std::string &rec);
-    void changeEyeDataSource(bool useFixation);
+    void saveGazeDataToFile(const std::string &filename);
 
     static bool getAttr(const std::string &s, const std::string &key, std::string &out);
 
 private:
     const char *HOST = "127.0.0.1";
     unsigned short PORT = 4242;
-    std::vector<EyeSample> &raw_gaze_log;
+    std::vector<EyeSample> raw_gaze_log;
 
     asio::io_context io_;
     asio::ip::tcp::socket socket_{io_};
@@ -49,4 +49,6 @@ private:
     std::atomic<bool> running_{false};
     std::vector<EyeSample> samplesSinceLastUpdate_;
     bool connected_ = false;
+    std::string subjectPath;
+    double lastTimestamp_ = 0.0;
 };

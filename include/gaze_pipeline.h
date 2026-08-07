@@ -8,7 +8,7 @@
 class GazePipeline
 {
 public:
-    GazePipeline(IEyeTracker *tracker);
+    GazePipeline(IEyeTracker *tracker, bool useRecordedGaze = false);
 
     void start();
     void stop();
@@ -19,9 +19,13 @@ public:
     bool hasNewSampleSinceLastUpdate();
 
 private:
+    void readRecordedGazeSamples();
     IEyeTracker *m_tracker;
     std::unique_ptr<ParticleFilter> particleFilter_;
-
-    glm::vec2 lastGaze_{0.0f, 0.0f};
     bool hasNewGaze = false;
+    glm::vec2 lastGaze_{0.0f, 0.0f};
+
+    bool useRecordedGaze_;
+    std::vector<EyeSample> recordedGazeSamples;
+    std::string recordedGazeFilePath = "results/recorded_gaze_samples.csv";
 };

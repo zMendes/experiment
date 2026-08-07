@@ -39,14 +39,12 @@ void SaccadeExperiment::Update(float dt)
 {
     gazePipeline->update(dt);
     m_phaseTimer += dt;
-    glm::vec2 gazeSample = trueGazePosition;
-    lastGaze = gazePipeline->getLastGaze();
 
     switch (m_phase)
     {
     case ExperimentPhase::FOVEAFLEX:
     case (ExperimentPhase::FIXED):
-        trueGazePosition = gazePipeline->getPredictedGaze(dt);
+        predictedPosition = gazePipeline->getPredictedGaze(dt);
         if ((m_phaseTimer > m_timeBlinking && !m_saccadeDone) || m_phaseTimer - m_saccadeTime > m_timeBlinking)
             m_target->setBlinking(false);
         if (m_showSaccadeDirTime < m_phaseTimer && m_phaseTimer < m_saccadeTime)
@@ -54,7 +52,7 @@ void SaccadeExperiment::Update(float dt)
         else
             m_target->setShowArrow(false);
         if (m_phase == ExperimentPhase::FOVEAFLEX && gazePipeline->hasNewSampleSinceLastUpdate())
-            foveaflex->update(normToAngle(lastGaze), normToAngle(trueGazePosition));
+            foveaflex->update(normToAngle(gazePipeline->getLastGaze()), normToAngle(lastPredictedGaze));
 
         if (m_phaseTimer >= m_saccadeTime && !m_saccadeDone)
         {
@@ -102,8 +100,13 @@ void SaccadeExperiment::Update(float dt)
         break;
     }
 
+    std::cout << "End of saccadeexperiment switch" << std::endl;
+
     double timestamp = glfwGetTime();
-    frame_logs.push_back({timestamp, m_currentTrial, m_trials[m_currentTrial], m_phase, angleToNorm(lastGaze), trueGazePosition, m_target->getPositionNormalized(), getCurrentRadius(), m_phase == ExperimentPhase::FOVEAFLEX ? foveaflex->getCurrentError() : 0.0f, m_phase == ExperimentPhase::FOVEAFLEX ? foveaflex->getDeltaError() : 0.0f});
+    lastPredictedGaze = predictedPosition;
+    glm::vec2 lastGaze = gazePipeline->getLastGaze();
+    frame_logs.push_back({timestamp, m_currentTrial, m_trials[m_currentTrial], m_phase, lastGaze, predictedPosition, m_target->getPositionNormalized(), getCurrentRadius(), m_phase == ExperimentPhase::FOVEAFLEX ? foveaflex->getCurrentError() : 0.0f, m_phase == ExperimentPhase::FOVEAFLEX ? foveaflex->getDeltaError() : 0.0f});
+    std::cout << "End of saccadeexperiment update" << std::endl;
 }
 
 void SaccadeExperiment::NextTrial(int chosenConfig)
@@ -148,12 +151,7 @@ void SaccadeExperiment::SaveResultsCsv() const
     {
         results << i << "," << m_trials[i].foveationConfig.innerRadius << "," << round(m_trials[i].foveationConfig.minRadiusPercentage * 100.0f) << "," << (int)m_trials[i].saccadeType << "," << (m_results[i] == 0 ? "FIXED" : "FOVEAFLEX") << "\n";
     }
-    std::ofstream raw_gaze(subjectPath + "/gaze_log.csv");
-    raw_gaze << "timestamp, confidence, norm_x, norm_y, deg_x, deg_y\n";
-    for (const auto &sample : raw_gaze_log)
-    {
-        raw_gaze << sample.timestamp << "," << sample.confidence << "," << sample.screenNorm.x << "," << sample.screenNorm.y << ", " << sample.dva.x << "," << sample.dva.y << "\n";
-    }
+
     std::ofstream frame_log(subjectPath + "/frame_log.csv");
     frame_log << "timestamp, trial, radius, dropoff, saccade_type, phase, target_x, target_y, last_gaze_x, last_gaze_y, predicted_x, predicted_y, current_radius, error, delta_error\n";
     for (const auto &log : frame_logs)
@@ -204,5 +202,5 @@ glm::vec2 SaccadeExperiment::getCurrentRadius()
 
 glm::vec2 SaccadeExperiment::getTrueGazePosition()
 {
-    return trueGazePosition;
+    return predictedPosition;
 }

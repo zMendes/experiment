@@ -453,18 +453,9 @@ void FovdotsScene::framebuffer_size_callback(GLFWwindow *window, int width, int 
 
 std::unique_ptr<IEyeTracker> FovdotsScene::createTracker()
 {
-#ifdef USE_PUPIL
-    std::cout << "Using Pupil Labs eye tracker." << std::endl;
-    return std::make_unique<Pupil>(raw_gaze_log);
-#elif defined(USE_BEAM)
-    std::cout << "Using Beam eye tracker." << std::endl;
-    return std::make_unique<Beam>(raw_gaze_log);
-#elif defined(USE_TOBII)
-    std::cout << "Using Tobii eye tracker." << std::endl;
-    return std::make_unique<Tobii>(raw_gaze_log);
-#elif defined(USE_GAZEPOINT)
+#ifdef USE_GAZEPOINT
     std::cout << "Using Gazepoint eye tracker." << std::endl;
-    return std::make_unique<Gazepoint>(raw_gaze_log);
+    return std::make_unique<Gazepoint>(subjectPath);
 #else
     std::cout << "No eye tracker defined. Running without eye tracking." << std::endl;
     return nullptr;

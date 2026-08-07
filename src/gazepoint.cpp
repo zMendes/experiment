@@ -5,11 +5,12 @@
 #include <GLFW/glfw3.h>
 #include <algorithm>
 #include <iostream>
-#include <sstream>
+#include <fstream>
 
-Gazepoint::Gazepoint(std::vector<EyeSample> &shared_raw)
-    : raw_gaze_log(shared_raw)
+Gazepoint::Gazepoint(std::string subjectPath_)
+    : subjectPath(subjectPath_)
 {
+    raw_gaze_log = std::vector<EyeSample>();
     samplesSinceLastUpdate_ = std::vector<EyeSample>();
 }
 
@@ -43,6 +44,8 @@ bool Gazepoint::connect()
         return false;
     if (!sendCommand("<SET ID=\"ENABLE_SEND_POG_BEST\" STATE=\"1\" />\r\n"))
         return false;
+    if (!sendCommand("<SET ID=\"ENABLE_SEND_TIME\" STATE=\"1\" />\r\n"))
+        return false;
 
     sendCommand("<SET ID=\"SCREEN_SIZE\" X=\"0\" Y=\"0\" WIDTH=\"" +
                 std::to_string(SCR_WIDTH) +
@@ -66,6 +69,9 @@ void Gazepoint::start()
 
 void Gazepoint::stop()
 {
+    std::cout << "Stopping Gazepoint ..." << std::endl;
+    saveGazeDataToFile("raw_gaze.csv");
+
     running_ = false;
 
     if (socket_.is_open())
@@ -177,4 +183,14 @@ std::vector<EyeSample> Gazepoint::getSamplesSinceLastUpdate()
     std::vector<EyeSample> samples = samplesSinceLastUpdate_;
     samplesSinceLastUpdate_.clear();
     return samples;
+}
+
+void Gazepoint::saveGazeDataToFile(const std::string &filename)
+{
+    std::ofstream raw_gaze(subjectPath + "/" + filename);
+    raw_gaze << "timestamp, norm_x, norm_y, deg_x, deg_y\n";
+    for (const auto &sample : raw_gaze_log)
+    {
+        raw_gaze << sample.timestamp << "," << sample.screenNorm.x << "," << sample.screenNorm.y << ", " << sample.dva.x << "," << sample.dva.y << "\n";
+    }    
 }

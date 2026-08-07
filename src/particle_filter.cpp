@@ -68,6 +68,10 @@ void ParticleFilter::predict(float dt)
             p.mode = 1; 
         else
             p.mode = 0; // fixation
+        if (p.mode == 0 && currentMode == 1) // if transitioning from saccade to fixation
+            p.velocity *= 0.2f; // reduce velocity in fixation mode
+        else if (p.mode == 1 && currentMode == 0) // if transitioning from fixation to saccade
+            p.velocity *= 5.0f; // increase velocity in saccade mode 
         p.position += p.velocity * stepDt;
 
         float posStd = modeNoise_[p.mode].posStd;

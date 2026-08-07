@@ -23,15 +23,15 @@ const std::string MODEL_PATH = "c:\\Users\\leo\\experiment\\gaze_models\\continu
 const std::string FOVDOTS_PATH = "c:\\Users\\leo\\Documents\\fovdots\\content_1_ref";
 
 //----------EXPERIMENT DEFINITIONS----------
-unsigned int N_REPETITIONS_CLIP = 4;
+unsigned int N_REPETITIONS_CLIP = 1;
 
 std::vector<float> RADII_VECTOR = {6.0f};
-std::vector<float> DROPOFF_PERCENTAGES = {0.0f};
+std::vector<float> DROPOFF_PERCENTAGES = {0.20f};
 
 unsigned int FOV_MEDIUM_QUALITY = 2;
 unsigned int FOV_LOW_QUALITY = 4;
 
-float ALPHA = 2.0f;
+float ALPHA = 1.0f;
 float BETA = 1.0f;
 
-float GAMMA_SHRINK = 0.06f;
+float GAMMA_SHRINK = 0.36f;

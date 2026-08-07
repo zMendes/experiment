@@ -67,7 +67,7 @@ std::array<std::array<float, 2>, 2> pChange = {{
 }};
 
 NoiseParams modeNoise_[2] = {
-    {0.00005f, 0.0003f}, // fixation
-    {0.09f, 0.20f}   // saccade
+    {0.005f, 0.0003f}, // fixation
+    {0.29f, 0.29f}   // saccade
 };
 };
