@@ -50,5 +50,4 @@ private:
     std::vector<EyeSample> samplesSinceLastUpdate_;
     bool connected_ = false;
     std::string subjectPath;
-    double lastTimestamp_ = 0.0;
 };

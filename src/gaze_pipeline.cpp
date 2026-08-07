@@ -33,6 +33,11 @@ void GazePipeline::stop()
     }
 }
 
+void GazePipeline::readRecordedGazeSamples()
+{
+    
+}
+
 void GazePipeline::update(float dt)
 {
     if (m_tracker)
