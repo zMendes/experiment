@@ -38,6 +38,7 @@ void FreestyleExperiment::Update(float dt)
 FreestyleExperiment::~FreestyleExperiment()
 {
     SaveResultsCsv();
+    gazePipeline->stop();
     delete foveaflex;
     delete m_experimentConfig;
 }

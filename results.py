@@ -106,6 +106,39 @@ def build_summary(results_df: pd.DataFrame,
         .merge(frame_summary, on=group_cols, how="left")
     )
 
+def radius_summary(frame_df: pd.DataFrame) -> pd.DataFrame:
+    frames = frame_df[frame_df["phase"].str.lower().eq("foveaflex")].copy()
+
+    for col in ["current_radius", "error", "delta_error"]:
+        if col in frames.columns:
+            frames[col] = pd.to_numeric(frames[col], errors="coerce")
+
+    frames = frames.dropna(subset=["current_radius"])
+
+    agg = {
+        "avg_foveaflex_radius": ("current_radius", "mean"),
+        "min_foveaflex_radius": ("current_radius", "min"),
+        "max_foveaflex_radius": ("current_radius", "max"),
+    }
+    if "error" in frames.columns:
+        agg["avg_error"] = ("error", "mean")
+    if "delta_error" in frames.columns:
+        agg["avg_delta_error"] = ("delta_error", "mean")
+    #return min, max avg raius, error and delta error aggregate
+    avg_radius = frames["current_radius"].mean()
+    min_radius = frames["current_radius"].min()
+    max_radius = frames["current_radius"].max()
+    avg_error = frames["error"].mean() if "error" in frames.columns else None
+    avg_delta_error = frames["delta_error"].mean() if "delta_error" in frames.columns else None
+    radius_summary_df = pd.DataFrame({
+        "avg_foveaflex_radius": [avg_radius],
+        "min_foveaflex_radius": [min_radius],
+        "max_foveaflex_radius": [max_radius],
+        "avg_error": [avg_error],
+        "avg_delta_error": [avg_delta_error]
+    })
+    return radius_summary_df
+
 def main():
     args = os.sys.argv[1:]
     if len(args) <= 0:
@@ -143,6 +176,13 @@ def main():
         summary_by_pair_path = os.path.join(subject_directory, "summary_by_pair.csv")
         summary_by_saccade.to_csv(summary_by_saccade_path, index=False)
         summary_by_pair.to_csv(summary_by_pair_path, index=False)
+    elif has_frame_log:
+        frame_df = load_frame_log(frame_log_path)
+        radius_summary_df = radius_summary(frame_df)
+        print(radius_summary_df)
+        #Save summary to CSV
+        radius_summary_path = os.path.join(subject_directory, "radius_summary.csv")
+        radius_summary_df.to_csv(radius_summary_path, index=False)
 
     if has_init_error:
         tracking_error_init_df = load_tracking_error_log(tracking_error_log_init_path)
