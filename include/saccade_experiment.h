@@ -36,17 +36,17 @@ public:
     SaccadeExperiment(GazePipeline *gazePipeline, std::vector<EyeSample> &raw_gaze_log, std::vector<FrameLog> &frame_logs, Target *target, const std::vector<float> &radii, const std::string subjectPath = "");
 
     void Update(float dt) override;
-    int GetCurrentTrial() override;
-    int GetTotalTrials() override;
+    int GetCurrentTrial() const;
+    int GetTotalTrials() const;
     void NextTrial(int chosenConfig) override;
     void SaveResultsCsv() const override;
-    bool ShouldDrawScene();
-    bool ShouldDrawTarget();
-    bool IsResponse() override;
-    bool IsCompleted() override;
-    bool IsStart() override;
-    glm::vec2 getCurrentRadius();
-    glm::vec2 getTrueGazePosition() override;
+    bool ShouldDrawScene() const;
+    bool ShouldDrawTarget() const;
+    bool IsResponse() const;
+    bool IsCompleted() const;
+    bool IsStart() const;
+    glm::vec2 getCurrentRadius() const;
+    glm::vec2 getTrueGazePosition() const;
 
 private:
     std::string subjectPath;

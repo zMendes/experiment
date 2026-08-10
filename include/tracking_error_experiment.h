@@ -28,16 +28,16 @@ public:
         const std::string subjectPath = "",
         const bool isFirstExperiment_ = true);
     void Update(float dt) override;
-    int GetCurrentTrial() override;
-    int GetTotalTrials() override;
+    int GetCurrentTrial() const;
+    int GetTotalTrials() const;
     void NextTrial(int chosenConfig) override;
     void SaveResultsCsv() const override;
-    bool ShouldDrawScene();
-    bool ShouldDrawTarget();
-    bool IsResponse() override;
-    bool IsCompleted() override;
-    bool IsStart() override;
-    glm::vec2 getTrueGazePosition() override;
+    bool ShouldDrawScene() const;
+    bool ShouldDrawTarget() const;
+    bool IsResponse() const;
+    bool IsCompleted() const;
+    bool IsStart() const;
+    glm::vec2 getTrueGazePosition() const;
     bool IsFirstTarget() const { return m_currentPos == 0; }
 
 private:

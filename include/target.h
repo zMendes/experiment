@@ -8,7 +8,8 @@ enum class SaccadeType
 {
     SMALL,
     MEDIUM,
-    LARGE
+    LARGE,
+    NONE
 };
 
 class Target

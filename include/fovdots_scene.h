@@ -81,6 +81,7 @@ private:
 
     // experiment
     int experimentCount = 0;
+    ExperimentType m_experimentType;
     IExperiment *m_experiment = nullptr;
     std::string subjectPath;
 

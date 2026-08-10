@@ -97,18 +97,20 @@ void GazePipeline::update(float dt)
     }
     if (m_tracker)
         m_tracker->update();
-
+    std::cout << "End tracker update" << std::endl;
     const std::vector<EyeSample> samples = m_tracker->getSamplesSinceLastUpdate();
-
+    std::cout << "After getSamplesSinceLastUpdate, samples size: " << samples.size() << std::endl;
     for (const EyeSample &s : samples)
     {
         particleFilter_->step(s.screenNorm, s.timestamp);
         lastGaze_ = s.screenNorm;
         hasNewGaze = true;
     }
+    std::cout << "After processing samples, hasNewGaze: " << hasNewGaze << std::endl;
 
     if (samples.empty())
         particleFilter_->predictOnly(glfwGetTime());
+    std::cout << "End of GazePipe update" << std::endl;
 }
 
 glm::vec2 GazePipeline::getLastGaze() const
@@ -126,4 +128,13 @@ bool GazePipeline::hasNewSampleSinceLastUpdate()
     bool a = hasNewGaze;
     hasNewGaze = false;
     return a;
+}
+
+bool GazePipeline::shouldExperimentStop() const
+{
+    if (useRecordedGaze_)
+    {
+        return recordedGazeSamples.empty();
+    }
+    return false;
 }

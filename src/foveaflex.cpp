@@ -41,7 +41,7 @@ void FoveaFlex::updateRadius()
 }
 float FoveaFlex::getCurrentRadius()
 {
-
+    std::cout << "Current radius: " << currentRadius << std::endl;
     return currentRadius;
 }
 

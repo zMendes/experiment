@@ -63,32 +63,42 @@ void TrackingErrorExperiment::NextTrial(int chosenConfig)
     m_targetTimer = 0.0f;
 }
 
-int TrackingErrorExperiment::GetCurrentTrial()
+int TrackingErrorExperiment::GetCurrentTrial() const
 {
     return m_currentPos;
 }
 
-int TrackingErrorExperiment::GetTotalTrials()
+int TrackingErrorExperiment::GetTotalTrials() const
 {
     return 0;
 }
 
-bool TrackingErrorExperiment::IsResponse()
+bool TrackingErrorExperiment::IsResponse() const
 {
     return m_isWaitingResponse;
 }
-bool TrackingErrorExperiment::IsStart()
+bool TrackingErrorExperiment::IsStart() const
 {
     return !m_isCompleted;
 }
-bool TrackingErrorExperiment::IsCompleted()
+bool TrackingErrorExperiment::IsCompleted() const
 {
     return m_isCompleted;
 }
 
-glm::vec2 TrackingErrorExperiment::getTrueGazePosition()
+glm::vec2 TrackingErrorExperiment::getTrueGazePosition() const
 {
     return gazePipeline->getLastGaze();
+}
+
+bool TrackingErrorExperiment::ShouldDrawScene() const
+{
+    return true;
+}
+
+bool TrackingErrorExperiment::ShouldDrawTarget() const
+{
+    return true;
 }
 
 void TrackingErrorExperiment::SaveResultsCsv() const

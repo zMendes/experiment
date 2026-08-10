@@ -37,7 +37,9 @@ SaccadeExperiment::SaccadeExperiment(GazePipeline *gazePipeline, std::vector<Eye
 
 void SaccadeExperiment::Update(float dt)
 {
+    std::cout << "Begin saccadeexperiment update" << std::endl;
     gazePipeline->update(dt);
+    std::cout << "(SACCADE) gazePipeline updated" << std::endl;
     m_phaseTimer += dt;
 
     switch (m_phase)
@@ -159,38 +161,38 @@ void SaccadeExperiment::SaveResultsCsv() const
         frame_log << log.timestamp << "," << log.trial << "," << log.config.foveationConfig.innerRadius << "," << round(log.config.foveationConfig.minRadiusPercentage * 100.0f) << "," << (int)log.config.saccadeType << "," << toString(log.phase) << "," << log.targetPos.x << "," << log.targetPos.y << "," << log.gazePos.x << "," << log.gazePos.y << "," << log.predictedPos.x << "," << log.predictedPos.y << "," << normRadiusToAngle(log.currentRadius) << "," << log.currentError << "," << log.deltaError << "\n";
     }
 }
-int SaccadeExperiment::GetCurrentTrial()
+int SaccadeExperiment::GetCurrentTrial() const
 {
     return m_currentTrial;
 }
 
-int SaccadeExperiment::GetTotalTrials()
+int SaccadeExperiment::GetTotalTrials() const
 {
     return static_cast<int>(m_trials.size());
 }
 
-bool SaccadeExperiment::ShouldDrawScene()
+bool SaccadeExperiment::ShouldDrawScene() const
 {
     return m_phase != ExperimentPhase::PAUSE && m_phase != ExperimentPhase::RESPONSE && m_phase != ExperimentPhase::START;
 }
-bool SaccadeExperiment::ShouldDrawTarget()
+bool SaccadeExperiment::ShouldDrawTarget() const
 {
     return m_phase != ExperimentPhase::RESPONSE;
 }
-bool SaccadeExperiment::IsResponse()
+bool SaccadeExperiment::IsResponse() const
 {
     return m_phase == ExperimentPhase::RESPONSE;
 }
-bool SaccadeExperiment::IsStart()
+bool SaccadeExperiment::IsStart() const
 {
     return m_phase == ExperimentPhase::START;
 }
-bool SaccadeExperiment::IsCompleted()
+bool SaccadeExperiment::IsCompleted() const
 {
     return m_currentTrial >= static_cast<int>(m_trials.size());
 }
 
-glm::vec2 SaccadeExperiment::getCurrentRadius()
+glm::vec2 SaccadeExperiment::getCurrentRadius() const
 {
     if (m_phase == ExperimentPhase::FIXED)
         return angleToNormRadius(m_trials[m_currentTrial].foveationConfig.innerRadius);
@@ -200,7 +202,7 @@ glm::vec2 SaccadeExperiment::getCurrentRadius()
         return glm::vec2(0.0f, 0.0f);
 }
 
-glm::vec2 SaccadeExperiment::getTrueGazePosition()
+glm::vec2 SaccadeExperiment::getTrueGazePosition() const
 {
     return predictedPosition;
 }
