@@ -6,6 +6,7 @@
 
 extern const unsigned int SCR_WIDTH;
 extern const unsigned int SCR_HEIGHT;
+extern const unsigned int SAMPLING_RATE;
 
 extern const std::string FONT_PATH;
 extern const std::string MODEL_PATH;

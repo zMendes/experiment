@@ -133,6 +133,8 @@ void FovdotsScene::OnInit(SceneContext &ctx)
     glBindTexture(GL_TEXTURE_2D, m_currentTexture);
     glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &m_textureWidth);
     glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &m_textureHeight);
+    m_textureWidth /= 2;
+    m_textureHeight /= 2;
 
     InitQuad(&m_contentVAO);
 

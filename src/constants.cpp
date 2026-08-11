@@ -1,11 +1,12 @@
 #include "constants.h"
 #include <cmath>
 
-const unsigned int SCR_WIDTH = 2560;
-const unsigned int SCR_HEIGHT = 1440;
+const unsigned int SCR_WIDTH = 1920;
+const unsigned int SCR_HEIGHT = 1080;
+const unsigned int SAMPLING_RATE = 60;
 
-const unsigned int TEXTURE_WIDTH = 1600;
-const unsigned int TEXTURE_HEIGHT = 1400;
+const unsigned int TEXTURE_WIDTH = 800;
+const unsigned int TEXTURE_HEIGHT = 7000;
 
 const float DIAGONAL_IN_INCHES = 27.0f;
 const float DIST_MM = 600.0f;
