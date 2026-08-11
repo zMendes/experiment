@@ -27,7 +27,7 @@ void FreestyleExperiment::Update(float dt)
     gazePipeline->update(dt);
 
     const glm::vec2 currentGaze =
-        gazePipeline->getLastGaze();
+        gazePipeline->getCurrentFilteredGaze();
 
     if (hasPreviousPrediction)
     {

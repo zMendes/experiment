@@ -113,7 +113,7 @@ void GazePipeline::update(float dt)
     std::cout << "End of GazePipe update" << std::endl;
 }
 
-glm::vec2 GazePipeline::getLastGaze() const
+glm::vec2 GazePipeline::getCurrentFilteredGaze() const
 {
     return particleFilter_->getFilteredGaze();
 }

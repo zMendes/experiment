@@ -14,7 +14,7 @@ public:
     void stop();
     void update(float dt);
 
-    glm::vec2 getLastGaze() const;
+    glm::vec2 getCurrentFilteredGaze() const;
     glm::vec2 getPredictedGaze(float latencySeconds) const;
     bool hasNewSampleSinceLastUpdate();
     bool shouldExperimentStop() const;
