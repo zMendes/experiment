@@ -11,6 +11,9 @@ FreestyleExperiment::FreestyleExperiment(GazePipeline *gazePipeline, std::vector
     m_experimentConfig = new ExperimentConfig{FoveationMode::ADAPTIVE, RADII_VECTOR[0], RADII_VECTOR[0] * 2.0f, DROPOFF_PERCENTAGES[0], SaccadeType::NONE};
     foveaflex = new FoveaFlex(m_experimentConfig->foveationConfig);
     target->setBlinking(false);
+    target->setTwoPositions(
+        m_targetPositions[0],
+        m_targetPositions[1]);
 }
 
 void FreestyleExperiment::Update(float dt)
@@ -79,10 +82,10 @@ void FreestyleExperiment::SaveResultsCsv() const
 {
     std::cout << "Saving results to " << subjectPath + "/frame_log.csv" << std::endl;
     std::ofstream frame_log(subjectPath + "/frame_log.csv");
-    frame_log << "timestamp, trial, radius, dropoff, saccade_type, phase, target_x, target_y, last_gaze_x, last_gaze_y, predicted_x, predicted_y, current_radius, error, delta_error\n";
+    frame_log << "timestamp, trial, radius, dropoff, saccade_type, phase, target_x, target_y, current_gaze_pf_x, current_gaze_pf_y, predicted_pf_x, predicted_pf_y, current_radius, error, delta_error\n";
     for (const auto &log : frame_logs)
     {
-        frame_log << log.timestamp << "," << log.trial << "," << log.config.foveationConfig.innerRadius << "," << round(log.config.foveationConfig.minRadiusPercentage * 100.0f) << "," << (int)log.config.saccadeType << "," << toString(log.phase) << "," << 0.0f << "," << 0.0f << "," << log.gazePos.x << "," << log.gazePos.y << "," << log.predictedPos.x << "," << log.predictedPos.y << "," << normRadiusToAngle(log.currentRadius) << "," << log.currentError << "," << log.deltaError << "\n";
+        frame_log << log.timestamp << "," << log.trial << "," << log.config.foveationConfig.innerRadius << "," << round(log.config.foveationConfig.minRadiusPercentage * 100.0f) << "," << (int)log.config.saccadeType << "," << toString(log.phase) << "," << log.targetPos.x << "," << log.targetPos.y << "," << log.gazePos.x << "," << log.gazePos.y << "," << log.predictedPos.x << "," << log.predictedPos.y << "," << normRadiusToAngle(log.currentRadius) << "," << log.currentError << "," << log.deltaError << "\n";
     }
     frame_log.close();
 }
