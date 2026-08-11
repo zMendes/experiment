@@ -9,7 +9,6 @@ extern const unsigned int SCR_HEIGHT;
 extern const unsigned int SAMPLING_RATE;
 
 extern const std::string FONT_PATH;
-extern const std::string MODEL_PATH;
 extern const std::string FOVDOTS_PATH;
 extern const float DIST_MM;
 extern const float SCR_WIDTH_MM;
@@ -33,5 +32,4 @@ extern unsigned int FOV_LOW_QUALITY;
 
 extern float ALPHA;
 extern float BETA;
-extern float GAMMA_SHRINK;
 #endif // CONSTANTS_H

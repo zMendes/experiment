@@ -10,10 +10,14 @@ FoveaFlex::FoveaFlex(FoveationConfig config)
     currentRadius = maxRadius;
     previousSmoothedRadius = maxRadius;
     currentError = 0.0f;
+    deltaError = 0.0f;
+    error = 0.0f;
+    previousError = 0.0f;
     alpha = ALPHA;
     beta = BETA;
-    gammaGrow = 1.0f; // not sure if Ill keep this
-    gammaShrink = GAMMA_SHRINK;
+
+    maxGrowPerUpdate = 4.0f;
+    maxShrinkPerUpdate = 0.20f;
 }
 
 void FoveaFlex::update(glm::vec2 gazePos, glm::vec2 predictedPos)
@@ -21,27 +25,51 @@ void FoveaFlex::update(glm::vec2 gazePos, glm::vec2 predictedPos)
     computeError(gazePos, predictedPos);
     updateRadius();
 }
+void FoveaFlex::computeError(
+    glm::vec2 gazePos,
+    glm::vec2 predictedPos)
+{
+    const float newError = glm::distance(gazePos, predictedPos);
+    currentError = newError;
+    constexpr float FAST_ERROR_ALPHA = 0.35f;
+    error =
+        FAST_ERROR_ALPHA * newError +
+        (1.0f - FAST_ERROR_ALPHA) * error;
+
+    deltaError = error - previousError;
+    previousError = error;
+}
 
 void FoveaFlex::updateRadius()
 {
-    float baseRadius = maxRadius * (1.0f - percentageDecrease);
-    float error = alpha * currentError + beta * deltaError;
+    const float minRadius = maxRadius * (1.0f - percentageDecrease);
+    const float maxAllowedRadius = maxRadius * (1.0f + percentageDecrease);
+    const float baseRadius = minRadius;
+    const float positiveTrend = std::max(0.0f, deltaError);
+    const float targetRadius = glm::clamp(baseRadius + alpha * error + beta * positiveTrend,
+                                          minRadius,
+                                          maxAllowedRadius);
 
-    float rawRadius = baseRadius + alpha * currentError + beta * deltaError;
+    const float radiusDifference = targetRadius - currentRadius;
 
-    // smoothing
-    float gamma = (rawRadius > previousSmoothedRadius) ? gammaGrow : gammaShrink;
-    currentRadius = gamma * rawRadius + (1.0f - gamma) * previousSmoothedRadius;
+    if (radiusDifference > 0.0f)
+    {
+        const float amount = std::min(radiusDifference, maxGrowPerUpdate);
+        currentRadius += amount;
+    }
+    else
+    {
+        const float amount =
+            std::min(-radiusDifference, maxShrinkPerUpdate);
 
-    currentRadius = glm::clamp(
-        currentRadius,
-        maxRadius * (1.0f - percentageDecrease),
-        maxRadius * (1.0f + percentageDecrease));
+        currentRadius -= amount;
+    }
+    currentRadius = glm::clamp(currentRadius, minRadius, maxAllowedRadius);
     previousSmoothedRadius = currentRadius;
 }
+
 float FoveaFlex::getCurrentRadius()
 {
-    std::cout << "Current radius: " << currentRadius << std::endl;
     return currentRadius;
 }
 
@@ -55,19 +83,14 @@ float FoveaFlex::getDeltaError()
     return deltaError;
 }
 
-void FoveaFlex::computeError(glm::vec2 gazePos, glm::vec2 predictedPos)
-{
-    float newError = glm::distance(gazePos, predictedPos);
-    deltaError = newError - currentError;
-    currentError = newError;
-}
-
 void FoveaFlex::restart()
 {
     currentRadius = maxRadius;
+    previousSmoothedRadius = maxRadius;
     currentError = 0.0f;
     deltaError = 0.0f;
-    previousSmoothedRadius = maxRadius;
+    error = 0.0f;
+    previousError = 0.0f;
 }
 
 void FoveaFlex::changeConfig(FoveationConfig newConfig)

@@ -34,5 +34,3 @@ unsigned int FOV_LOW_QUALITY = 4;
 
 float ALPHA = 1.0f;
 float BETA = 1.0f;
-
-float GAMMA_SHRINK = 0.36f;

@@ -24,8 +24,12 @@ private:
     float deltaError;
     float alpha;
     float beta;
-    float gammaGrow;
-    float gammaShrink;
+
+    float error;
+    float previousError;
+
+    float maxGrowPerUpdate;
+    float maxShrinkPerUpdate;
 
     void computeError(glm::vec2 gazePos, glm::vec2 predictedPos);
     void updateRadius();
