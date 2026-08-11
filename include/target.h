@@ -19,6 +19,7 @@ public:
     void draw(Shader &shader);
     void setNextClipSaccadeType(SaccadeType type);
     void getTwoRandomPositions();
+    void setTwoPositions(glm::vec2 pos1, glm::vec2 pos2);
     void setToCenter();
     void setPosition(glm::vec2 pos);
     glm::vec2 getPosition();

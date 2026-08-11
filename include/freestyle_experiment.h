@@ -39,6 +39,26 @@ private:
     ExperimentConfig *m_experimentConfig;
     bool m_isExperimentCompleted = false;
 
+    std::vector<glm::vec2> m_targetPositions = {
+        glm::vec2(0.25f, 0.25f),
+        glm::vec2(0.30f, 0.30f),
+        glm::vec2(0.40f, 0.40f),
+        glm::vec2(0.5f, 0.5f),
+        glm::vec2(0.75f, 0.25f),
+        glm::vec2(0.25f, 0.75f),
+        glm::vec2(0.75f, 0.75f),
+        glm::vec2(0.5f, 0.25f),
+        glm::vec2(0.5f, 0.75f),
+        glm::vec2(0.25f, 0.5f),
+        glm::vec2(0.75f, 0.5f),
+    };
+
+    float m_elapsedTime = 0.0f;
+    float m_saccadeTime = 2.5f;
+    float m_showSaccadeDirTime = 1.8f;
+    float m_timeBlinking = 1.0f;
+    unsigned int m_currentTargetIndex = 0;
+    bool hasPreviousPrediction = false;
 
     IEyeTracker *m_tracker;
 

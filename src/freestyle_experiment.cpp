@@ -10,31 +10,59 @@ FreestyleExperiment::FreestyleExperiment(GazePipeline *gazePipeline, std::vector
 {
     m_experimentConfig = new ExperimentConfig{FoveationMode::ADAPTIVE, RADII_VECTOR[0], RADII_VECTOR[0] * 2.0f, DROPOFF_PERCENTAGES[0], SaccadeType::NONE};
     foveaflex = new FoveaFlex(m_experimentConfig->foveationConfig);
+    target->setBlinking(false);
 }
 
 void FreestyleExperiment::Update(float dt)
 {
-    if (gazePipeline->shouldExperimentStop())
+    if (gazePipeline->shouldExperimentStop() || m_currentTargetIndex >= m_targetPositions.size())
     {
         m_isExperimentCompleted = true;
         return;
     }
-    std::cout << "Begin FreestyleExperiment update" << std::endl;
+
     gazePipeline->update(dt);
-    std::cout << "(SACCADE) gazePipeline updated" << std::endl;
 
-    predictedPosition = gazePipeline->getPredictedGaze(dt);
-    foveaflex->update(normToAngle(gazePipeline->getLastGaze()), normToAngle(lastPredictedGaze));
+    const glm::vec2 currentGaze =
+        gazePipeline->getLastGaze();
 
-    double timestamp = glfwGetTime();
+    if (hasPreviousPrediction)
+    {
+        foveaflex->update(
+            normToAngle(currentGaze),
+            normToAngle(lastPredictedGaze));
+    }
+
+    // Predict where gaze will be when the next frame becomes visible.
+    constexpr float predictionLatency = 1.0f / 60.0f;
+    predictedPosition =
+        gazePipeline->getPredictedGaze(predictionLatency);
+
     lastPredictedGaze = predictedPosition;
-    glm::vec2 lastGaze = gazePipeline->getLastGaze();
+    hasPreviousPrediction = true;
 
-    frame_logs.push_back({timestamp, 0, *m_experimentConfig, ExperimentPhase::FOVEAFLEX, lastGaze, predictedPosition, m_target->getPositionNormalized(), getCurrentRadius(), foveaflex->getCurrentError(), foveaflex->getDeltaError()});
+    // Target timing
+    m_elapsedTime += dt;
 
-    std::cout << "End of FreestyleExperiment update" << std::endl;
+    if (m_elapsedTime >= m_saccadeTime)
+    {
+        m_target->setTwoPositions(
+            m_targetPositions[m_currentTargetIndex],
+            m_targetPositions[(m_currentTargetIndex + 1) % m_targetPositions.size()]);
+
+        m_elapsedTime = 0.0f;
+        m_currentTargetIndex += 1;
+    }
+    else if (m_elapsedTime >= m_showSaccadeDirTime)
+        m_target->setShowArrow(true);
+    else
+        m_target->setShowArrow(false);
+
+    const double timestamp = glfwGetTime();
+    frame_logs.push_back({timestamp, 0, *m_experimentConfig, ExperimentPhase::FOVEAFLEX, currentGaze,
+                          predictedPosition, m_target->getPositionNormalized(), getCurrentRadius(),
+                          foveaflex->getCurrentError(), foveaflex->getDeltaError()});
 }
-
 FreestyleExperiment::~FreestyleExperiment()
 {
     SaveResultsCsv();
@@ -74,7 +102,7 @@ bool FreestyleExperiment::ShouldDrawScene() const
 }
 bool FreestyleExperiment::ShouldDrawTarget() const
 {
-    return false;
+    return true;
 }
 bool FreestyleExperiment::IsResponse() const
 {

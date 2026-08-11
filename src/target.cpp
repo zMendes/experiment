@@ -60,6 +60,14 @@ void Target::setNextClipSaccadeType(SaccadeType type)
     nextSaccade = type;
 }
 
+void Target::setTwoPositions(glm::vec2 pos1, glm::vec2 pos2)
+{
+    //normalize positions to texture coordinates
+    position = pos1 * glm::vec2(TEXTURE_WIDTH, TEXTURE_HEIGHT) + glm::vec2((SCR_WIDTH - TEXTURE_WIDTH) / 2.0f, (SCR_HEIGHT - TEXTURE_HEIGHT) / 2.0f);
+    nextPosition = pos2 * glm::vec2(TEXTURE_WIDTH, TEXTURE_HEIGHT) + glm::vec2((SCR_WIDTH - TEXTURE_WIDTH) / 2.0f, (SCR_HEIGHT - TEXTURE_HEIGHT) / 2.0f);
+    hasNextPosition = true;
+}
+
 void Target::getTwoRandomPositions()
 {
     int contentW = TEXTURE_WIDTH;
