@@ -9,9 +9,9 @@ GazePipeline::GazePipeline(IEyeTracker *tracker, bool useRecordedGaze)
 {
     particleFilter_ = std::make_unique<ParticleFilter>(2000,
                                                        1.0f / 60.0f, // step
-                                                       0.02f, //measurementStd
-                                                       0.005f, //initPosStd
-                                                       0.02f); //initVelStd
+                                                       0.02f,        // measurementStd
+                                                       0.005f,       // initPosStd
+                                                       0.02f);       // initVelStd
 }
 
 void GazePipeline::start()
@@ -82,17 +82,23 @@ void GazePipeline::update(float dt)
     if (useRecordedGaze_)
     {
         double currentTime = glfwGetTime();
-        for (const EyeSample &s : recordedGazeSamples)
+        unsigned int bestIndex = currentSampleIndex;
+        std::cout << "Current time: " << currentTime << std::endl;
+        for (int i = currentSampleIndex + 1; i < recordedGazeSamples.size(); i++)
         {
-            if (s.timestamp <= currentTime)
-            {
-                particleFilter_->step(s.screenNorm, s.timestamp);
-                lastGaze_ = s.screenNorm;
-                hasNewGaze = true;
-                recordedGazeSamples.erase(recordedGazeSamples.begin());
+            const EyeSample &s = recordedGazeSamples[i];
+            if (s.timestamp <= currentTime && s.timestamp > recordedGazeSamples[bestIndex].timestamp)
+                bestIndex = i;
+            if (s.timestamp > currentTime)
                 break;
-            }
         }
+        if (bestIndex == currentSampleIndex)
+            return;
+        std::cout << "Processing recorded gaze sample at timestamp: " << recordedGazeSamples[bestIndex].timestamp << std::endl;
+        particleFilter_->step(recordedGazeSamples[bestIndex].screenNorm, recordedGazeSamples[bestIndex].timestamp);
+        lastGaze_ = recordedGazeSamples[bestIndex].screenNorm;
+        hasNewGaze = true;
+        currentSampleIndex = bestIndex;
         return;
     }
     if (m_tracker)

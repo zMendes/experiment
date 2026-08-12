@@ -88,7 +88,7 @@ bool TrackingErrorExperiment::IsCompleted() const
 
 glm::vec2 TrackingErrorExperiment::getTrueGazePosition() const
 {
-    return gazePipeline->getLastGaze();
+    return gazePipeline->getCurrentFilteredGaze();
 }
 
 bool TrackingErrorExperiment::ShouldDrawScene() const

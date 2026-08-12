@@ -152,11 +152,12 @@ void Gazepoint::parseRecord(const std::string &rec)
     if (rec.find("<REC") == std::string::npos)
         return;
 
-    std::string xStr, yStr, vStr;
+    std::string xStr, yStr, vStr, tStr;
     if (!getAttr(rec, "BPOGX", xStr) || !getAttr(rec, "BPOGY", yStr))
         return;
 
     getAttr(rec, "BPOGV", vStr);
+    getAttr(rec, "TIME", tStr);
 
     int valid = 1;
     if (!vStr.empty())
@@ -168,14 +169,21 @@ void Gazepoint::parseRecord(const std::string &rec)
     float x = std::stof(xStr);
     float y = std::stof(yStr);
 
+    const double gazepointTime = std::stod(tStr);
+    const double receiveTime = glfwGetTime();
+    if (!timeSynchronized_)
+    {
+        timeOffset_ = receiveTime - gazepointTime;
+        timeSynchronized_ = true;
+    }
+    const double synchronizedTime = gazepointTime + timeOffset_;
+
     glm::vec2 normPos{x, 1.0f - y};
     glm::vec2 degPos = normToAngle(normPos);
 
-    const double t = glfwGetTime();
+    samplesSinceLastUpdate_.push_back({synchronizedTime, normPos, degPos, 1.0f, TrackerType::Gazepoint});
 
-    samplesSinceLastUpdate_.push_back({t, normPos, degPos, 1.0f, TrackerType::Gazepoint});
-
-    raw_gaze_log.push_back({t, normPos, degPos, 1.0f, TrackerType::Gazepoint});
+    raw_gaze_log.push_back({synchronizedTime, normPos, degPos, 1.0f, TrackerType::Gazepoint});
 }
 
 std::vector<EyeSample> Gazepoint::getSamplesSinceLastUpdate()
@@ -195,5 +203,5 @@ void Gazepoint::saveGazeDataToFile(const std::string &filename)
     for (const auto &sample : raw_gaze_log)
     {
         raw_gaze << sample.timestamp << "," << sample.screenNorm.x << "," << sample.screenNorm.y << ", " << sample.dva.x << "," << sample.dva.y << "\n";
-    }    
+    }
 }

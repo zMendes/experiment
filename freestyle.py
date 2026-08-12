@@ -42,12 +42,21 @@ def radius_summary(frame_df: pd.DataFrame) -> pd.DataFrame:
     max_radius = frames["current_radius"].max()
     avg_error = frames["error"].mean() if "error" in frames.columns else None
     avg_delta_error = frames["delta_error"].mean() if "delta_error" in frames.columns else None
+
+    after_move_df = get_n_after_target_moved(frames, 0.5)
+    avg_radius_after_target_moved = after_move_df["current_radius"].mean()
+    avg_error_after_target_moved = after_move_df["error"].mean() if "error" in after_move_df.columns else None
+    avg_delta_error_after_target_moved = after_move_df["delta_error"].mean() if "delta_error" in after_move_df.columns else None
+
     radius_summary_df = pd.DataFrame({
-        "avg_foveaflex_radius": [avg_radius],
+        "avg_foveaflex_radius (dva)": [avg_radius],
+        "avg_foveaflex_radius_after_target_moved": [avg_radius_after_target_moved],
+        "avg_error": [avg_error],
+        "avg_error_after_target_moved": [avg_error_after_target_moved],
+        "avg_delta_error": [avg_delta_error],
+        "avg_delta_error_after_target_moved": [avg_delta_error_after_target_moved],
         "min_foveaflex_radius": [min_radius],
         "max_foveaflex_radius": [max_radius],
-        "avg_error": [avg_error],
-        "avg_delta_error": [avg_delta_error]
     })
     return radius_summary_df
 
@@ -65,23 +74,7 @@ def distance_summary(frame_df: pd.DataFrame) -> pd.DataFrame:
         (frame_df["target_y"] != frame_df["target_y"].shift())
     )
 
-    move_indices = frame_df.index[frame_df["target_moved"]]
-
-    window_seconds = 1.0
-    windows = []
-    for idx in move_indices:
-        t0 = frame_df.loc[idx, "timestamp"]
-
-        window = frame_df[
-            (frame_df["timestamp"] >= t0) &
-            (frame_df["timestamp"] < t0 + window_seconds)
-        ]
-
-        windows.append(window)
-
-    after_move_df = pd.concat(windows)
-
-    after_move_df = pd.concat(windows)
+    after_move_df = get_n_after_target_moved(frame_df, 0.5)
     avg_distance_after_target_moved = after_move_df["distance"].mean()
     min_distance_after_target_moved = after_move_df["distance"].min()
     max_distance_after_target_moved = after_move_df["distance"].max()
@@ -89,8 +82,8 @@ def distance_summary(frame_df: pd.DataFrame) -> pd.DataFrame:
     variance_distance_after_target_moved = after_move_df["distance"].var()
 
     return pd.DataFrame({
-        "avg_distance": [avg_distance],
-        "avg_distance_after_target_moved": [avg_distance_after_target_moved],
+        "avg_distance (norm space)": [avg_distance],
+        "avg_distance_after_target_moved ": [avg_distance_after_target_moved],
         "std_distance": [std_distance],
         "std_distance_after_target_moved": [std_distance_after_target_moved],
         "min_distance": [min_distance],
@@ -102,6 +95,27 @@ def distance_summary(frame_df: pd.DataFrame) -> pd.DataFrame:
 
 
     })
+
+def get_n_after_target_moved(df: pd.DataFrame, n: int) -> pd.DataFrame:
+    #copy df
+    df = df.copy()
+    df["target_moved"] = (
+        (df["target_x"] != df["target_x"].shift()) |
+        (df["target_y"] != df["target_y"].shift())
+    )
+    move_indices = df.index[df["target_moved"]]
+    windows = []
+    for idx in move_indices:
+        t0 = df.loc[idx, "timestamp"]
+        window = df[
+            (df["timestamp"] >= t0) &
+            (df["timestamp"] < t0 + n)
+        ]
+
+        windows.append(window)
+
+    after_move_df = pd.concat(windows)
+    return after_move_df
 
 def main():
     args = os.sys.argv[1:]

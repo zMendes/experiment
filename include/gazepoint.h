@@ -50,4 +50,7 @@ private:
     std::vector<EyeSample> samplesSinceLastUpdate_;
     bool connected_ = false;
     std::string subjectPath;
+
+    double timeOffset_ = 0.0;
+    bool timeSynchronized_ = false;
 };
