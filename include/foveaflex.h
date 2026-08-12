@@ -2,6 +2,7 @@
 
 #include "foveation.h"
 #include <glm/glm.hpp>
+#include <algorithm>
 
 class FoveaFlex
 {

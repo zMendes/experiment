@@ -1,7 +1,8 @@
 #include "foveaflex.h"
-#include <iostream>
-#include "utils.h"
+#include <algorithm>
+#include <cmath>
 #include "constants.h"
+#include "utils.h"
 
 FoveaFlex::FoveaFlex(FoveationConfig config)
 {

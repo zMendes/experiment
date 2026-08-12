@@ -68,10 +68,12 @@ FovdotsScene::FovdotsScene(int argc, char **argv, std::string texture_path, bool
         m_experiment = new TrackingErrorExperiment(gazePipeline.get(), raw_gaze_log, m_target, subjectPath);
     if (m_experimentType == ExperimentType::Freestyle)
         m_experiment = new FreestyleExperiment(gazePipeline.get(), raw_gaze_log, frame_logs, m_target, RADII_VECTOR, subjectPath);
+    std::cout << "Experiment type: " << static_cast<int>(m_experimentType) << std::endl;
 }
 
 void FovdotsScene::OnInit(SceneContext &ctx)
 {
+    std::cout << "On init" << std::endl;
     MyRandom::Init();
     m_ctx = ctx;
     glfwSetInputMode(m_ctx.window, GLFW_CURSOR, GLFW_CURSOR_HIDDEN);
@@ -133,8 +135,8 @@ void FovdotsScene::OnInit(SceneContext &ctx)
     glBindTexture(GL_TEXTURE_2D, m_currentTexture);
     glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &m_textureWidth);
     glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &m_textureHeight);
-    //m_textureWidth /= 2;
-    //m_textureHeight /= 2;
+    m_textureWidth /= 1.3f;
+    m_textureHeight /= 1.3f;
 
     InitQuad(&m_contentVAO);
 
@@ -144,6 +146,7 @@ void FovdotsScene::OnInit(SceneContext &ctx)
 
     text = new Text();
     text->Init(FONT_PATH, "shaders/text.vs", "shaders/text.fs", 48);
+    std::cout << "end of OnInit" << std::endl;
 }
 
 void FovdotsScene::OnUpdate(float dt)

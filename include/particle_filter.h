@@ -62,7 +62,7 @@ private:
     std::mt19937 rng_;
 
 std::array<std::array<float, 2>, 2> pChange = {{
-    {0.96f, 0.04f},   // fixation -> fixation / saccade
+    {0.99f, 0.01f},   // fixation -> fixation / saccade
     {0.20f, 0.80f}    // saccade   -> fixation / saccade
 }};
 

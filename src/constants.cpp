@@ -5,8 +5,13 @@ const unsigned int SCR_WIDTH = 2560;
 const unsigned int SCR_HEIGHT = 1440;
 const unsigned int SAMPLING_RATE = 60;
 
+<<<<<<< Updated upstream
 const unsigned int TEXTURE_WIDTH = 1600;
 const unsigned int TEXTURE_HEIGHT = 1400;
+=======
+const unsigned int TEXTURE_WIDTH = 1920 / 1.3f;
+const unsigned int TEXTURE_HEIGHT = 1080 / 1.3f;
+>>>>>>> Stashed changes
 
 const float DIAGONAL_IN_INCHES = 27.0f;
 const float DIST_MM = 600.0f;
@@ -19,9 +24,8 @@ float ASPECT_RATIO = (float)SCR_WIDTH / (float)SCR_HEIGHT;
 float near = 0.1f;
 float far = 10000.0f;
 
-const std::string FONT_PATH = "C:\\Users\\leo\\Documents\\liberation_mono\\LiberationMono-Bold.ttf";
-const std::string MODEL_PATH = "c:\\Users\\leo\\experiment\\gaze_models\\continuous_gaze_experiment_displacement.onnx";
-const std::string FOVDOTS_PATH = "c:\\Users\\leo\\Documents\\fovdots\\content_1_ref";
+const std::string FONT_PATH = "C:\\Users\\loe\\Documents\\liberation_mono\\LiberationMono-Bold.ttf";
+const std::string FOVDOTS_PATH = "c:\\Users\\loe\\Documents\\fovdots\\content_1_ref";
 
 //----------EXPERIMENT DEFINITIONS----------
 unsigned int N_REPETITIONS_CLIP = 1;
