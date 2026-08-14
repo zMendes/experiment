@@ -23,28 +23,42 @@ def load_frame_log(frame_log_path):
     df["error"] = pd.to_numeric(df["error"], errors="coerce")
     df["delta_error"] = pd.to_numeric(df["delta_error"], errors="coerce")
 
+    df["target_x"] = pd.to_numeric(df["target_x"], errors="coerce")
+    df["target_y"] = pd.to_numeric(df["target_y"], errors="coerce")
+    df["raw_gaze_x"] = pd.to_numeric(df["raw_gaze_x"], errors="coerce")
+    df["raw_gaze_y"] = pd.to_numeric(df["raw_gaze_y"], errors="coerce")
+    df["pf_gaze_x"] = pd.to_numeric(df["pf_gaze_x"], errors="coerce")
+    df["pf_gaze_y"] = pd.to_numeric(df["pf_gaze_y"], errors="coerce")
+
     return df
 
 def load_tracking_error_log(tracking_error_log_path):
     df = pd.read_csv(tracking_error_log_path)
     df.columns = [c.strip() for c in df.columns]
-    df["error"] = ((df["gaze_x"] - df["target_x"]) ** 2 + (df["gaze_y"] - df["target_y"]) ** 2) ** 0.5
+    df["error"] = ((df["pf_gaze_x"] - df["target_x"]) ** 2 + (df["pf_gaze_y"] - df["target_y"]) ** 2) ** 0.5
+    df["error_raw"] = ((df["raw_gaze_x"] - df["target_x"]) ** 2 + (df["raw_gaze_y"] - df["target_y"]) ** 2) ** 0.5
 
     return df
 
 def tracking_error_summary(tracking_error_df):
     error_summary = tracking_error_df.groupby(["target_x", "target_y"]).agg(
         avg_error=("error", "mean"),
-        std_error=("error", "std")
+        avg_error_raw=("error_raw", "mean"),
+        std_error=("error", "std"),
+        std_error_raw=("error_raw", "std")
     ).reset_index()
     #add a row for overall average and std
     overall_avg_error = tracking_error_df["error"].mean()
     overall_std_error = tracking_error_df["error"].std()
+    overall_avg_error_raw = tracking_error_df["error_raw"].mean()
+    overall_std_error_raw = tracking_error_df["error_raw"].std()
     overall_row = pd.DataFrame({
         "target_x": ["Overall"],
         "target_y": ["Overall"],
         "avg_error": [overall_avg_error],
-        "std_error": [overall_std_error]
+        "std_error": [overall_std_error],
+        "avg_error_raw": [overall_avg_error_raw],
+        "std_error_raw": [overall_std_error_raw]
     })
     error_summary = pd.concat([error_summary, overall_row], ignore_index=True)
 
@@ -105,6 +119,23 @@ def build_summary(results_df: pd.DataFrame,
         choice.reset_index()
         .merge(frame_summary, on=group_cols, how="left")
     )
+def build_distance_summary(frame_df: pd.DataFrame) -> pd.DataFrame:
+    # Frame summary from foveaflex or fixed
+    frames = frame_df[frame_df["phase"].str.lower().isin(["foveaflex", "fixed"])].copy()
+    frames["distance_to_target_raw"] = ((frames["raw_gaze_x"] - frames["target_x"]) ** 2 + (frames["raw_gaze_y"] - frames["target_y"]) ** 2) ** 0.5
+    frames["distance_to_target_pf"] = ((frames["pf_gaze_x"] - frames["target_x"]) ** 2 + (frames["pf_gaze_y"] - frames["target_y"]) ** 2) ** 0.5
+
+    #mean and std distance to target
+    avg_distance_summary = frames["distance_to_target_raw"].mean()
+    std_distance_summary = frames["distance_to_target_raw"].std()
+
+    avg_distance_summary_pf = frames["distance_to_target_pf"].mean()
+    std_distance_summary_pf = frames["distance_to_target_pf"].std()
+
+    print(f"Average distance to target (raw): {avg_distance_summary:.4f}, PF: {avg_distance_summary_pf:.4f}")
+    print(f"Standard deviation of distance to target (raw): {std_distance_summary:.4f}, PF: {std_distance_summary_pf:.4f}")
+
+
 
 def main():
     args = os.sys.argv[1:]
@@ -137,6 +168,8 @@ def main():
 
         print(summary_by_saccade.sort_values(["radius", "dropoff", "saccade_type"]))
         print(summary_by_pair.sort_values(["radius", "dropoff"]))
+
+        build_distance_summary(frame_df)
 
         #Save summary to CSV
         summary_by_saccade_path = os.path.join(subject_directory, "summary_by_saccade.csv")

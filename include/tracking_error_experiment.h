@@ -15,6 +15,7 @@ struct ErrorFrameLog
 {
     double timestamp;
     glm::vec2 gazePos;
+    glm::vec2 rawGazePos;
     glm::vec2 targetPos;
 };
 

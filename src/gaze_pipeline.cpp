@@ -124,6 +124,11 @@ glm::vec2 GazePipeline::getCurrentFilteredGaze() const
     return particleFilter_->getFilteredGaze();
 }
 
+glm::vec2 GazePipeline::getCurrentRawGaze() const
+{
+    return lastGaze_;
+}
+
 glm::vec2 GazePipeline::getPredictedGaze(float latencySeconds) const
 {
     return particleFilter_->getPredictedGaze(latencySeconds);
