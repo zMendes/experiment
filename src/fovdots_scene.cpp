@@ -14,6 +14,7 @@
 #include "utils.h"
 #include "my_random.h"
 #include "saccade_experiment.h"
+#include "phase1_experiment.h"
 #include "freestyle_experiment.h"
 #include "tracking_error_experiment.h"
 #include "foveaflex.h"
@@ -61,19 +62,19 @@ FovdotsScene::FovdotsScene(int argc, char **argv, std::string texture_path, bool
     gazePipeline->start();
     raw_gaze_log = std::vector<EyeSample>();
     frame_logs = std::vector<FrameLog>();
-    m_experimentType = ExperimentType::Freestyle;
+    m_experimentType = ExperimentType::TrackingError;
+    if (m_experimentType == ExperimentType::Phase1)
+        m_experiment = new Phase1(gazePipeline.get(), raw_gaze_log, frame_logs, m_target, RADII_VECTOR, subjectPath);
     if (m_experimentType == ExperimentType::Saccade)
         m_experiment = new SaccadeExperiment(gazePipeline.get(), raw_gaze_log, frame_logs, m_target, RADII_VECTOR, subjectPath);
     if (m_experimentType == ExperimentType::TrackingError)
         m_experiment = new TrackingErrorExperiment(gazePipeline.get(), raw_gaze_log, m_target, subjectPath);
     if (m_experimentType == ExperimentType::Freestyle)
         m_experiment = new FreestyleExperiment(gazePipeline.get(), raw_gaze_log, frame_logs, m_target, RADII_VECTOR, subjectPath);
-    std::cout << "Experiment type: " << static_cast<int>(m_experimentType) << std::endl;
 }
 
 void FovdotsScene::OnInit(SceneContext &ctx)
 {
-    std::cout << "On init" << std::endl;
     MyRandom::Init();
     m_ctx = ctx;
     glfwSetInputMode(m_ctx.window, GLFW_CURSOR, GLFW_CURSOR_HIDDEN);
@@ -146,7 +147,6 @@ void FovdotsScene::OnInit(SceneContext &ctx)
 
     text = new Text();
     text->Init(FONT_PATH, "shaders/text.vs", "shaders/text.fs", 48);
-    std::cout << "end of OnInit" << std::endl;
 }
 
 void FovdotsScene::OnUpdate(float dt)
@@ -166,10 +166,15 @@ void FovdotsScene::OnUpdate(float dt)
         experimentCount++;
         if (experimentCount == 1 && m_experimentType == ExperimentType::TrackingError)
         {
+            m_experiment = new Phase1(gazePipeline.get(), raw_gaze_log, frame_logs, m_target, RADII_VECTOR, subjectPath);
+            m_experimentType = ExperimentType::Phase1;
+        }
+        else if (experimentCount == 2 && m_experimentType == ExperimentType::Phase1)
+        {
             m_experiment = new SaccadeExperiment(gazePipeline.get(), raw_gaze_log, frame_logs, m_target, RADII_VECTOR, subjectPath);
             m_experimentType = ExperimentType::Saccade;
         }
-        else if (experimentCount == 2 && m_experimentType == ExperimentType::Saccade)
+        else if (experimentCount == 3 && m_experimentType == ExperimentType::Saccade)
         {
             m_experiment = new TrackingErrorExperiment(gazePipeline.get(), raw_gaze_log, m_target, subjectPath, false);
             m_experimentType = ExperimentType::TrackingError;
@@ -186,7 +191,7 @@ void FovdotsScene::OnUpdate(float dt)
 void FovdotsScene::OnRender()
 {
     // if m_experiment is a SaccadeExperiment instance, call OnRenderSaccadeExperiment
-    if (m_experimentType == ExperimentType::Saccade || m_experimentType == ExperimentType::Freestyle)
+    if (m_experimentType == ExperimentType::Saccade || m_experimentType == ExperimentType::Freestyle || m_experimentType == ExperimentType::Phase1)
         OnRenderSaccadeExperiment();
     else if (m_experimentType == ExperimentType::TrackingError)
         OnRenderTrackingErrorExperiment();
@@ -198,10 +203,7 @@ void FovdotsScene::OnRender()
 void FovdotsScene::OnRenderSaccadeExperiment()
 {
     glm::vec2 gaze;
-    std::cout << "Saccade experiment detected" << std::endl;
-    std::cout << " huh" << std::endl;
     glm::vec2 currentRadius = m_experiment->getCurrentRadius() * glm::vec2(m_screenWidth, m_screenHeight);
-    std::cout << "Current radius: " << currentRadius.x << ", " << currentRadius.y << std::endl;
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     glDisable(GL_DEPTH_TEST);
     glViewport(0, 0, m_screenWidth, m_screenHeight);
@@ -209,12 +211,10 @@ void FovdotsScene::OnRenderSaccadeExperiment()
     glClearColor(0.f, 0.f, 0.f, 1.f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    std::cout << m_experiment->ShouldDrawScene() << " " << m_experiment->ShouldDrawTarget() << std::endl;
     if (m_experiment->ShouldDrawScene() && currentRadius != glm::vec2(0.0f, 0.0f))
     {
         // HIGH RES PASS
         gaze = m_experiment->getTrueGazePosition();
-        std::cout << "Gaze position: " << gaze.x << ", " << gaze.y << std::endl;
         glm::vec2 gazePx = gaze * glm::vec2(m_screenWidth, m_screenHeight);
 
         glm::vec2 viewportOrigin(
@@ -304,14 +304,17 @@ void FovdotsScene::OnRenderSaccadeExperiment()
         m_screenShader->use();
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
         glDisable(GL_DEPTH_TEST);
-        glViewport(0, 0, m_screenWidth, m_screenHeight);
-        glClearColor(0.f, 0.f, 0.f, 1.f);
+        glViewport(m_screenWidth / 2 - m_textureWidth / 2, m_screenHeight / 2 - m_textureHeight / 2, m_textureWidth, m_textureHeight);
+        glClearColor(0.23f, 0.23f, 0.23f, 1.f);
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, m_currentTexture);
         m_screenShader->setInt("contentTexture", 0);
         m_screenShader->setBool("showShading", m_showShading);
         glBindVertexArray(m_contentVAO);
         glDrawArrays(GL_TRIANGLES, 0, 6);
+
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        glViewport(0, 0, m_screenWidth, m_screenHeight);
         m_cross_shader->use();
         m_target->draw(*m_cross_shader);
     }
@@ -343,7 +346,6 @@ void FovdotsScene::OnRenderSaccadeExperiment()
         std::string count = std::to_string(m_experiment->GetCurrentTrial() + 1) + "/" + std::to_string(m_experiment->GetTotalTrials());
         text->Render(count, 50.0f, 100.0f, 1.0f, glm::vec3(0.8f, 0.8f, 0.8f), m_screenWidth, m_screenHeight);
     }
-    std::cout << "End of OnRenderSaccadeExperiment" << std::endl;
 }
 
 void FovdotsScene::OnRenderTrackingErrorExperiment()

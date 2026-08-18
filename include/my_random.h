@@ -23,10 +23,9 @@ public:
         return dist(engine());
     }
 
-    static ExperimentPhase RandomPhase()
+    static ExperimentPhase RandomPhase(int init=0, int end=1)
     {
-        // Randomly select between FIXED and FOVEAFLEX, excluding PAUSE and RESPONSE
-        std::uniform_int_distribution<int> dist(0, 1);
+        std::uniform_int_distribution<int> dist(init, end);
         int phaseIndex = dist(engine());
         return static_cast<ExperimentPhase>(phaseIndex);
     }

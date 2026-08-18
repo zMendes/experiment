@@ -77,13 +77,10 @@ void GazePipeline::readRecordedGazeSamples()
 
 void GazePipeline::update(float dt)
 {
-    std::cout << "GazePipe update" << std::endl;
-
     if (useRecordedGaze_)
     {
         double currentTime = glfwGetTime();
         unsigned int bestIndex = currentSampleIndex;
-        std::cout << "Current time: " << currentTime << std::endl;
         for (int i = currentSampleIndex + 1; i < recordedGazeSamples.size(); i++)
         {
             const EyeSample &s = recordedGazeSamples[i];
@@ -94,7 +91,6 @@ void GazePipeline::update(float dt)
         }
         if (bestIndex == currentSampleIndex)
             return;
-        std::cout << "Processing recorded gaze sample at timestamp: " << recordedGazeSamples[bestIndex].timestamp << std::endl;
         particleFilter_->step(recordedGazeSamples[bestIndex].screenNorm, recordedGazeSamples[bestIndex].timestamp);
         lastGaze_ = recordedGazeSamples[bestIndex].screenNorm;
         hasNewGaze = true;
@@ -103,20 +99,16 @@ void GazePipeline::update(float dt)
     }
     if (m_tracker)
         m_tracker->update();
-    std::cout << "End tracker update" << std::endl;
     const std::vector<EyeSample> samples = m_tracker->getSamplesSinceLastUpdate();
-    std::cout << "After getSamplesSinceLastUpdate, samples size: " << samples.size() << std::endl;
     for (const EyeSample &s : samples)
     {
         particleFilter_->step(s.screenNorm, s.timestamp);
         lastGaze_ = s.screenNorm;
         hasNewGaze = true;
     }
-    std::cout << "After processing samples, hasNewGaze: " << hasNewGaze << std::endl;
 
     if (samples.empty())
         particleFilter_->predictOnly(glfwGetTime());
-    std::cout << "End of GazePipe update" << std::endl;
 }
 
 glm::vec2 GazePipeline::getCurrentFilteredGaze() const

@@ -4,6 +4,7 @@
 
 
 enum class ExperimentType {
+    Phase1,
     Saccade,
     Freestyle,
     TrackingError
@@ -34,8 +35,9 @@ public:
 
 enum class ExperimentPhase
 {
-    FIXED,
     FOVEAFLEX,
+    FIXED,
+    NOT_FOVEATED,
     PAUSE,
     RESPONSE,
     START
@@ -55,6 +57,8 @@ inline const char *toString(ExperimentPhase phase)
         return "Pause";
     case ExperimentPhase::RESPONSE:
         return "Response";
+    case ExperimentPhase::NOT_FOVEATED:
+        return "Not Foveated";
     default:
         return "Unknown";
     }
