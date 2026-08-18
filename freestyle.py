@@ -1,151 +1,338 @@
 import os
+
+import numpy as np
 import pandas as pd
+
+# ============================================================
+# Display / viewing geometry
+# ============================================================
+
+WIDTH_PX = 2560
+HEIGHT_PX = 1440
+
+DIAG_INCHES = 27
+DIAG_PX = np.sqrt(WIDTH_PX**2 + HEIGHT_PX**2)
+DIAG_MM = DIAG_INCHES * 25.4
+
+DISTANCE_MM = 600.0
+
+SCREEN_WIDTH_MM = DIAG_MM * (WIDTH_PX / DIAG_PX)
+SCREEN_HEIGHT_MM = DIAG_MM * (HEIGHT_PX / DIAG_PX)
+
+
+# ============================================================
+# Loading
+# ============================================================
 
 
 def load_frame_log(frame_log_path):
     df = pd.read_csv(frame_log_path)
     df.columns = [c.strip() for c in df.columns]
 
-    if "current_radius" not in df.columns:
-        raise ValueError("No current_radius column found in frame_log.csv")
+    required_columns = [
+        "timestamp",
+        "phase",
+        "target_x",
+        "target_y",
+        "raw_gaze_x",
+        "raw_gaze_y",
+        "current_gaze_pf_x",
+        "current_gaze_pf_y",
+        "current_radius",
+        "error",
+        "delta_error",
+    ]
+
+    for col in required_columns:
+        if col not in df.columns:
+            raise ValueError(f"Missing required column: {col}")
+
+    # Normalize types
+    df["timestamp"] = pd.to_numeric(df["timestamp"], errors="coerce")
 
     df["phase"] = df["phase"].astype(str).str.strip()
-    df["radius"] = pd.to_numeric(df["radius"], errors="coerce")
-    df["dropoff"] = pd.to_numeric(df["dropoff"], errors="coerce")
-    df["current_radius"] = pd.to_numeric(df["current_radius"], errors="coerce")
-    df["error"] = pd.to_numeric(df["error"], errors="coerce")
-    df["delta_error"] = pd.to_numeric(df["delta_error"], errors="coerce")
+
+    numeric_columns = [
+        "target_x",
+        "target_y",
+        "raw_gaze_x",
+        "raw_gaze_y",
+        "current_gaze_pf_x",
+        "current_gaze_pf_y",
+        "current_radius",
+        "error",
+        "delta_error",
+    ]
+
+    for col in numeric_columns:
+        df[col] = pd.to_numeric(df[col], errors="coerce")
+
+    df = df.dropna(
+        subset=[
+            "timestamp",
+            "target_x",
+            "target_y",
+            "current_gaze_pf_x",
+            "current_gaze_pf_y",
+        ]
+    )
+
+    return df.sort_values("timestamp").reset_index(drop=True)
+
+
+def distance_in_dva(x1, y1, x2, y2):
+
+    dx_mm = (x1 - x2) * SCREEN_WIDTH_MM
+
+    dy_mm = (y1 - y2) * SCREEN_HEIGHT_MM
+
+    angle_x = np.arctan2(dx_mm, DISTANCE_MM)
+
+    angle_y = np.arctan2(dy_mm, DISTANCE_MM)
+
+    return np.degrees(np.sqrt(angle_x**2 + angle_y**2))
+
+
+def distance_delta_in_dva(dx, dy):
+
+    dx_mm = dx * SCREEN_WIDTH_MM
+    dy_mm = dy * SCREEN_HEIGHT_MM
+
+    angle_x = np.arctan2(dx_mm, DISTANCE_MM)
+
+    angle_y = np.arctan2(dy_mm, DISTANCE_MM)
+
+    return np.degrees(np.sqrt(angle_x**2 + angle_y**2))
+
+
+def add_distances(df):
+    df = df.copy()
+
+    # Raw gaze -> target
+    df["raw_target_distance_dva"] = distance_in_dva(
+        df["raw_gaze_x"],
+        df["raw_gaze_y"],
+        df["target_x"],
+        df["target_y"],
+    )
+
+    # PF gaze -> target
+    df["pf_target_distance_dva"] = distance_in_dva(
+        df["current_gaze_pf_x"],
+        df["current_gaze_pf_y"],
+        df["target_x"],
+        df["target_y"],
+    )
+
+    # Raw gaze -> PF gaze
+    df["raw_pf_distance_dva"] = distance_in_dva(
+        df["raw_gaze_x"],
+        df["raw_gaze_y"],
+        df["current_gaze_pf_x"],
+        df["current_gaze_pf_y"],
+    )
 
     return df
 
-def radius_summary(frame_df: pd.DataFrame) -> pd.DataFrame:
-    frames = frame_df[frame_df["phase"].str.lower().eq("foveaflex")].copy()
-
-    for col in ["current_radius", "error", "delta_error"]:
-        if col in frames.columns:
-            frames[col] = pd.to_numeric(frames[col], errors="coerce")
-
-    frames = frames.dropna(subset=["current_radius"])
-
-    agg = {
-        "avg_foveaflex_radius": ("current_radius", "mean"),
-        "min_foveaflex_radius": ("current_radius", "min"),
-        "max_foveaflex_radius": ("current_radius", "max"),
-    }
-    if "error" in frames.columns:
-        agg["avg_error"] = ("error", "mean")
-    if "delta_error" in frames.columns:
-        agg["avg_delta_error"] = ("delta_error", "mean")
-    #return min, max avg raius, error and delta error aggregate
-    avg_radius = frames["current_radius"].mean()
-    min_radius = frames["current_radius"].min()
-    max_radius = frames["current_radius"].max()
-    avg_error = frames["error"].mean() if "error" in frames.columns else None
-    avg_delta_error = frames["delta_error"].mean() if "delta_error" in frames.columns else None
-
-    after_move_df = get_n_after_target_moved(frames, 0.5)
-    avg_radius_after_target_moved = after_move_df["current_radius"].mean()
-    avg_error_after_target_moved = after_move_df["error"].mean() if "error" in after_move_df.columns else None
-    avg_delta_error_after_target_moved = after_move_df["delta_error"].mean() if "delta_error" in after_move_df.columns else None
-
-    radius_summary_df = pd.DataFrame({
-        "avg_foveaflex_radius (dva)": [avg_radius],
-        "avg_foveaflex_radius_after_target_moved": [avg_radius_after_target_moved],
-        "avg_error": [avg_error],
-        "avg_error_after_target_moved": [avg_error_after_target_moved],
-        "avg_delta_error": [avg_delta_error],
-        "avg_delta_error_after_target_moved": [avg_delta_error_after_target_moved],
-        "min_foveaflex_radius": [min_radius],
-        "max_foveaflex_radius": [max_radius],
-    })
-    return radius_summary_df
-
-def distance_summary(frame_df: pd.DataFrame) -> pd.DataFrame:
-    #return min, max avg distance between current_gaze_pf and target
-    frame_df["distance"] = ((frame_df["current_gaze_pf_x"] - frame_df["target_x"]) ** 2 + (frame_df["current_gaze_pf_y"] - frame_df["target_y"]) ** 2) ** 0.5
-    avg_distance = frame_df["distance"].mean()
-    min_distance = frame_df["distance"].min()
-    max_distance = frame_df["distance"].max()
-    std_distance = frame_df["distance"].std()
-    variance_distance = frame_df["distance"].var()
-
-    frame_df["target_moved"] = (
-        (frame_df["target_x"] != frame_df["target_x"].shift()) |
-        (frame_df["target_y"] != frame_df["target_y"].shift())
-    )
-
-    after_move_df = get_n_after_target_moved(frame_df, 0.5)
-    avg_distance_after_target_moved = after_move_df["distance"].mean()
-    min_distance_after_target_moved = after_move_df["distance"].min()
-    max_distance_after_target_moved = after_move_df["distance"].max()
-    std_distance_after_target_moved = after_move_df["distance"].std()
-    variance_distance_after_target_moved = after_move_df["distance"].var()
-
-    return pd.DataFrame({
-        "avg_distance (norm space)": [avg_distance],
-        "avg_distance_after_target_moved ": [avg_distance_after_target_moved],
-        "std_distance": [std_distance],
-        "std_distance_after_target_moved": [std_distance_after_target_moved],
-        "min_distance": [min_distance],
-        "min_distance_after_target_moved": [min_distance_after_target_moved],
-        "max_distance": [max_distance],
-        "max_distance_after_target_moved": [max_distance_after_target_moved],
-        "variance_distance": [variance_distance],
-        "variance_distance_after_target_moved": [variance_distance_after_target_moved]
-
-
-    })
-
-def get_n_after_target_moved(df: pd.DataFrame, n: int) -> pd.DataFrame:
-    #copy df
+def add_velocity_and_saccades(
+    df,
+    velocity_threshold=80.0,
+):
     df = df.copy()
-    df["target_moved"] = (
-        (df["target_x"] != df["target_x"].shift()) |
-        (df["target_y"] != df["target_y"].shift())
+
+    dx = df["current_gaze_pf_x"].diff()
+
+    dy = df["current_gaze_pf_y"].diff()
+
+    dt = df["timestamp"].diff()
+
+    df["velocity_dva"] = distance_delta_in_dva(dx, dy) / dt
+
+    # Remove invalid velocities
+    df.loc[dt <= 0, "velocity_dva"] = np.nan
+
+    # High velocity
+    df["velocity_spike"] = df["velocity_dva"] > velocity_threshold
+
+    # Require two consecutive high-velocity samples
+    df["saccade_candidate"] = df["velocity_spike"] & df["velocity_spike"].shift(
+        -1
+    ).fillna(False)
+
+    return df
+
+
+def get_stable_periods(df: pd.DataFrame) -> pd.DataFrame:
+    df = df.copy().sort_values("timestamp").reset_index(drop=True)
+
+    # Detect target movement whenever either coordinate changes.
+    target_moved = (
+        df["target_x"].ne(df["target_x"].shift()) |
+        df["target_y"].ne(df["target_y"].shift())
     )
-    move_indices = df.index[df["target_moved"]]
-    windows = []
-    for idx in move_indices:
-        t0 = df.loc[idx, "timestamp"]
+
+    target_moved.iloc[0] = False
+    move_indices = df.index[target_moved]
+
+    stable_windows = []
+
+    # Each pair of consecutive target movements defines one fixation interval.
+    for i in range(len(move_indices) - 1):
+        start_idx = move_indices[i]
+        end_idx = move_indices[i + 1]
+
+        t_start = df.loc[start_idx, "timestamp"]
+        t_end = df.loc[end_idx, "timestamp"]
+
+        duration = t_end - t_start
+
+        if duration <= 0:
+            continue
+
+        # Keep the middle 50% of the fixation interval.
+        stable_start = t_start + 0.25 * duration
+        stable_end = t_start + 0.75 * duration
+
         window = df[
-            (df["timestamp"] >= t0) &
-            (df["timestamp"] < t0 + n)
-        ]
+            (df["timestamp"] >= stable_start) &
+            (df["timestamp"] < stable_end)
+        ].copy()
 
-        windows.append(window)
+        if not window.empty:
+            stable_windows.append(window)
 
-    after_move_df = pd.concat(windows)
-    return after_move_df
+    if not stable_windows:
+        return df.iloc[0:0].copy()
+
+    return pd.concat(
+        stable_windows,
+        ignore_index=True
+    )
+
+def pf_summary(df):
+
+    df = add_distances(df)
+    df = add_velocity_and_saccades(df, velocity_threshold=80.0)
+
+    # --------------------------------------------------------
+    # Stable / fixation period
+    # --------------------------------------------------------
+
+    stable_df = get_stable_periods(df)
+    raw_mean_fix = stable_df["raw_target_distance_dva"].mean()
+    pf_mean_fix = stable_df["pf_target_distance_dva"].mean()
+    raw_std_fix = stable_df["raw_target_distance_dva"].std()
+    pf_std_fix = stable_df["pf_target_distance_dva"].std()
+
+    if raw_std_fix > 0:
+        fixation_std_reduction = (1.0 - pf_std_fix / raw_std_fix) * 100.0
+    else:
+        fixation_std_reduction = np.nan
+
+    return pd.DataFrame(
+        {
+            "raw_fixation_mean_dva": [raw_mean_fix],
+            "pf_fixation_mean_dva": [pf_mean_fix],
+            "raw_fixation_std_dva": [raw_std_fix],
+            "pf_fixation_std_dva": [pf_std_fix],
+            "fixation_std_reduction_percent": [fixation_std_reduction],
+        }
+    )
+
+def foveaflex_summary(df):
+    fovea = df[df["phase"].str.lower().eq("foveaflex")].copy()
+
+    if fovea.empty:
+        return pd.DataFrame(
+            {
+                "avg_radius_dva": [np.nan],
+                "avg_radius_after_saccade_dva": [np.nan],
+                "avg_prediction_error_dva": [np.nan],
+                "avg_prediction_error_after_saccade_dva": [np.nan],
+            }
+        )
+    df = add_velocity_and_saccades(df, velocity_threshold=80.0)
+
+    return pd.DataFrame(
+        {
+            "avg_radius_dva": [fovea["current_radius"].mean()],
+            "avg_prediction_error_dva": [fovea["error"].mean()],
+        }
+    )
+
+def frame_to_frame_movement(df):
+    df = df.copy()
+
+    dx = df["current_gaze_pf_x"].diff()
+    dy = df["current_gaze_pf_y"].diff()
+
+    dx_raw = df["raw_gaze_x"].diff()
+    dy_raw = df["raw_gaze_y"].diff()
+
+    df["pf_frame_to_frame_dva"] = distance_delta_in_dva(dx, dy)
+    df["raw_frame_to_frame_dva"] = distance_delta_in_dva(dx_raw, dy_raw)
+
+    print("Average PF frame-to-frame movement (dva):", df["pf_frame_to_frame_dva"].mean())
+    print("Average raw frame-to-frame movement (dva):", df["raw_frame_to_frame_dva"].mean())
+
+    reduc_pct = df["pf_frame_to_frame_dva"].mean() / df["raw_frame_to_frame_dva"].mean()  * 100.0
+
+    print(f"Reduction  in frame-to-frame movement (dva): {reduc_pct:.2f}")
+    return df
+
+
+# ============================================================
+# Main
+# ============================================================
+
 
 def main():
+
     args = os.sys.argv[1:]
-    if len(args) <= 0:
-        print("Please provide the subject number as an argument.")
+
+    if len(args) == 0:
+        print("Usage: python freestyle.py <subject_number>")
         return
+
     subject_number = int(args[0])
+
     current_directory = os.getcwd()
-    results_dir = f"build/Debug/results/subject_{subject_number}"
-    subject_directory = os.path.join(current_directory, results_dir)
+
+    subject_directory = os.path.join(
+        current_directory, f"build/Debug/results/subject_{subject_number}"
+    )
+
     if not os.path.exists(subject_directory):
-        print(f"Results directory not found for subject {subject_number}: {results_dir}")
+        print(f"Results directory not found: " f"{subject_directory}")
         return
+
     frame_log_path = os.path.join(subject_directory, "frame_log.csv")
 
-    has_frame_log = os.path.exists(frame_log_path)
-        
-    if has_frame_log:
-        frame_df = load_frame_log(frame_log_path)
-        radius_summary_df = radius_summary(frame_df)
-        print(radius_summary_df)
-        #Save summary to CSV
-        radius_summary_path = os.path.join(subject_directory, "radius_summary.csv")
-        radius_summary_df.to_csv(radius_summary_path, index=False)
+    if not os.path.exists(frame_log_path):
+        print("frame_log.csv not found.")
+        return
 
-        distance_summary_df = distance_summary(frame_df)
-        print(distance_summary_df)
-        #Save summary to CSV
-        distance_summary_path = os.path.join(subject_directory, "distance_summary.csv")
-        distance_summary_df.to_csv(distance_summary_path, index=False)
+    frame_df = load_frame_log(frame_log_path)
+    pf_results = pf_summary(frame_df)
+
+    print("\n=== Particle Filter ===")
+
+    print(pf_results.to_string(index=False, float_format=lambda x: f"{x:.4f}"))
+
+    pf_results.to_csv(os.path.join(subject_directory, "pf_summary.csv"), index=False)
+
+    frame_df = frame_to_frame_movement(frame_df)
+
+    foveaflex_results = foveaflex_summary(frame_df)
+
+    print("\n=== FoveaFlex ===")
+
+    print(foveaflex_results.to_string(index=False, float_format=lambda x: f"{x:.4f}"))
+
+    foveaflex_results.to_csv(
+        os.path.join(subject_directory, "foveaflex_summary.csv"), index=False
+    )
+
 
 if __name__ == "__main__":
     main()

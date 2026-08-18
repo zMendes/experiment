@@ -54,8 +54,8 @@ private:
     };
 
     float m_elapsedTime = 0.0f;
-    float m_saccadeTime = 2.5f;
-    float m_showSaccadeDirTime = 1.8f;
+    float m_saccadeTime = 4.0f;
+    float m_showSaccadeDirTime = 2.5f;
     float m_timeBlinking = 1.0f;
     unsigned int m_currentTargetIndex = 0;
     bool hasPreviousPrediction = false;

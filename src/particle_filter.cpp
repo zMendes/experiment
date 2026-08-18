@@ -98,7 +98,8 @@ void ParticleFilter::applyMeasurement(const glm::vec2 &measurement)
         const glm::vec2 d = p.position - measurement;
         const float dist2 = glm::dot(d, d);
 
-        p.weight = std::exp(-0.5f * dist2 / sigma2) + 1e-12f;
+        p.weight *= std::exp(-0.5f * dist2 / sigma2);
+        p.weight += 1e-12f;
         sumW += p.weight;
     }
 

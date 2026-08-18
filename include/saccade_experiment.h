@@ -22,6 +22,7 @@ struct FrameLog
     int trial;
     ExperimentConfig config;
     ExperimentPhase phase;
+    glm::vec2 rawGazePos;
     glm::vec2 gazePos;
     glm::vec2 predictedPos;
     glm::vec2 targetPos;
