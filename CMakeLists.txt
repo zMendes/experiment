@@ -87,25 +87,25 @@ if(WIN32)
     # Bundled Windows libs
     fovdots_add_imported_library(
         glfw::glfw
-        "${THIRD_PARTY_ROOT}/lib/glfw/glfw3.lib"
+        "${THIRD_PARTY_ROOT}/lib/glfw3.lib"
         "${THIRD_PARTY_ROOT}/include"
     )
 
     fovdots_add_imported_library(
         assimp::assimp
-        "${THIRD_PARTY_ROOT}/lib/assimp/assimp-vc145-mt.lib"
+        "${THIRD_PARTY_ROOT}/lib/assimp-vc145-mt.lib"
         "${THIRD_PARTY_ROOT}/include"
     )
 
     fovdots_add_imported_library(
         Freetype::Freetype
-        "${THIRD_PARTY_ROOT}/lib/freetype/freetype.lib"
+        "${THIRD_PARTY_ROOT}/lib/freetype.lib"
         "${THIRD_PARTY_ROOT}/include"
     )
 
     fovdots_add_imported_library(
         onnxruntime::onnxruntime
-        "${THIRD_PARTY_ROOT}/lib/onnxruntime/onnxruntime.lib"
+        "${THIRD_PARTY_ROOT}/lib/onnxruntime.lib"
         "${THIRD_PARTY_ROOT}/include"
     )
 

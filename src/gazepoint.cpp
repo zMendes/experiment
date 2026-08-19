@@ -188,11 +188,8 @@ void Gazepoint::parseRecord(const std::string &rec)
 
 std::vector<EyeSample> Gazepoint::getSamplesSinceLastUpdate()
 {
-    std::cout << "On getSamplesSinceLastUpdate" << std::endl;
     std::vector<EyeSample> samples = samplesSinceLastUpdate_;
-    std::cout << "Copying " << samples.size() << " samples since last update." << std::endl;
     samplesSinceLastUpdate_.clear();
-    std::cout << "Returning " << samples.size() << " samples since last update." << std::endl;
     return samples;
 }
 

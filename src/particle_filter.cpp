@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <numeric>
+#include <iostream>
 
 ParticleFilter::ParticleFilter(unsigned int numParticles,
                                float dt,
@@ -132,6 +133,8 @@ void ParticleFilter::step(const glm::vec2 &measurement, double timestamp)
     float dt = static_cast<float>(timestamp - lastTime_);
     lastTime_ = timestamp;
 
+    noMeasurementTime_ = 0.0;
+
     predict(dt);
     applyMeasurement(measurement);
 }
@@ -143,6 +146,15 @@ void ParticleFilter::predictOnly(double timestamp)
 
     float dt = static_cast<float>(timestamp - lastTime_);
     lastTime_ = timestamp;
+
+    noMeasurementTime_ += dt;
+
+    if (noMeasurementTime_ >= resetAfterNoMeasurement_)
+    {
+        std::cout << "Resetting particle filter due to no measurement for " << resetAfterNoMeasurement_ << " seconds." << std::endl;
+        initialized_ = false;
+        return;
+    }
 
     predict(dt);
 }

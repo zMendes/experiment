@@ -58,7 +58,7 @@ FovdotsScene::FovdotsScene(int argc, char **argv, std::string texture_path, bool
     m_target = new Target(13.0f);
 
     tracker = createTracker();
-    gazePipeline = std::make_unique<GazePipeline>(tracker.get(), true);
+    gazePipeline = std::make_unique<GazePipeline>(tracker.get(), false);
     gazePipeline->start();
     raw_gaze_log = std::vector<EyeSample>();
     frame_logs = std::vector<FrameLog>();
@@ -136,8 +136,8 @@ void FovdotsScene::OnInit(SceneContext &ctx)
     glBindTexture(GL_TEXTURE_2D, m_currentTexture);
     glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &m_textureWidth);
     glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &m_textureHeight);
-    m_textureWidth /= 1.3f;
-    m_textureHeight /= 1.3f;
+    // m_textureWidth /= 1.3f;
+    // m_textureHeight /= 1.3f;
 
     InitQuad(&m_contentVAO);
 
@@ -303,9 +303,11 @@ void FovdotsScene::OnRenderSaccadeExperiment()
     {
         m_screenShader->use();
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        glViewport(0, 0, m_screenWidth, m_screenHeight);
+        glClearColor(0.23f, 0.23f, 0.23f, 1.f);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         glDisable(GL_DEPTH_TEST);
         glViewport(m_screenWidth / 2 - m_textureWidth / 2, m_screenHeight / 2 - m_textureHeight / 2, m_textureWidth, m_textureHeight);
-        glClearColor(0.23f, 0.23f, 0.23f, 1.f);
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, m_currentTexture);
         m_screenShader->setInt("contentTexture", 0);

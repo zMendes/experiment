@@ -28,7 +28,6 @@ SaccadeExperiment::SaccadeExperiment(GazePipeline *gazePipeline, std::vector<Eye
         }
     }
     MyRandom::Shuffle(m_trials);
-    std::cout << "Generated " << m_trials.size() << " trials.\n";
     m_target->setNextClipSaccadeType(m_trials[m_currentTrial].saccadeType);
     m_target->getTwoRandomPositions();
     m_phase = ExperimentPhase::START;
@@ -37,9 +36,7 @@ SaccadeExperiment::SaccadeExperiment(GazePipeline *gazePipeline, std::vector<Eye
 
 void SaccadeExperiment::Update(float dt)
 {
-    std::cout << "Begin saccadeexperiment update" << std::endl;
     gazePipeline->update(dt);
-    std::cout << "(SACCADE) gazePipeline updated" << std::endl;
     m_phaseTimer += dt;
 
     switch (m_phase)
@@ -102,14 +99,11 @@ void SaccadeExperiment::Update(float dt)
         break;
     }
 
-    std::cout << "End of saccadeexperiment switch" << std::endl;
-
     double timestamp = glfwGetTime();
     lastPredictedGaze = predictedPosition;
     glm::vec2 lastGaze = gazePipeline->getCurrentFilteredGaze();
     glm::vec2 lastRawGaze = gazePipeline->getCurrentRawGaze();
     frame_logs.push_back({timestamp, m_currentTrial, m_trials[m_currentTrial], m_phase, lastRawGaze, lastGaze, predictedPosition, m_target->getPositionNormalized(), getCurrentRadius(), m_phase == ExperimentPhase::FOVEAFLEX ? foveaflex->getCurrentError() : 0.0f, m_phase == ExperimentPhase::FOVEAFLEX ? foveaflex->getDeltaError() : 0.0f});
-    std::cout << "End of saccadeexperiment update" << std::endl;
 }
 
 void SaccadeExperiment::NextTrial(int chosenConfig)

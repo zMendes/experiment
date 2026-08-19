@@ -59,15 +59,18 @@ private:
     bool initialized_;
     std::vector<Particle> particles_;
 
+    double noMeasurementTime_ = 0.0;
+    double resetAfterNoMeasurement_ = 0.5; // seconds
+
     std::mt19937 rng_;
 
-std::array<std::array<float, 2>, 2> pChange = {{
-    {0.99f, 0.01f},   // fixation -> fixation / saccade
-    {0.20f, 0.80f}    // saccade   -> fixation / saccade
-}};
+    std::array<std::array<float, 2>, 2> pChange = {{
+        {0.99f, 0.01f}, // fixation -> fixation / saccade
+        {0.20f, 0.80f}  // saccade   -> fixation / saccade
+    }};
 
-NoiseParams modeNoise_[2] = {
-    {0.005f, 0.0003f}, // fixation
-    {0.29f, 0.29f}   // saccade
-};
+    NoiseParams modeNoise_[2] = {
+        {0.005f, 0.0003f}, // fixation
+        {0.29f, 0.29f}     // saccade
+    };
 };

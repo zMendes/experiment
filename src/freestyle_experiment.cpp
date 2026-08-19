@@ -81,7 +81,6 @@ void FreestyleExperiment::NextTrial(int chosenConfig)
 
 void FreestyleExperiment::SaveResultsCsv() const
 {
-    std::cout << "Saving results to " << subjectPath + "/frame_log.csv" << std::endl;
     std::ofstream frame_log(subjectPath + "/frame_log.csv");
     frame_log << "timestamp, trial, radius, dropoff, saccade_type, phase, target_x, target_y, raw_gaze_x, raw_gaze_y, current_gaze_pf_x, current_gaze_pf_y, predicted_pf_x, predicted_pf_y, current_radius, error, delta_error\n";
     for (const auto &log : frame_logs)
@@ -123,7 +122,6 @@ bool FreestyleExperiment::IsCompleted() const
 
 glm::vec2 FreestyleExperiment::getCurrentRadius() const
 {
-    std::cout << "Current radius: " << std::endl;
     return angleToNormRadius(foveaflex->getCurrentRadius());
 }
 

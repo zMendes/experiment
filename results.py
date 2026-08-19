@@ -32,6 +32,29 @@ def load_frame_log(frame_log_path):
 
     return df
 
+def load_phase1_results(phase1_results_path):
+    df = pd.read_csv(phase1_results_path)
+    df.columns = [c.strip() for c in df.columns]
+    df["chosen"] = df["chosen"].astype(str).str.strip().str.upper()
+    return df
+
+def load_frame_phase1_log(frame_phase1_log_path):
+    df = pd.read_csv(frame_phase1_log_path)
+    df.columns = [c.strip() for c in df.columns]
+
+
+    df["phase"] = df["phase"].astype(str).str.strip()
+    df["radius"] = pd.to_numeric(df["radius"], errors="coerce")
+
+    df["target_x"] = pd.to_numeric(df["target_x"], errors="coerce")
+    df["target_y"] = pd.to_numeric(df["target_y"], errors="coerce")
+    df["raw_gaze_x"] = pd.to_numeric(df["raw_gaze_x"], errors="coerce")
+    df["raw_gaze_y"] = pd.to_numeric(df["raw_gaze_y"], errors="coerce")
+    df["pf_gaze_x"] = pd.to_numeric(df["pf_gaze_x"], errors="coerce")
+    df["pf_gaze_y"] = pd.to_numeric(df["pf_gaze_y"], errors="coerce")
+
+    return df
+
 def load_tracking_error_log(tracking_error_log_path):
     df = pd.read_csv(tracking_error_log_path)
     df.columns = [c.strip() for c in df.columns]
@@ -119,6 +142,24 @@ def build_summary(results_df: pd.DataFrame,
         choice.reset_index()
         .merge(frame_summary, on=group_cols, how="left")
     )
+
+def build_phase1_summary(results_df: pd.DataFrame, group_cols):
+    choice = (
+        results_df
+        .groupby(group_cols + ["chosen"])
+        .size()
+        .unstack(fill_value=0)
+        .reindex(columns=["FIXED", "NOT_FOVEATED"], fill_value=0)
+    )
+
+    choice["total"] = choice["FIXED"] + choice["NOT_FOVEATED"]
+
+    choice["fixed_ratio"] = (
+        choice["FIXED"] / choice["total"]
+    )
+
+    return choice.reset_index()
+
 def build_distance_summary(frame_df: pd.DataFrame) -> pd.DataFrame:
     # Frame summary from foveaflex or fixed
     frames = frame_df[frame_df["phase"].str.lower().isin(["foveaflex", "fixed"])].copy()
@@ -151,7 +192,9 @@ def main():
         print(f"Results directory not found for subject {subject_number}: {results_dir}")
         return
     results_file_path = os.path.join(subject_directory, "results.csv")
+    results_phase1_file_path = os.path.join(subject_directory, "results_phase1.csv")
     frame_log_path = os.path.join(subject_directory, "frame_log.csv")
+    frame_phase1_log_path = os.path.join(subject_directory, "frame_phase1_log.csv")
     tracking_error_log_init_path = os.path.join(subject_directory, "tracking_error_log_init.csv")
     tracking_error_log_end_path = os.path.join(subject_directory, "tracking_error_log_end.csv")
 
@@ -159,7 +202,14 @@ def main():
     has_end_error = os.path.exists(tracking_error_log_end_path)
     has_frame_log = os.path.exists(frame_log_path)
     has_results = os.path.exists(results_file_path)
-        
+    has_phase1_results = os.path.exists(results_phase1_file_path)
+    has_phase1_frame_log = os.path.exists(frame_phase1_log_path)
+
+    #make summary directory if it doesn't exist
+    summary_dir = os.path.join(subject_directory, "summary")
+    os.makedirs(summary_dir, exist_ok=True)
+
+
     if has_results and has_frame_log:
         results_df = load_results(results_file_path)
         frame_df = load_frame_log(frame_log_path)
@@ -172,10 +222,25 @@ def main():
         build_distance_summary(frame_df)
 
         #Save summary to CSV
-        summary_by_saccade_path = os.path.join(subject_directory, "summary_by_saccade.csv")
-        summary_by_pair_path = os.path.join(subject_directory, "summary_by_pair.csv")
+        summary_by_saccade_path = os.path.join(summary_dir, "summary_by_saccade.csv")
+        summary_by_pair_path = os.path.join(summary_dir, "summary_by_pair.csv")
         summary_by_saccade.to_csv(summary_by_saccade_path, index=False)
         summary_by_pair.to_csv(summary_by_pair_path, index=False)
+    if has_phase1_results:
+        results_phase1_df = load_phase1_results(results_phase1_file_path)
+        summary_by_radius = build_phase1_summary(results_phase1_df, ["radius"])
+        print("\nPhase 1 Summary by Radius:")
+        print(summary_by_radius.sort_values(["radius"]))
+        #Save summary to CSV
+        summary_by_radius_path = os.path.join(summary_dir, "summary_phase1.csv")
+        summary_by_radius.to_csv(summary_by_radius_path, index=False)
+
+        print("\nPhase 1 Summary by Radius and Saccade Type:")
+        summary_by_saccade_type = build_phase1_summary(results_phase1_df, ["radius", "saccade_type"])
+        print(summary_by_saccade_type.sort_values(["radius", "saccade_type"]))
+        #Save summary to CSV
+        summary_by_saccade_type_path = os.path.join(summary_dir, "summary_phase1_saccade_type.csv")
+        summary_by_saccade_type.to_csv(summary_by_saccade_type_path, index=False)
 
     if has_init_error:
         tracking_error_init_df = load_tracking_error_log(tracking_error_log_init_path)
@@ -183,14 +248,14 @@ def main():
         print("\nEye Tracking Error Summary (Init):")
         print(init_error_summary)
         #save error summary to CSV
-        error_summary_path = os.path.join(subject_directory, "error_init_summary.csv")
+        error_summary_path = os.path.join(summary_dir, "error_init_summary.csv")
         init_error_summary.to_csv(error_summary_path, index=False)
     if has_end_error:
         tracking_error_end_df = load_tracking_error_log(tracking_error_log_end_path)
         end_error_summary = tracking_error_summary(tracking_error_end_df)
         print("\nEye Tracking Error Summary (End):")
         print(end_error_summary)
-        error_summary_path = os.path.join(subject_directory, "error_end_summary.csv")
+        error_summary_path = os.path.join(summary_dir, "error_end_summary.csv")
         end_error_summary.to_csv(error_summary_path, index=False)
 
 if __name__ == "__main__":
