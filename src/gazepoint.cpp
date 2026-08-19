@@ -181,6 +181,8 @@ void Gazepoint::parseRecord(const std::string &rec)
     glm::vec2 normPos{x, 1.0f - y};
     glm::vec2 degPos = normToAngle(normPos);
 
+    //Should lock this...
+    std::lock_guard<std::mutex> lock(samplesMutex_);
     samplesSinceLastUpdate_.push_back({synchronizedTime, normPos, degPos, 1.0f, TrackerType::Gazepoint});
 
     raw_gaze_log.push_back({synchronizedTime, normPos, degPos, 1.0f, TrackerType::Gazepoint});
@@ -188,8 +190,11 @@ void Gazepoint::parseRecord(const std::string &rec)
 
 std::vector<EyeSample> Gazepoint::getSamplesSinceLastUpdate()
 {
-    std::vector<EyeSample> samples = samplesSinceLastUpdate_;
-    samplesSinceLastUpdate_.clear();
+    //and mutex here...
+    std::lock_guard<std::mutex> lock(samplesMutex_);
+    std::vector<EyeSample> samples;
+    samples.swap(samplesSinceLastUpdate_);
+
     return samples;
 }
 

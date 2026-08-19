@@ -13,6 +13,7 @@
 #include <string>
 #include <thread>
 #include <vector>
+#include <mutex>
 #include <glm/glm.hpp>
 #include "eyetracker.h"
 
@@ -47,6 +48,7 @@ private:
 
     std::thread listen_thread_;
     std::atomic<bool> running_{false};
+    std::mutex samplesMutex_;
     std::vector<EyeSample> samplesSinceLastUpdate_;
     bool connected_ = false;
     std::string subjectPath;

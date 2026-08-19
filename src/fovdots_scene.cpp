@@ -210,7 +210,6 @@ void FovdotsScene::OnRenderSaccadeExperiment()
 
     glClearColor(0.f, 0.f, 0.f, 1.f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
     if (m_experiment->ShouldDrawScene() && currentRadius != glm::vec2(0.0f, 0.0f))
     {
         // HIGH RES PASS
@@ -329,7 +328,7 @@ void FovdotsScene::OnRenderSaccadeExperiment()
         glViewport(0, 0, m_screenWidth, m_screenHeight);
         glClearColor(0.f, 0.f, 0.f, 1.f);
         m_screenShader->setBool("showShading", m_showShading);
-        std::string prompt = "Qual clipe tem a melhor qualidade visual?\n(1) Clipe 1\n(2) Clipe 2";
+        std::string prompt = "Qual clipe tem a imagem mais nítida?\n(1) Clipe 1\n(2) Clipe 2";
         text->Render(prompt, 50.0f, m_screenHeight - 100.0f, 1.0f, glm::vec3(0.8f, 0.8f, 0.8f), m_screenWidth, m_screenHeight);
 
         std::string count = std::to_string(m_experiment->GetCurrentTrial() + 1) + "/" + std::to_string(m_experiment->GetTotalTrials());
