@@ -272,7 +272,7 @@ void FovdotsScene::OnRenderSaccadeExperiment()
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
         glDisable(GL_DEPTH_TEST);
         glViewport(m_screenWidth / 2 - m_textureWidth / 2, m_screenHeight / 2 - m_textureHeight / 2, m_textureWidth, m_textureHeight);
-        glClearColor(0.23f, 0.23f, 0.23f, 1.f);
+        glClearColor(0.f, 0.f, 0.f, 1.f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         m_compositeShader->use();
@@ -303,7 +303,7 @@ void FovdotsScene::OnRenderSaccadeExperiment()
         m_screenShader->use();
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
         glViewport(0, 0, m_screenWidth, m_screenHeight);
-        glClearColor(0.23f, 0.23f, 0.23f, 1.f);
+        glClearColor(0.f, 0.f, 0.f, 1.f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         glDisable(GL_DEPTH_TEST);
         glViewport(m_screenWidth / 2 - m_textureWidth / 2, m_screenHeight / 2 - m_textureHeight / 2, m_textureWidth, m_textureHeight);
@@ -328,7 +328,7 @@ void FovdotsScene::OnRenderSaccadeExperiment()
         glViewport(0, 0, m_screenWidth, m_screenHeight);
         glClearColor(0.f, 0.f, 0.f, 1.f);
         m_screenShader->setBool("showShading", m_showShading);
-        std::string prompt = "Qual clipe tem a imagem mais nítida?\n(1) Clipe 1\n(2) Clipe 2";
+        std::string prompt = "Qual clipe tem a imagem mais nitida?\n(1) Clipe 1\n(2) Clipe 2";
         text->Render(prompt, 50.0f, m_screenHeight - 100.0f, 1.0f, glm::vec3(0.8f, 0.8f, 0.8f), m_screenWidth, m_screenHeight);
 
         std::string count = std::to_string(m_experiment->GetCurrentTrial() + 1) + "/" + std::to_string(m_experiment->GetTotalTrials());
@@ -342,7 +342,7 @@ void FovdotsScene::OnRenderSaccadeExperiment()
         glViewport(0, 0, m_screenWidth, m_screenHeight);
         glClearColor(0.f, 0.f, 0.f, 1.f);
         m_screenShader->setBool("showShading", m_showShading);
-        std::string prompt = "Pressione qualquer tecla para iniciar o proximo clipe.";
+        std::string prompt = "Pressione a tecla ESPACO para iniciar o proximo clipe.";
         text->Render(prompt, 50.0f, 200.0f, 1.0f, glm::vec3(0.8f, 0.8f, 0.8f), m_screenWidth, m_screenHeight);
         std::string count = std::to_string(m_experiment->GetCurrentTrial() + 1) + "/" + std::to_string(m_experiment->GetTotalTrials());
         text->Render(count, 50.0f, 100.0f, 1.0f, glm::vec3(0.8f, 0.8f, 0.8f), m_screenWidth, m_screenHeight);
@@ -368,7 +368,7 @@ void FovdotsScene::OnRenderTrackingErrorExperiment()
     {
         if (trackerErrorExperiment->IsFirstTarget())
         {
-            std::string prompt = "Pressione qualquer tecla enquanto estiver olhando para o alvo \npara prosseguir.";
+            std::string prompt = "Pressione a tecla ESPACO enquanto estiver olhando para o alvo \npara prosseguir.";
             text->Render(prompt, 20.0f, 140.0f, 1.0f,
                          glm::vec3(0.8f, 0.8f, 0.8f), m_screenWidth, m_screenHeight);
         }
@@ -446,17 +446,17 @@ void FovdotsScene::key_callback(GLFWwindow *window, int key, int scancode, int a
         glfwSetWindowShouldClose(window, true);
         return;
     }
-    if (m_experiment->IsStart())
+    if (m_experiment->IsStart() && key == GLFW_KEY_SPACE)
     {
         m_experiment->NextTrial(0);
         return;
     }
 
-    if (key == GLFW_KEY_1)
+    if (key == GLFW_KEY_1 && m_experiment->IsResponse())
     {
         m_experiment->NextTrial(1);
     }
-    else if (key == GLFW_KEY_2)
+    else if (key == GLFW_KEY_2 && m_experiment->IsResponse())
     {
         m_experiment->NextTrial(2);
     }

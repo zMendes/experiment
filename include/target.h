@@ -6,11 +6,28 @@ class Shader;
 
 enum class SaccadeType
 {
+    NONE,
     SMALL,
     MEDIUM,
     LARGE,
-    NONE
 };
+
+inline const char *saccadeTypeToString(SaccadeType type)
+{
+    switch (type)
+    {
+    case SaccadeType::NONE:
+        return "None";
+    case SaccadeType::SMALL:
+        return "Small";
+    case SaccadeType::MEDIUM:
+        return "Medium";
+    case SaccadeType::LARGE:
+        return "Large";
+    default:
+        return "Unknown";
+    }
+}
 
 class Target
 {

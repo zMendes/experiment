@@ -9,7 +9,7 @@ Phase1::Phase1(GazePipeline *gazePipeline, std::vector<EyeSample> &raw_gaze_log,
     : gazePipeline(gazePipeline), raw_gaze_log(raw_gaze_log), frame_logs(frame_logs), m_target(target), subjectPath(subjectPath_)
 {
     m_trialsPerPair = N_REPETITIONS_CLIP;
-    std::vector<SaccadeType> saccadeTypes = {SaccadeType::SMALL, SaccadeType::MEDIUM, SaccadeType::LARGE};
+    std::vector<SaccadeType> saccadeTypes = {SaccadeType::SMALL, SaccadeType::MEDIUM, SaccadeType::LARGE, SaccadeType::NONE};
     for (int i = 0; i < (int)radii.size(); i++)
     {
             for (SaccadeType saccadeType : saccadeTypes)
@@ -140,14 +140,14 @@ void Phase1::SaveResultsCsv() const
     results << "trial, radius, saccade_type, chosen\n";
     for (size_t i = 0; i < m_results.size(); ++i)
     {
-        results << i << "," << m_trials[i].foveationConfig.innerRadius << "," << (int)m_trials[i].saccadeType << "," << (m_results[i] == 0 ? "FIXED" : "NOT_FOVEATED") << "\n";
+        results << i << "," << m_trials[i].foveationConfig.innerRadius << "," << saccadeTypeToString(m_trials[i].saccadeType) << "," << (m_results[i] == 0 ? "FIXED" : "NOT_FOVEATED") << "\n";
     }
 
     std::ofstream frame_log(subjectPath + "/frame_log_phase1.csv");
     frame_log << "timestamp, trial, radius, saccade_type, phase, target_x, target_y, raw_gaze_x, raw_gaze_y, pf_gaze_x, pf_gaze_y, predicted_x, predicted_y\n";
     for (const auto &log : frame_logs)
     {
-        frame_log << log.timestamp << "," << log.trial << "," << log.config.foveationConfig.innerRadius << "," << (int)log.config.saccadeType << "," << toString(log.phase) << "," << normToAngle(log.targetPos).x << "," << normToAngle(log.targetPos).y << "," << normToAngle(log.rawGazePos).x << "," << normToAngle(log.rawGazePos).y << "," << normToAngle(log.gazePos).x << "," << normToAngle(log.gazePos).y << "," << normToAngle(log.predictedPos).x << "," << normToAngle(log.predictedPos).y << "\n";
+        frame_log << log.timestamp << "," << log.trial << "," << log.config.foveationConfig.innerRadius << "," << saccadeTypeToString(log.config.saccadeType) << "," << toString(log.phase) << "," << normToAngle(log.targetPos).x << "," << normToAngle(log.targetPos).y << "," << normToAngle(log.rawGazePos).x << "," << normToAngle(log.rawGazePos).y << "," << normToAngle(log.gazePos).x << "," << normToAngle(log.gazePos).y << "," << normToAngle(log.predictedPos).x << "," << normToAngle(log.predictedPos).y << "\n";
     }
 }
 int Phase1::GetCurrentTrial() const

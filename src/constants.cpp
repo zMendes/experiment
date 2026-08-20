@@ -25,7 +25,7 @@ const std::string FOVDOTS_PATH = "c:\\Users\\leo\\Documents\\fovdots\\content_1_
 //----------EXPERIMENT DEFINITIONS----------
 unsigned int N_REPETITIONS_CLIP = 3;
 
-std::vector<float> RADII_VECTOR = {4.0f, 6.0f};
+std::vector<float> RADII_VECTOR = {3.0f, 4.0f, 6.0f};
 std::vector<float> DROPOFF_PERCENTAGES = {0.20f, 0.60f};
 
 unsigned int FOV_MEDIUM_QUALITY = 2;

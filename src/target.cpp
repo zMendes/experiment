@@ -92,8 +92,15 @@ void Target::getTwoRandomPositions()
         minDist = mediumSaccadeMaxDva;
         maxDist = maxSaccadeDistanceDva;
     }
+    if (nextSaccade == SaccadeType::NONE)
+    {
+        position = glm::vec2(
+            MyRandom::Float(contentX + borderPadding, contentX + contentW - 1.0f - borderPadding),
+            MyRandom::Float(contentY + borderPadding, contentY + contentH - 1.0f - borderPadding));
+        hasNextPosition = false;
+    }
 
-    if (nextSaccade != SaccadeType::LARGE)
+    else if (nextSaccade != SaccadeType::LARGE)
     {
         float maxFitPx = 0.5 * std::min(contentW, contentH) - 1.0f;
         float maxFitDva = pixelsToAngle(maxFitPx);
@@ -257,6 +264,8 @@ glm::vec2 Target::getNextPositionNormalized()
 
 void Target::toNextPosition()
 {
+    if (!hasNextPosition)
+        return;
     position = nextPosition;
     nextPosition = glm::vec2(0.0f, 0.0f);
     hasNextPosition = false;
