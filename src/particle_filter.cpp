@@ -50,6 +50,7 @@ void ParticleFilter::reset(const glm::vec2 &firstMeasurement, double timestamp)
 
     initialized_ = true;
     lastTime_ = timestamp;
+    noMeasurementTime_ = 0.0;
 }
 
 void ParticleFilter::predict(float dt)
