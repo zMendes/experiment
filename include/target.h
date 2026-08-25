@@ -64,8 +64,9 @@ private:
     SaccadeType nextSaccade;
 
     float minSaccadeDistanceDva = 2.0f;
-    float maxSaccadeDistanceDva = 25.0f;
+    float maxSaccadeDistanceDva = 15.0f;
 
     float smallSaccadeMaxDva = 5.0f;
-    float mediumSaccadeMaxDva = 15.0f;
+    float mediumSaccadeMinDva = 7.0f;
+    float mediumSaccadeMaxDva = 10.0f;
 };

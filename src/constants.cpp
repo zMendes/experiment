@@ -1,14 +1,17 @@
 #include "constants.h"
 #include <cmath>
 
-const unsigned int SCR_WIDTH = 2560;
-const unsigned int SCR_HEIGHT = 1440;
+const unsigned int SCR_WIDTH = 1920;
+const unsigned int SCR_HEIGHT = 1080;
 const unsigned int SAMPLING_RATE = 60;
 
 const unsigned int TEXTURE_WIDTH = 1600;
 const unsigned int TEXTURE_HEIGHT = 1400;
 
-const float DIAGONAL_IN_INCHES = 27.0f;
+unsigned int CONTENT_WIDTH = SCR_WIDTH;
+unsigned int CONTENT_HEIGHT = SCR_HEIGHT;
+
+const float DIAGONAL_IN_INCHES = 24.0f;
 const float DIST_MM = 600.0f;
 const float diag_px = std::sqrt(SCR_WIDTH * SCR_WIDTH + SCR_HEIGHT * SCR_HEIGHT);
 const float diag_mm = DIAGONAL_IN_INCHES * 25.4f;

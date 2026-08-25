@@ -8,10 +8,10 @@
 TrackingErrorExperiment::TrackingErrorExperiment(GazePipeline *gazePipeline, std::vector<EyeSample> &raw_gaze_log, Target *target, const std::string subjectPath_, const bool isFirstExperiment_)
     : gazePipeline(gazePipeline), raw_gaze_log(raw_gaze_log), m_target(target), subjectPath(subjectPath_), isFirstExperiment(isFirstExperiment_)
 {
-    float startX = SCR_WIDTH / 2.0f - TEXTURE_WIDTH / 2.0f;
-    float startY = SCR_HEIGHT / 2.0f + TEXTURE_HEIGHT / 2.0f;
-    float usableWidth = TEXTURE_WIDTH - 2.0f * padX;
-    float usableHeight = TEXTURE_HEIGHT - 2.0f * padY;
+    float startX = SCR_WIDTH / 2.0f - CONTENT_WIDTH / 2.0f;
+    float startY = SCR_HEIGHT / 2.0f + CONTENT_HEIGHT / 2.0f;
+    float usableWidth = CONTENT_WIDTH - 2.0f * padX;
+    float usableHeight = CONTENT_HEIGHT - 2.0f * padY;
 
     float stepX = usableWidth / (cols - 1);
     float stepY = usableHeight / (rows - 1);

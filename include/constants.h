@@ -8,6 +8,9 @@ extern const unsigned int SCR_WIDTH;
 extern const unsigned int SCR_HEIGHT;
 extern const unsigned int SAMPLING_RATE;
 
+extern unsigned int CONTENT_WIDTH;
+extern unsigned int CONTENT_HEIGHT;
+
 extern const std::string FONT_PATH;
 extern const std::string FOVDOTS_PATH;
 extern const float DIST_MM;

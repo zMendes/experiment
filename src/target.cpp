@@ -62,7 +62,7 @@ void Target::setNextClipSaccadeType(SaccadeType type)
 
 void Target::setTwoPositions(glm::vec2 pos1, glm::vec2 pos2)
 {
-    //normalize positions to texture coordinates
+    // normalize positions to texture coordinates
     position = pos1 * glm::vec2(TEXTURE_WIDTH, TEXTURE_HEIGHT) + glm::vec2((SCR_WIDTH - TEXTURE_WIDTH) / 2.0f, (SCR_HEIGHT - TEXTURE_HEIGHT) / 2.0f);
     nextPosition = pos2 * glm::vec2(TEXTURE_WIDTH, TEXTURE_HEIGHT) + glm::vec2((SCR_WIDTH - TEXTURE_WIDTH) / 2.0f, (SCR_HEIGHT - TEXTURE_HEIGHT) / 2.0f);
     hasNextPosition = true;
@@ -70,10 +70,9 @@ void Target::setTwoPositions(glm::vec2 pos1, glm::vec2 pos2)
 
 void Target::getTwoRandomPositions()
 {
-    int contentW = TEXTURE_WIDTH;
-    int contentH = TEXTURE_HEIGHT;
-    int contentX = (SCR_WIDTH - contentW) / 2;
-    int contentY = (SCR_HEIGHT - contentH) / 2;
+    setToCenter();
+    int contentX = (SCR_WIDTH - CONTENT_WIDTH) / 2;
+    int contentY = (SCR_HEIGHT - CONTENT_HEIGHT) / 2;
     int borderPadding = 20 + m_size; // padding to avoid target being too close to the edge
 
     float minDist, maxDist;
@@ -84,7 +83,7 @@ void Target::getTwoRandomPositions()
     }
     else if (nextSaccade == SaccadeType::MEDIUM)
     {
-        minDist = smallSaccadeMaxDva;
+        minDist = mediumSaccadeMinDva;
         maxDist = mediumSaccadeMaxDva;
     }
     else
@@ -94,89 +93,51 @@ void Target::getTwoRandomPositions()
     }
     if (nextSaccade == SaccadeType::NONE)
     {
-        position = glm::vec2(
-            MyRandom::Float(contentX + borderPadding, contentX + contentW - 1.0f - borderPadding),
-            MyRandom::Float(contentY + borderPadding, contentY + contentH - 1.0f - borderPadding));
+        nextPosition = position;
         hasNextPosition = false;
+        return;
     }
 
-    else if (nextSaccade != SaccadeType::LARGE)
+    float distDva = MyRandom::Float(minDist, maxDist);
+    float dist = angleToPixels(distDva);
+
+    const int minX = contentX + borderPadding;
+    const int maxX = contentX + CONTENT_WIDTH - 1 - borderPadding;
+    const int minY = contentY + borderPadding;
+    const int maxY = contentY + CONTENT_HEIGHT - 1 - borderPadding;
+
+    constexpr int MAX_TRIES = 1000;
+
+    bool found = false;
+
+    for (int attempt = 0; attempt < MAX_TRIES; ++attempt)
     {
-        float maxFitPx = 0.5 * std::min(contentW, contentH) - 1.0f;
-        float maxFitDva = pixelsToAngle(maxFitPx);
-        maxDist = std::min(maxDist, maxFitDva);
-        if (minDist > maxDist)
+        float angle = MyRandom::Float(
+            0.0f,
+            glm::two_pi<float>());
+
+        glm::vec2 candidate = position + glm::vec2(
+                                             dist * std::cos(angle),
+                                             dist * std::sin(angle));
+
+        if (candidate.x >= minX &&
+            candidate.x <= maxX &&
+            candidate.y >= minY &&
+            candidate.y <= maxY)
         {
-            std::cerr << "Saccade range does not fit inside content.\n";
-            return;
+            nextPosition = candidate;
+            hasNextPosition = true;
+            found = true;
+            std::cout << "Found position: " << distDva << " DVA, " << dist << " px, " << "attempt " << attempt + 1 << std::endl;
+            break;
         }
-
-        float distDva = MyRandom::Float(minDist, maxDist);
-        float dist = angleToPixels(distDva);
-
-        float left = contentX + dist + borderPadding;
-        float right = contentX + contentW - 1.0f - dist - borderPadding;
-        float bottom = contentY + dist + borderPadding;
-        float top = contentY + contentH - 1.0f - dist - borderPadding;
-
-        while (left > right || bottom > top)
-        {
-            distDva = MyRandom::Float(minDist, maxDist);
-            dist = angleToPixels(distDva);
-
-            left = contentX + dist + borderPadding;
-            right = contentX + contentW - 1.0f - dist - borderPadding;
-            bottom = contentY + dist + borderPadding;
-            top = contentY + contentH - 1.0f - dist - borderPadding;
-        }
-
-        position = glm::vec2(
-            MyRandom::Float(left, right),
-            MyRandom::Float(bottom, top));
-
-        float angle = MyRandom::Float(0.0f, glm::two_pi<float>());
-        nextPosition = position + glm::vec2(
-                                      dist * std::cos(angle),
-                                      dist * std::sin(angle));
-
-        hasNextPosition = true;
     }
-    else
+
+    if (!found)
     {
-        int MAX_POSITION_TRIES = 100;
-        int MAX_ANGLE_TRIES = 100;
+        std::cerr << "Could not find valid target position for " << distDva << " DVA after " << MAX_TRIES << " attempts." << std::endl;
 
-        for (int posTry = 0; posTry < MAX_POSITION_TRIES; posTry++)
-        {
-            float distDva = MyRandom::Float(minDist, maxDist);
-            float dist = angleToPixels(distDva);
-
-            glm::vec2 p(
-                MyRandom::Float(contentX + borderPadding, contentX + contentW - 1.0f - borderPadding),
-                MyRandom::Float(contentY + borderPadding, contentY + contentH - 1.0f - borderPadding));
-
-            for (int angleTry = 0; angleTry < MAX_ANGLE_TRIES; angleTry++)
-            {
-                float angle = MyRandom::Float(0.0f, glm::two_pi<float>());
-
-                glm::vec2 q = p + glm::vec2(
-                                      dist * cos(angle),
-                                      dist * sin(angle));
-
-                if (q.x >= contentX + borderPadding &&
-                    q.x < contentX + contentW - borderPadding &&
-                    q.y >= contentY + borderPadding &&
-                    q.y < contentY + contentH - borderPadding)
-                {
-                    position = p;
-                    nextPosition = q;
-                    hasNextPosition = true;
-                    std::cout << "Found valid positions for large saccade after " << angleTry * MAX_POSITION_TRIES + posTry + 1 << " tries. Distance of " << distDva << " dva (" << dist << " px)." << std::endl;
-                    return;
-                }
-            }
-        }
-        std::cout << "Failed to find valid positions for large saccade after " << MAX_POSITION_TRIES << " tries." << std::endl;
+        hasNextPosition = false;
     }
 }
 
@@ -212,6 +173,8 @@ void Target::draw(Shader &shader)
             return;
     }
     shader.use();
+    shader.setVec2("center", glm::vec2(0.0f, 0.0f));
+    shader.setVec2("radius", glm::vec2(2.5f));
     shader.setVec3("color", glm::vec3(1.0f, 0.0f, 0.0f));
 
     glm::mat4 model = glm::translate(glm::mat4(1.0f),
