@@ -47,6 +47,7 @@ private:
     Shader *m_screenShader = nullptr;
     Shader *m_cross_shader = nullptr;
     Shader *m_compositeShader = nullptr;
+    Shader *m_gaze = nullptr;
 
     GazePredictor *m_predictor = nullptr;
     Target *m_target = nullptr;

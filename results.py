@@ -236,7 +236,12 @@ def main():
         summary_by_radius.to_csv(summary_by_radius_path, index=False)
 
         print("\nPhase 1 Summary by Radius and Saccade Type:")
+        saccade_order = ["Fixation", "Small", "Medium", "Large"]
         summary_by_saccade_type = build_phase1_summary(results_phase1_df, ["radius", "saccade_type"])
+
+        summary_by_saccade_type["saccade_type"] = pd.Categorical(
+            summary_by_saccade_type["saccade_type"], categories=saccade_order,
+            ordered=True)
         print(summary_by_saccade_type.sort_values(["radius", "saccade_type"]))
         #Save summary to CSV
         summary_by_saccade_type_path = os.path.join(summary_dir, "summary_phase1_saccade_type.csv")

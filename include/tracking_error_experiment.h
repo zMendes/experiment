@@ -47,8 +47,8 @@ private:
     const int rows = 3;
     const int cols = 3;
     const int m_targets = rows * cols;
-    const float padX = 80.0f;
-    const float padY = 80.0f;
+    const float padX = 90.0f;
+    const float padY = 90.0f;
     std::vector<glm::vec2> m_targetPositions;
     std::vector<int> m_results;
 

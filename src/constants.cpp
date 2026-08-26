@@ -11,7 +11,7 @@ const unsigned int TEXTURE_HEIGHT = 1400;
 unsigned int CONTENT_WIDTH = SCR_WIDTH;
 unsigned int CONTENT_HEIGHT = SCR_HEIGHT;
 
-const float DIAGONAL_IN_INCHES = 24.0f;
+const float DIAGONAL_IN_INCHES = 22.0f;
 const float DIST_MM = 600.0f;
 const float diag_px = std::sqrt(SCR_WIDTH * SCR_WIDTH + SCR_HEIGHT * SCR_HEIGHT);
 const float diag_mm = DIAGONAL_IN_INCHES * 25.4f;
