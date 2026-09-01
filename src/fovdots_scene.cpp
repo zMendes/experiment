@@ -150,6 +150,7 @@ void FovdotsScene::OnInit(SceneContext &ctx)
     m_cross_shader = new Shader("shaders/cross.vs", "shaders/cross.fs");
     m_screenShader = new Shader("shaders/screen.vs", "shaders/screen.fs");
     m_compositeShader = new Shader("shaders/composite.vs", "shaders/composite.fs");
+    m_gaze = new Shader("shaders/gaze.vs", "shaders/gaze.fs");
 
     InitQuad(&m_contentVAO);
 
@@ -382,7 +383,21 @@ void FovdotsScene::OnRenderTrackingErrorExperiment()
     glClearColor(0.f, 0.f, 0.f, 1.f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+    if (m_showShading)
+    {
+        m_gaze->use();
+        glm::vec2 gaze = trackerErrorExperiment->getTrueGazePosition() * glm::vec2(m_screenWidth, m_screenHeight);
+        m_gaze->setVec2("gaze", gaze);
+        float radiusPx = angleToPixels(1.0f);
+        m_gaze->setFloat("radius", radiusPx);
+        m_gaze->setBool("showShading", m_showShading);
+        glBindVertexArray(m_contentVAO);
+        glDrawArrays(GL_TRIANGLES, 0, 6);
+
+    }
+
     m_target->draw(*m_cross_shader);
+
 
     if (trackerErrorExperiment->IsResponse())
     {

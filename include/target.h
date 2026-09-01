@@ -17,7 +17,7 @@ inline const char *saccadeTypeToString(SaccadeType type)
     switch (type)
     {
     case SaccadeType::NONE:
-        return "None";
+        return "Fixation";
     case SaccadeType::SMALL:
         return "Small";
     case SaccadeType::MEDIUM:
