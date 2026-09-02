@@ -39,27 +39,29 @@ float BETA = 1.0f;
 
 /*
 Pilot
-5 radii x 4 movement levels x 2 repetitions  = 40
-10–12 participants;
+
+Como a detectabilidade de foveação varia em função do raio?
+
+5 raios x 4 movimentos x 2 repeticoes  = 40
+8-10 participantes (Tursun et al.)
 fovdots
-4–6 second clips;
-hierarchical logistic detectability curve;
 
 Atualizar pergunta: Qual é o clipe que apresenta foveação?
 
 Criar a curva e identificar baseado no threshold de detectabilidade (75%)
 Com isso, escolher 2 raios para o main
 
-3
-4
-5
-6
-7
-
+3 - Fixo (1) => 3 repeticoes ------------- 3
+4.5  - sacada (4) => 3 repeticoes ---- |
+6 - sacada (4) => 3 repeticoes ---------- 36 ======= 42
+7.5 - sacada (4) => 3 repeticoeS ------\
+9 - Fixo (1) => 3 Repeticoes ------------ 3
 
 Main
-2 radii x 2 adaptation ranges  x 3 saccades x 4 repetitions  = 48 
-24–30 participants;
+O FoveaFlex é não-inferior à foveação de raio fixo em nitidez para os raios escolhidos?
+
+2 raios x 2 dropoffs  x 3 saccades x 4 repeticoes  = 48 
+24–30 participantes;
 primary non-inferiority analysis;
 mixed-effects logistic model;
 per-saccade estimates even when the primary test aggregates them;
