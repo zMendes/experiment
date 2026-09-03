@@ -119,9 +119,9 @@ void Pilot::NextTrial(int chosenConfig)
     if (m_phase == ExperimentPhase::RESPONSE)
     {
         if (firstClipMode == ExperimentPhase::FIXED)
-            m_results.push_back(chosenConfig == 1 ? 0 : 1);
-        else
             m_results.push_back(chosenConfig == 1 ? 1 : 0);
+        else
+            m_results.push_back(chosenConfig == 1 ? 0 : 1);
         m_currentTrial++;
 
         if (m_currentTrial >= static_cast<int>(m_trials.size()))
@@ -146,14 +146,14 @@ void Pilot::NextTrial(int chosenConfig)
 
 void Pilot::SaveResultsCsv() const
 {
-    std::ofstream results(subjectPath + "/results_Pilot.csv");
+    std::ofstream results(subjectPath + "/results_pilot.csv");
     results << "trial, radius, saccade_type, chosen\n";
     for (size_t i = 0; i < m_results.size(); ++i)
     {
         results << i << "," << m_trials[i].foveationConfig.innerRadius << "," << saccadeTypeToString(m_trials[i].saccadeType) << "," << (m_results[i] == 0 ? "FIXED" : "NOT_FOVEATED") << "\n";
     }
 
-    std::ofstream frame_log(subjectPath + "/frame_log_Pilot.csv");
+    std::ofstream frame_log(subjectPath + "/frame_log_pilot.csv");
     frame_log << "timestamp, trial, radius, saccade_type, phase, target_x, target_y, raw_gaze_x, raw_gaze_y, pf_gaze_x, pf_gaze_y, predicted_x, predicted_y\n";
     for (const auto &log : frame_logs)
     {

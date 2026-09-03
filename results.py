@@ -151,10 +151,11 @@ def build_pilot_summary(results_df: pd.DataFrame, group_cols):
         .unstack(fill_value=0)
         .reindex(columns=["FIXED", "NOT_FOVEATED"], fill_value=0)
     )
+    choice.columns.name = "n"
 
     choice["total"] = choice["FIXED"] + choice["NOT_FOVEATED"]
 
-    choice["fixed_ratio"] = (
+    choice["detectability"] = (
         choice["FIXED"] / choice["total"]
     )
 
