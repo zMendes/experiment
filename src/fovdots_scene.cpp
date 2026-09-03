@@ -222,7 +222,7 @@ void FovdotsScene::OnUpdate(float dt)
                 break;
             }
         }
-        else if (experimentCount == 2 )
+        else if (experimentCount == 2)
         {
             m_experiment = new TrackingErrorExperiment(gazePipeline.get(), raw_gaze_log, m_target, subjectPath, false);
             m_experimentType = ExperimentType::TrackingError;
@@ -569,10 +569,12 @@ bool FovdotsScene::createSubjectFolder(int &subjectNumber)
     }
     std::string baseDir = "results";
     baseDir += "/subject_" + std::to_string(subjectNumber);
-    if (!std::filesystem::exists(baseDir))
+    if (std::filesystem::exists(baseDir))
     {
-        std::filesystem::create_directories(baseDir);
-        std::cout << "Created directory: " << baseDir << std::endl;
+        std::cerr << "Subject data already exists: " << baseDir << std::endl;
+        return false;
     }
+    std::filesystem::create_directories(baseDir);
+    std::cout << "Created directory: " << baseDir << std::endl;
     return true;
 }
