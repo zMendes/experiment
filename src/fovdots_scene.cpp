@@ -45,8 +45,32 @@ FovdotsScene::FovdotsScene(int argc, char **argv, std::string texture_path, bool
 {
 
     int n_subject = -1;
-    if (argc > 1)
+    if (argc == 1)
+    {
+        std::cerr << "Usage: " << argv[0] << "<pilot|main|freestyle> <subject_number>" << std::endl;
+        return;
+    }
+    if (argc == 2)
+    {
+        main_experimentType = ExperimentType::Freestyle;
         n_subject = std::stoi(argv[1]);
+    }
+    if (argc == 3)
+    {
+        std::string experimentTypeStr = argv[1];
+        if (experimentTypeStr == "pilot")
+            main_experimentType = ExperimentType::Pilot;
+        else if (experimentTypeStr == "saccade")
+            main_experimentType = ExperimentType::Saccade;
+        else if (experimentTypeStr == "freestyle")
+            main_experimentType = ExperimentType::Freestyle;
+        else
+        {
+            std::cerr << "Invalid experiment type: " << experimentTypeStr << std::endl;
+            return;
+        }
+        n_subject = std::stoi(argv[2]);
+    }
     if (!createSubjectFolder(n_subject))
     {
         std::cerr << "Failed to create subject folder." << std::endl;
@@ -57,8 +81,8 @@ FovdotsScene::FovdotsScene(int argc, char **argv, std::string texture_path, bool
     // Experiment trial data
     m_target = new Target(13.0f);
 
-    //fovdots texture
-    // Load texture from m_texture_path
+    // fovdots texture
+    //  Load texture from m_texture_path
     if (m_isMultipleTextures)
     {
         // load each texture in m_texture_path folder
@@ -177,17 +201,28 @@ void FovdotsScene::OnUpdate(float dt)
     if (m_experiment->IsCompleted())
     {
         experimentCount++;
-        if (experimentCount == 1 && m_experimentType == ExperimentType::TrackingError)
+        if (experimentCount == 1)
         {
-            m_experiment = new Pilot(gazePipeline.get(), raw_gaze_log, frame_logs, m_target, subjectPath);
-            m_experimentType = ExperimentType::Pilot;
+            switch (main_experimentType)
+            {
+            case ExperimentType::Pilot:
+                m_experiment = new Pilot(gazePipeline.get(), raw_gaze_log, frame_logs, m_target, subjectPath);
+                m_experimentType = ExperimentType::Pilot;
+                break;
+            case ExperimentType::Saccade:
+                m_experiment = new SaccadeExperiment(gazePipeline.get(), raw_gaze_log, frame_logs, m_target, subjectPath);
+                m_experimentType = ExperimentType::Saccade;
+                break;
+            case ExperimentType::Freestyle:
+                m_experiment = new FreestyleExperiment(gazePipeline.get(), raw_gaze_log, frame_logs, m_target, subjectPath);
+                m_experimentType = ExperimentType::Freestyle;
+                break;
+            default:
+                std::cerr << "Invalid experiment type: " << static_cast<int>(main_experimentType) << std::endl;
+                break;
+            }
         }
-        else if (experimentCount == 2 && m_experimentType == ExperimentType::Pilot)
-        {
-            m_experiment = new SaccadeExperiment(gazePipeline.get(), raw_gaze_log, frame_logs, m_target, subjectPath);
-            m_experimentType = ExperimentType::Saccade;
-        }
-        else if (experimentCount == 3 && m_experimentType == ExperimentType::Saccade)
+        else if (experimentCount == 2 )
         {
             m_experiment = new TrackingErrorExperiment(gazePipeline.get(), raw_gaze_log, m_target, subjectPath, false);
             m_experimentType = ExperimentType::TrackingError;
@@ -393,11 +428,9 @@ void FovdotsScene::OnRenderTrackingErrorExperiment()
         m_gaze->setBool("showShading", m_showShading);
         glBindVertexArray(m_contentVAO);
         glDrawArrays(GL_TRIANGLES, 0, 6);
-
     }
 
     m_target->draw(*m_cross_shader);
-
 
     if (trackerErrorExperiment->IsResponse())
     {

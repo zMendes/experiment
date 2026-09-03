@@ -85,6 +85,7 @@ private:
     int experimentCount = 0;
     ExperimentType m_experimentType;
     IExperiment *m_experiment = nullptr;
+    ExperimentType main_experimentType;
     std::string subjectPath;
 
     // Foveation parameters
