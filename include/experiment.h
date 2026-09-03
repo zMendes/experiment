@@ -4,7 +4,7 @@
 
 
 enum class ExperimentType {
-    Phase1,
+    Pilot,
     Saccade,
     Freestyle,
     TrackingError

@@ -34,7 +34,7 @@ struct FrameLog
 class SaccadeExperiment : public IExperiment
 {
 public:
-    SaccadeExperiment(GazePipeline *gazePipeline, std::vector<EyeSample> &raw_gaze_log, std::vector<FrameLog> &frame_logs, Target *target, const std::vector<float> &radii, const std::string subjectPath = "");
+    SaccadeExperiment(GazePipeline *gazePipeline, std::vector<EyeSample> &raw_gaze_log, std::vector<FrameLog> &frame_logs, Target *target, const std::string subjectPath = "");
 
     void Update(float dt) override;
     int GetCurrentTrial() const;

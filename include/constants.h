@@ -27,6 +27,9 @@ extern float ASPECT_RATIO;
 extern float near;
 extern float far;
 
+extern std::vector<float> RADII_PILOT;
+extern std::vector<float> RADII_PILOT_SACCADES;
+
 extern std::vector<float> RADII_VECTOR;
 extern std::vector<float> DROPOFF_PERCENTAGES;
 extern unsigned int N_REPETITIONS_CLIP;

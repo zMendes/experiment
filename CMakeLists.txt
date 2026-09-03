@@ -32,7 +32,7 @@ set(FOVDOTS_SOURCES
     src/main.cpp
     src/model.cpp
     src/saccade_experiment.cpp
-    src/phase1_experiment.cpp
+    src/pilot_experiment.cpp
     src/freestyle_experiment.cpp
     src/target.cpp
     src/tracking_error_experiment.cpp

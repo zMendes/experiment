@@ -1,26 +1,36 @@
-#include "phase1_experiment.h"
+#include "pilot_experiment.h"
 #include <iostream>
 #include <fstream>
 #include "utils.h"
 #include "my_random.h"
 #include "constants.h"
 
-Phase1::Phase1(GazePipeline *gazePipeline, std::vector<EyeSample> &raw_gaze_log, std::vector<FrameLog> &frame_logs, Target *target, const std::vector<float> &radii, const std::string subjectPath_)
+Pilot::Pilot(GazePipeline *gazePipeline, std::vector<EyeSample> &raw_gaze_log, std::vector<FrameLog> &frame_logs, Target *target, const std::string subjectPath_)
     : gazePipeline(gazePipeline), raw_gaze_log(raw_gaze_log), frame_logs(frame_logs), m_target(target), subjectPath(subjectPath_)
 {
     m_trialsPerPair = N_REPETITIONS_CLIP;
     std::vector<SaccadeType> saccadeTypes = {SaccadeType::SMALL, SaccadeType::MEDIUM, SaccadeType::LARGE, SaccadeType::NONE};
-    for (int i = 0; i < (int)radii.size(); i++)
+    for (int i = 0; i < (int)RADII_PILOT_SACCADES.size(); i++)
     {
             for (SaccadeType saccadeType : saccadeTypes)
             {
-                float r1 = radii[i];
+                float r1 = RADII_PILOT_SACCADES[i];
                 FoveationConfig a{FoveationMode::STATIC, r1, r1 * 2.0f, 0.0f};
                 ExperimentConfig config{a, saccadeType};
                 for (int n = 0; n < m_trialsPerPair; n++)
                 {
                     m_trials.push_back(config);
                 }
+        }
+    }
+    for (int i = 0; i < (int)RADII_PILOT.size(); i++)
+    {
+        float r1 = RADII_PILOT[i];
+        FoveationConfig a{FoveationMode::STATIC, r1, r1 * 2.0f, 0.0f};
+        ExperimentConfig config{a, SaccadeType::NONE};
+        for (int n = 0; n < m_trialsPerPair; n++)
+        {
+            m_trials.push_back(config);
         }
     }
     MyRandom::Shuffle(m_trials);
@@ -30,7 +40,7 @@ Phase1::Phase1(GazePipeline *gazePipeline, std::vector<EyeSample> &raw_gaze_log,
     m_phase = ExperimentPhase::START;
 }
 
-void Phase1::Update(float dt)
+void Pilot::Update(float dt)
 {
     gazePipeline->update(dt);
     m_phaseTimer += dt;
@@ -101,7 +111,7 @@ void Phase1::Update(float dt)
     frame_logs.push_back({timestamp, m_currentTrial, m_trials[m_currentTrial], m_phase, lastRawGaze, lastGaze, predictedPosition, m_target->getPositionNormalized(), getCurrentRadius(), 0.0f, 0.0f});
 }
 
-void Phase1::NextTrial(int chosenConfig)
+void Pilot::NextTrial(int chosenConfig)
 {
     if (m_phase != ExperimentPhase::RESPONSE && m_phase != ExperimentPhase::START)
         return;
@@ -134,54 +144,54 @@ void Phase1::NextTrial(int chosenConfig)
     m_target->setBlinking(true);
 }
 
-void Phase1::SaveResultsCsv() const
+void Pilot::SaveResultsCsv() const
 {
-    std::ofstream results(subjectPath + "/results_phase1.csv");
+    std::ofstream results(subjectPath + "/results_Pilot.csv");
     results << "trial, radius, saccade_type, chosen\n";
     for (size_t i = 0; i < m_results.size(); ++i)
     {
         results << i << "," << m_trials[i].foveationConfig.innerRadius << "," << saccadeTypeToString(m_trials[i].saccadeType) << "," << (m_results[i] == 0 ? "FIXED" : "NOT_FOVEATED") << "\n";
     }
 
-    std::ofstream frame_log(subjectPath + "/frame_log_phase1.csv");
+    std::ofstream frame_log(subjectPath + "/frame_log_Pilot.csv");
     frame_log << "timestamp, trial, radius, saccade_type, phase, target_x, target_y, raw_gaze_x, raw_gaze_y, pf_gaze_x, pf_gaze_y, predicted_x, predicted_y\n";
     for (const auto &log : frame_logs)
     {
         frame_log << log.timestamp << "," << log.trial << "," << log.config.foveationConfig.innerRadius << "," << saccadeTypeToString(log.config.saccadeType) << "," << toString(log.phase) << "," << normToAngle(log.targetPos).x << "," << normToAngle(log.targetPos).y << "," << normToAngle(log.rawGazePos).x << "," << normToAngle(log.rawGazePos).y << "," << normToAngle(log.gazePos).x << "," << normToAngle(log.gazePos).y << "," << normToAngle(log.predictedPos).x << "," << normToAngle(log.predictedPos).y << "\n";
     }
 }
-int Phase1::GetCurrentTrial() const
+int Pilot::GetCurrentTrial() const
 {
     return m_currentTrial;
 }
 
-int Phase1::GetTotalTrials() const
+int Pilot::GetTotalTrials() const
 {
     return static_cast<int>(m_trials.size());
 }
 
-bool Phase1::ShouldDrawScene() const
+bool Pilot::ShouldDrawScene() const
 {
     return m_phase != ExperimentPhase::PAUSE && m_phase != ExperimentPhase::RESPONSE && m_phase != ExperimentPhase::START;
 }
-bool Phase1::ShouldDrawTarget() const
+bool Pilot::ShouldDrawTarget() const
 {
     return m_phase != ExperimentPhase::RESPONSE;
 }
-bool Phase1::IsResponse() const
+bool Pilot::IsResponse() const
 {
     return m_phase == ExperimentPhase::RESPONSE;
 }
-bool Phase1::IsStart() const
+bool Pilot::IsStart() const
 {
     return m_phase == ExperimentPhase::START;
 }
-bool Phase1::IsCompleted() const
+bool Pilot::IsCompleted() const
 {
     return m_currentTrial >= static_cast<int>(m_trials.size());
 }
 
-glm::vec2 Phase1::getCurrentRadius() const
+glm::vec2 Pilot::getCurrentRadius() const
 {
     if (m_phase == ExperimentPhase::FIXED)
         return angleToNormRadius(m_trials[m_currentTrial].foveationConfig.innerRadius);
@@ -189,7 +199,7 @@ glm::vec2 Phase1::getCurrentRadius() const
         return glm::vec2(0.0f, 0.0f);
 }
 
-glm::vec2 Phase1::getTrueGazePosition() const
+glm::vec2 Pilot::getTrueGazePosition() const
 {
     return predictedPosition;
 }

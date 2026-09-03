@@ -12,7 +12,7 @@
 class FreestyleExperiment : public IExperiment
 {
 public:
-    FreestyleExperiment(GazePipeline *gazePipeline, std::vector<EyeSample> &raw_gaze_log, std::vector<FrameLog> &frame_logs, Target *target, const std::vector<float> &radii, const std::string subjectPath = "");
+    FreestyleExperiment(GazePipeline *gazePipeline, std::vector<EyeSample> &raw_gaze_log, std::vector<FrameLog> &frame_logs, Target *target, const std::string subjectPath = "");
     ~FreestyleExperiment();
 
     void Update(float dt) override;

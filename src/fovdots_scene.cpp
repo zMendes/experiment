@@ -14,7 +14,7 @@
 #include "utils.h"
 #include "my_random.h"
 #include "saccade_experiment.h"
-#include "phase1_experiment.h"
+#include "pilot_experiment.h"
 #include "freestyle_experiment.h"
 #include "tracking_error_experiment.h"
 #include "foveaflex.h"
@@ -99,14 +99,14 @@ FovdotsScene::FovdotsScene(int argc, char **argv, std::string texture_path, bool
     raw_gaze_log = std::vector<EyeSample>();
     frame_logs = std::vector<FrameLog>();
     m_experimentType = ExperimentType::TrackingError;
-    if (m_experimentType == ExperimentType::Phase1)
-        m_experiment = new Phase1(gazePipeline.get(), raw_gaze_log, frame_logs, m_target, RADII_VECTOR, subjectPath);
+    if (m_experimentType == ExperimentType::Pilot)
+        m_experiment = new Pilot(gazePipeline.get(), raw_gaze_log, frame_logs, m_target, subjectPath);
     if (m_experimentType == ExperimentType::Saccade)
-        m_experiment = new SaccadeExperiment(gazePipeline.get(), raw_gaze_log, frame_logs, m_target, RADII_VECTOR, subjectPath);
+        m_experiment = new SaccadeExperiment(gazePipeline.get(), raw_gaze_log, frame_logs, m_target, subjectPath);
     if (m_experimentType == ExperimentType::TrackingError)
         m_experiment = new TrackingErrorExperiment(gazePipeline.get(), raw_gaze_log, m_target, subjectPath);
     if (m_experimentType == ExperimentType::Freestyle)
-        m_experiment = new FreestyleExperiment(gazePipeline.get(), raw_gaze_log, frame_logs, m_target, RADII_VECTOR, subjectPath);
+        m_experiment = new FreestyleExperiment(gazePipeline.get(), raw_gaze_log, frame_logs, m_target, subjectPath);
 }
 
 void FovdotsScene::OnInit(SceneContext &ctx)
@@ -179,12 +179,12 @@ void FovdotsScene::OnUpdate(float dt)
         experimentCount++;
         if (experimentCount == 1 && m_experimentType == ExperimentType::TrackingError)
         {
-            m_experiment = new Phase1(gazePipeline.get(), raw_gaze_log, frame_logs, m_target, RADII_VECTOR, subjectPath);
-            m_experimentType = ExperimentType::Phase1;
+            m_experiment = new Pilot(gazePipeline.get(), raw_gaze_log, frame_logs, m_target, subjectPath);
+            m_experimentType = ExperimentType::Pilot;
         }
-        else if (experimentCount == 2 && m_experimentType == ExperimentType::Phase1)
+        else if (experimentCount == 2 && m_experimentType == ExperimentType::Pilot)
         {
-            m_experiment = new SaccadeExperiment(gazePipeline.get(), raw_gaze_log, frame_logs, m_target, RADII_VECTOR, subjectPath);
+            m_experiment = new SaccadeExperiment(gazePipeline.get(), raw_gaze_log, frame_logs, m_target, subjectPath);
             m_experimentType = ExperimentType::Saccade;
         }
         else if (experimentCount == 3 && m_experimentType == ExperimentType::Saccade)
@@ -204,7 +204,7 @@ void FovdotsScene::OnUpdate(float dt)
 void FovdotsScene::OnRender()
 {
     // if m_experiment is a SaccadeExperiment instance, call OnRenderSaccadeExperiment
-    if (m_experimentType == ExperimentType::Saccade || m_experimentType == ExperimentType::Freestyle || m_experimentType == ExperimentType::Phase1)
+    if (m_experimentType == ExperimentType::Saccade || m_experimentType == ExperimentType::Freestyle || m_experimentType == ExperimentType::Pilot)
         OnRenderSaccadeExperiment();
     else if (m_experimentType == ExperimentType::TrackingError)
         OnRenderTrackingErrorExperiment();

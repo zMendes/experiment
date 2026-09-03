@@ -5,18 +5,18 @@
 #include "my_random.h"
 #include "constants.h"
 
-SaccadeExperiment::SaccadeExperiment(GazePipeline *gazePipeline, std::vector<EyeSample> &raw_gaze_log, std::vector<FrameLog> &frame_logs, Target *target, const std::vector<float> &radii, const std::string subjectPath_)
+SaccadeExperiment::SaccadeExperiment(GazePipeline *gazePipeline, std::vector<EyeSample> &raw_gaze_log, std::vector<FrameLog> &frame_logs, Target *target, const std::string subjectPath_)
     : gazePipeline(gazePipeline), raw_gaze_log(raw_gaze_log), frame_logs(frame_logs), m_target(target), subjectPath(subjectPath_)
 {
     m_trialsPerPair = N_REPETITIONS_CLIP;
     std::vector<SaccadeType> saccadeTypes = {SaccadeType::SMALL, SaccadeType::MEDIUM, SaccadeType::LARGE};
-    for (int i = 0; i < (int)radii.size(); i++)
+    for (int i = 0; i < (int)RADII_VECTOR.size(); i++)
     {
         for (int j = 0; j < (int)DROPOFF_PERCENTAGES.size(); j++)
         {
             for (SaccadeType saccadeType : saccadeTypes)
             {
-                float r1 = radii[i];
+                float r1 = RADII_VECTOR[i];
                 float dropoff = DROPOFF_PERCENTAGES[j];
                 FoveationConfig a{FoveationMode::STATIC, r1, r1 * 2.0f, dropoff};
                 ExperimentConfig config{a, saccadeType};
