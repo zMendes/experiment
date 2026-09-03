@@ -150,7 +150,7 @@ void Pilot::SaveResultsCsv() const
     results << "trial, radius, saccade_type, chosen\n";
     for (size_t i = 0; i < m_results.size(); ++i)
     {
-        results << i << "," << m_trials[i].foveationConfig.innerRadius << "," << saccadeTypeToString(m_trials[i].saccadeType) << "," << (m_results[i] == 0 ? "FIXED" : "NOT_FOVEATED") << "\n";
+        results << i << "," << m_trials[i].foveationConfig.innerRadius << "," << saccadeTypeToString(m_trials[i].saccadeType) << "," << (m_results[i] == 0 ? "NOT_FOVEATED" : "FIXED") << "\n";
     }
 
     std::ofstream frame_log(subjectPath + "/frame_log_pilot.csv");
