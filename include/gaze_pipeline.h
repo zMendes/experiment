@@ -27,7 +27,7 @@ private:
     bool hasNewGaze = false;
     glm::vec2 lastGaze_{0.0f, 0.0f};
 
-    bool useRecordedGaze_;
+    bool useRecordedGaze_, useMouseFallback = false;
     std::vector<EyeSample> recordedGazeSamples;
     unsigned int currentSampleIndex = 0;
     std::string recordedGazeFilePath = "results/raw_gaze.csv";

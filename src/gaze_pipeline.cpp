@@ -3,6 +3,7 @@
 #include <iostream>
 #include <fstream>
 #include <sstream>
+#include "constants.h"
 
 GazePipeline::GazePipeline(IEyeTracker *tracker, bool useRecordedGaze)
     : m_tracker(tracker), useRecordedGaze_(useRecordedGaze)
@@ -23,8 +24,10 @@ void GazePipeline::start()
     }
     if (m_tracker && m_tracker->connect())
         m_tracker->start();
-    else
+    else {
         std::cerr << "Failed to connect to eye tracker." << std::endl;
+        useMouseFallback = true;
+    }
 }
 
 void GazePipeline::stop()
@@ -99,6 +102,15 @@ void GazePipeline::update(float dt)
     }
     if (m_tracker)
         m_tracker->update();
+    if (useMouseFallback)
+    {
+        double xpos, ypos;
+        glfwGetCursorPos(glfwGetCurrentContext(), &xpos, &ypos);
+        glm::vec2 mouseNorm = glm::vec2(xpos / (float)SCR_WIDTH, 1.0f - ypos / (float)SCR_HEIGHT);
+        particleFilter_->step(mouseNorm, glfwGetTime());
+        lastGaze_ = mouseNorm;
+        hasNewGaze = true;
+    }
     const std::vector<EyeSample> samples = m_tracker->getSamplesSinceLastUpdate();
     for (const EyeSample &s : samples)
     {
