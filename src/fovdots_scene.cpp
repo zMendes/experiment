@@ -433,12 +433,16 @@ void FovdotsScene::OnRenderTrackingErrorExperiment()
 
     if (trackerErrorExperiment->IsResponse())
     {
-        if (trackerErrorExperiment->IsFirstTarget())
-        {
-            std::string prompt = "Pressione a tecla ESPACO enquanto estiver olhando para o alvo \npara prosseguir.";
-            text->Render(prompt, 20.0f, 140.0f, 1.0f,
-                         glm::vec3(0.8f, 0.8f, 0.8f), m_screenWidth, m_screenHeight);
-        }
+        std::string prompt;
+        float yPos = 140.0f;
+        if (trackerErrorExperiment->ShouldTextGoUp())
+            yPos = m_screenHeight - 140.0f;
+        if (trackerErrorExperiment->ShouldTryAgain())
+            prompt = "O erro de rastreamento foi muito grande. \nTente novamente.";
+        else
+            prompt = "Pressione a tecla ESPACO enquanto estiver olhando para o alvo \npara prosseguir.";
+        text->Render(prompt, 20.0f, yPos, 1.0f,
+                     glm::vec3(0.8f, 0.8f, 0.8f), m_screenWidth, m_screenHeight);
     }
 }
 void FovdotsScene::OnShutdown()

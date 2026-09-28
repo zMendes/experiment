@@ -40,13 +40,23 @@ void TrackingErrorExperiment::Update(float dt)
     // if m_targetTimer is inside gazeRange, record gaze position
     if (m_targetTimer >= gaze_range && m_targetTimer <= m_targetTime - gaze_range && m_isRunning)
     {
-        frame_logs.push_back({glfwGetTime(), getTrueGazePosition(), gazePipeline->getCurrentRawGaze(), m_targetPositions[m_currentPos] / glm::vec2(SCR_WIDTH, SCR_HEIGHT)});
+        m_targetGazePositions.push_back(getTrueGazePosition());
+        potential_frame_logs.push_back({glfwGetTime(), getTrueGazePosition(), gazePipeline->getCurrentRawGaze(), m_targetPositions[m_currentPos] / glm::vec2(SCR_WIDTH, SCR_HEIGHT)});
     }
 
     if (m_targetTimer >= m_targetTime && m_isRunning)
     {
-        m_isRunning = false;
         m_isWaitingResponse = true;
+        m_isRunning = false;
+
+        passedTargetErrorCheck = checkTargetErrorOk();
+        if (!passedTargetErrorCheck)
+        {
+            potential_frame_logs.clear();
+            return;
+        }
+        frame_logs.insert(frame_logs.end(), potential_frame_logs.begin(), potential_frame_logs.end());
+        potential_frame_logs.clear();
         m_currentPos++;
     }
     if (m_currentPos >= m_targets)
@@ -85,6 +95,10 @@ bool TrackingErrorExperiment::IsCompleted() const
 {
     return m_isCompleted;
 }
+bool TrackingErrorExperiment::ShouldTryAgain() const
+{
+    return !passedTargetErrorCheck;
+}
 
 glm::vec2 TrackingErrorExperiment::getTrueGazePosition() const
 {
@@ -112,7 +126,23 @@ void TrackingErrorExperiment::SaveResultsCsv() const
     frame_log << "timestamp, target_x, target_y, raw_gaze_x, raw_gaze_y, pf_gaze_x, pf_gaze_y \n";
     for (const auto &log : frame_logs)
     {
-        frame_log << log.timestamp << "," << normToAngle(log.targetPos).x << "," << normToAngle(log.targetPos).y << ","<< normToAngle(log.rawGazePos).x << "," << normToAngle(log.rawGazePos).y << "," << normToAngle(log.gazePos).x << "," << normToAngle(log.gazePos).y << "\n";
+        frame_log << log.timestamp << "," << normToAngle(log.targetPos).x << "," << normToAngle(log.targetPos).y << "," << normToAngle(log.rawGazePos).x << "," << normToAngle(log.rawGazePos).y << "," << normToAngle(log.gazePos).x << "," << normToAngle(log.gazePos).y << "\n";
     }
     frame_log.close();
+}
+
+bool TrackingErrorExperiment::checkTargetErrorOk()
+{
+    if (m_targetGazePositions.empty())
+        return false;
+    glm::vec2 targetPos = normToAngle(m_targetPositions[m_currentPos] / glm::vec2(SCR_WIDTH, SCR_HEIGHT));
+    float error_cum = 0.0f;
+    for (auto &gaze : m_targetGazePositions)
+    {
+        float error = glm::length(normToAngle(gaze) - targetPos);
+        error_cum += error;
+    }
+    float error_avg = error_cum / static_cast<float>(m_targetGazePositions.size());
+    m_targetGazePositions.clear();
+    return error_avg <= ACCEPTABLE_ERROR_DEG;
 }

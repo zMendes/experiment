@@ -40,6 +40,9 @@ public:
     bool IsStart() const;
     glm::vec2 getTrueGazePosition() const;
     bool IsFirstTarget() const { return m_currentPos == 0; }
+    bool ShouldTryAgain() const;
+    bool ShouldTextGoUp() const { return m_currentPos >= 6; }
+    bool checkTargetErrorOk();
 
 private:
     std::string subjectPath;
@@ -51,6 +54,7 @@ private:
     const float padY = 90.0f;
     std::vector<glm::vec2> m_targetPositions;
     std::vector<int> m_results;
+    std::vector<glm::vec2> m_targetGazePositions;
 
     int m_currentPos = 0;
     int m_trialsPerPair;
@@ -58,6 +62,8 @@ private:
     float m_targetTime = 2.0f;
     float m_targetTimer = 0.0f;
     float gaze_range = 0.50f;
+    float ACCEPTABLE_ERROR_DEG = 2.5f;
+    bool passedTargetErrorCheck = true;
     glm::vec2 trueGazePosition;
 
     Target *m_target = nullptr;
@@ -69,5 +75,7 @@ private:
 
     // logging
     std::vector<ErrorFrameLog> frame_logs;
+    std::vector<ErrorFrameLog> potential_frame_logs;
+
     std::vector<EyeSample> raw_gaze_log;
 };
