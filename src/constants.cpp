@@ -49,13 +49,14 @@ Main
 24–30 participantes;
 curva
 
-== Dinamico == 
-R_min_agg = r_75% fixation ~ 3.75 ==> 4
-R_min_conservative = 60% fixation ~ 5.75 ==> 6
+Perfil	         Dinâmico	    Fixo equivalente
+Agressivo	    3,75°–7,0°	        7,0°
+Conservador	    5,75°–9,0°	        9,0°
 
-== Fixo ==
-R_agg = r_75% saccade ~ 5.4 ==> 5.5
-R_conservative = r_60% saccade ~ 7.0
+3,75° = fixation \(r_{75}\).
+5,75° = fixation \(r_{60}\).
+7,0° = fixation ~ r_55
+9,0° = raio de baixa detectabilidade/nível de acaso.
 
 == Sacadas ==
 Pequena  = [3, 5] dva
