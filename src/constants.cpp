@@ -51,12 +51,12 @@ curva
 
 Perfil	         Dinâmico	    Fixo equivalente
 Agressivo	    3,75°–7,0°	        7,0°
-Conservador	    5,75°–9,0°	        9,0°
+Conservador	    5,45°–9,0°	        9,0°
 
 3,75° = fixation \(r_{75}\).
-5,75° = fixation \(r_{60}\).
+5,45° = saccade \(r_{75}\).
 7,0° = fixation ~ r_55
-9,0° = raio de baixa detectabilidade/nível de acaso.
+9,0° = fixation ~ better
 
 == Sacadas ==
 Pequena  = [3, 5] dva
