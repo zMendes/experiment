@@ -42,32 +42,23 @@ float ALPHA = 1.0f;
 float BETA = 1.0f;
 
 /*
-Pilot
-
-Como a detectabilidade de foveação varia em função do raio?
-
-5 raios x 4 movimentos x 2 repeticoes  = 40
-8-10 participantes (Tursun et al.)
-fovdots
-
-Atualizar pergunta: Qual é o clipe que apresenta foveação?
-
-Criar a curva e identificar baseado no threshold de detectabilidade (75%)
-Com isso, escolher 2 raios para o main
-
-3 - Fixo (1) => 3 repeticoes ------------- 3
-4.5  - sacada (4) => 3 repeticoes ---- |
-6 - sacada (4) => 3 repeticoes ---------- 36 ======= 42
-7.5 - sacada (4) => 3 repeticoeS ------\
-9 - Fixo (1) => 3 Repeticoes ------------ 3
-
 Main
-O FoveaFlex é não-inferior à foveação de raio fixo em nitidez para os raios escolhidos?
+"Qual o ganho do raio dinâmico em comparação ao raio fixo nas mesmas condições?"
 
-2 raios x 2 dropoffs  x 3 saccades x 4 repeticoes  = 48 
+2 raios dinamicos + 2 raios fixos x 2 saccades x 8 repeticoes  = 64 
 24–30 participantes;
-primary non-inferiority analysis;
-mixed-effects logistic model;
-per-saccade estimates even when the primary test aggregates them;
-fragment/GPU-cost metrics;
+curva
+
+== Dinamico == 
+R_min_agg = r_75% fixation ~ 3.75 ==> 4
+R_min_conservative = 60% fixation ~ 5.75 ==> 6
+
+== Fixo ==
+R_agg = r_75% saccade ~ 5.4 ==> 5.5
+R_conservative = r_60% saccade ~ 7.0
+
+== Sacadas ==
+Pequena  = [3, 5] dva
+Grande  = [13, 17] dva
+
 */
