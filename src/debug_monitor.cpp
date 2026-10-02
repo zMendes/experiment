@@ -25,13 +25,12 @@ static std::string formatVec2(const glm::vec2 &v, int decimals = 3)
 
 void DebugMonitor::Init(GLFWwindow *experimentWindow)
 {
+    std::cout << "Initializing Debug Monitor..." << std::endl;
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
     glfwWindowHint(GLFW_DECORATED, GLFW_TRUE);
-
-    m_window = glfwCreateWindow(SCR_WIDTH, SCR_HEIGHT, "Debug Monitor", nullptr, nullptr);
 
     int monitorCount = 0;
     GLFWmonitor **monitors = glfwGetMonitors(&monitorCount);
@@ -40,7 +39,11 @@ void DebugMonitor::Init(GLFWwindow *experimentWindow)
     {
         int x, y;
         glfwGetMonitorPos(monitors[1], &x, &y);
-        glfwSetWindowPos(m_window, x + 1, y + 1);
+        const GLFWvidmode *mode = glfwGetVideoMode(monitors[1]);
+        m_windowWidth = mode->width;
+        m_windowHeight = mode->height;
+        m_window = glfwCreateWindow(m_windowWidth, m_windowHeight, "Debug Monitor", nullptr, nullptr);
+        glfwSetWindowPos(m_window, x, y);
     }
 
     glfwMakeContextCurrent(m_window);
@@ -58,8 +61,8 @@ void DebugMonitor::Init(GLFWwindow *experimentWindow)
     glGenBuffers(1, &m_vbo);
 
     m_projection = glm::ortho(
-        0.0f, (float)SCR_WIDTH,
-        0.0f, (float)SCR_HEIGHT);
+        0.0f, (float)m_windowWidth,
+        0.0f, (float)m_windowHeight);
 
     float s = 10.0f;
 
@@ -103,7 +106,7 @@ void DebugMonitor::DrawCross(const DebugState &state)
         return;
 
     glm::mat4 model = glm::translate(glm::mat4(1.0f),
-                                     glm::vec3(state.target.x * SCR_WIDTH, state.target.y * SCR_HEIGHT, 0.0f));
+                                     glm::vec3(state.target.x * m_windowWidth, state.target.y * m_windowHeight, 0.0f));
 
     m_shader->use();
     m_shader->setMat4("model", model);
@@ -156,16 +159,16 @@ void DebugMonitor::Render(const DebugState &state)
     DrawCross(state);
 
     m_gaze_shader->use();
-    m_gaze_shader->setVec2("gaze", state.trueGaze * glm::vec2(width, height));
+    m_gaze_shader->setVec2("gaze", state.trueGaze * glm::vec2(m_windowWidth, m_windowHeight));
     m_gaze_shader->setFloat("radius", angleToPixels(0.15f));
     m_gaze_shader->setVec4("color", glm::vec4(0.0, 1.0, 0.0, 1.0));
     glBindVertexArray(m_contentVAO);
     glDrawArrays(GL_TRIANGLES, 0, 6);
-    m_gaze_shader->setVec2("gaze", state.filteredGaze * glm::vec2(width, height));
+    m_gaze_shader->setVec2("gaze", state.filteredGaze * glm::vec2(m_windowWidth, m_windowHeight));
     m_gaze_shader->setFloat("radius", angleToPixels(0.06f));
     m_gaze_shader->setVec4("color", glm::vec4(0.0, 1.0, 1.0, 0.4));
     glDrawArrays(GL_TRIANGLES, 0, 6);
-    m_gaze_shader->setVec2("gaze", state.rawGaze * glm::vec2(width, height));
+    m_gaze_shader->setVec2("gaze", state.rawGaze * glm::vec2(m_windowWidth, m_windowHeight));
     m_gaze_shader->setFloat("radius", angleToPixels(0.1f));
     m_gaze_shader->setVec4("color", glm::vec4(0.0, 0.0, 1.0, 0.2));
     glDrawArrays(GL_TRIANGLES, 0, 6);

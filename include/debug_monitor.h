@@ -23,8 +23,11 @@ private:
     bool ShouldRender(double currentTime);
     void DrawCross(const DebugState &state);
 
+
     GLFWwindow *m_window = nullptr;
     GLFWwindow *m_experimentWindow = nullptr;
+
+    int m_windowWidth, m_windowHeight;
 
     Shader *m_shader = nullptr;
     Shader *m_gaze_shader = nullptr;
