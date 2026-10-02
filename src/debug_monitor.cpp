@@ -128,9 +128,6 @@ void DebugMonitor::Render(const DebugState &state)
 
     double now = glfwGetTime();
 
-    if (!ShouldRender(now))
-        return;
-
     if (radiusCount == 0)
         averageRadius = state.radiusDva;
     else

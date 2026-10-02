@@ -119,8 +119,8 @@ FovdotsScene::FovdotsScene(int argc, char **argv, std::string texture_path, bool
 
     tracker = createTracker();
     gazePipeline = std::make_unique<GazePipeline>(tracker.get(), false);
-    if (!gazePipeline->start())
-        m_experimentType = main_experimentType;
+    if (gazePipeline->start())
+        m_experimentType = ExperimentType::TrackingError;
     else
         m_experimentType = ExperimentType::Freestyle;
 
