@@ -45,9 +45,12 @@ public:
     void setShowArrow(bool show);
     void setBlinking(bool enabled);
     void toNextPosition();
+    void getNextForSecondClip();
 
 private:
     void init();
+    void getNextPositionByDist(float distDva);
+
 
 private:
     unsigned int VAO, VBO;
@@ -61,6 +64,7 @@ private:
     bool blinkVisible = true;
     float blinkTimer = 0.0f;
     float blinkDuration = 0.15f;
+    float lastSaccadeDist = 0.0f;
     SaccadeType nextSaccade;
 
     float minSaccadeDistanceDva = 2.0f;

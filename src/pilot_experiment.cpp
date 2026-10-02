@@ -81,7 +81,7 @@ void Pilot::Update(float dt)
         {
             m_phaseTimer = 0.0f;
             m_saccadeDone = false;
-            m_target->getTwoRandomPositions();
+            m_target->getNextForSecondClip();
             if (m_previousPhase == ExperimentPhase::FIXED)
                 m_phase = ExperimentPhase::NOT_FOVEATED;
             else

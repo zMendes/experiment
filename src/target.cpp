@@ -71,9 +71,6 @@ void Target::setTwoPositions(glm::vec2 pos1, glm::vec2 pos2)
 void Target::getTwoRandomPositions()
 {
     setToCenter();
-    int contentX = (SCR_WIDTH - CONTENT_WIDTH) / 2;
-    int contentY = (SCR_HEIGHT - CONTENT_HEIGHT) / 2;
-    int borderPadding = 20 + m_size; // padding to avoid target being too close to the edge
 
     float minDist, maxDist;
     if (nextSaccade == SaccadeType::SMALL)
@@ -99,7 +96,21 @@ void Target::getTwoRandomPositions()
     }
 
     float distDva = MyRandom::Float(minDist, maxDist);
+    getNextPositionByDist(distDva);
+}
+void Target::getNextPositionByDist(float distDva)
+{
+    if (nextSaccade == SaccadeType::NONE)
+    {
+        nextPosition = position;
+        hasNextPosition = false;
+        return;
+    }
     float dist = angleToPixels(distDva);
+
+    int contentX = (SCR_WIDTH - CONTENT_WIDTH) / 2;
+    int contentY = (SCR_HEIGHT - CONTENT_HEIGHT) / 2;
+    int borderPadding = 20 + m_size; // padding to avoid target being too close to the edge
 
     const int minX = contentX + borderPadding;
     const int maxX = contentX + CONTENT_WIDTH - 1 - borderPadding;
@@ -107,7 +118,6 @@ void Target::getTwoRandomPositions()
     const int maxY = contentY + CONTENT_HEIGHT - 1 - borderPadding;
 
     constexpr int MAX_TRIES = 1000;
-
     bool found = false;
 
     for (int attempt = 0; attempt < MAX_TRIES; ++attempt)
@@ -139,6 +149,13 @@ void Target::getTwoRandomPositions()
 
         hasNextPosition = false;
     }
+    lastSaccadeDist = distDva;
+}
+
+void Target::getNextForSecondClip()
+{
+    setToCenter();
+    getNextPositionByDist(lastSaccadeDist);
 }
 
 void Target::setToCenter()
