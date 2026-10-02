@@ -1,6 +1,5 @@
 #pragma once
 
-#include <deque>
 #include <glm/glm.hpp>
 
 #include "debug_state.h"
@@ -38,5 +37,6 @@ private:
     double m_lastRender = 0.0;
     double m_renderInterval = 0.1;
 
-    std::deque<glm::vec2> m_gazeTrail;
+    float averageRadius;
+    int radiusCount = 0;
 };

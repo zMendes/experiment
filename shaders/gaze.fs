@@ -4,6 +4,7 @@ out vec4 FragColor;
 
 uniform vec2 gaze;
 uniform float radius;
+uniform vec4 color;
 
 void main()
 {
@@ -11,5 +12,5 @@ void main()
     if (distance > radius) {
         discard;
     }
-    FragColor = vec4(0.0, 0.0, 1.0, 0.2);
+    FragColor = vec4(color);
 }

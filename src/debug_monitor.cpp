@@ -128,6 +128,12 @@ void DebugMonitor::Render(const DebugState &state)
     if (!ShouldRender(now))
         return;
 
+    if (radiusCount == 0)
+        averageRadius = state.radiusDva;
+    else
+        averageRadius = (averageRadius * radiusCount + state.radiusDva) / (radiusCount + 1);
+    radiusCount++;
+
     GLFWwindow *previousContext = glfwGetCurrentContext();
 
     glfwMakeContextCurrent(m_window);
@@ -151,8 +157,17 @@ void DebugMonitor::Render(const DebugState &state)
 
     m_gaze_shader->use();
     m_gaze_shader->setVec2("gaze", state.trueGaze * glm::vec2(width, height));
-    m_gaze_shader->setFloat("radius", angleToPixels(0.1f));
+    m_gaze_shader->setFloat("radius", angleToPixels(0.15f));
+    m_gaze_shader->setVec4("color", glm::vec4(0.0, 1.0, 0.0, 1.0));
     glBindVertexArray(m_contentVAO);
+    glDrawArrays(GL_TRIANGLES, 0, 6);
+    m_gaze_shader->setVec2("gaze", state.filteredGaze * glm::vec2(width, height));
+    m_gaze_shader->setFloat("radius", angleToPixels(0.06f));
+    m_gaze_shader->setVec4("color", glm::vec4(0.0, 1.0, 1.0, 0.4));
+    glDrawArrays(GL_TRIANGLES, 0, 6);
+    m_gaze_shader->setVec2("gaze", state.rawGaze * glm::vec2(width, height));
+    m_gaze_shader->setFloat("radius", angleToPixels(0.1f));
+    m_gaze_shader->setVec4("color", glm::vec4(0.0, 0.0, 1.0, 0.2));
     glDrawArrays(GL_TRIANGLES, 0, 6);
 
     float x = 20.0f;
@@ -196,7 +211,7 @@ void DebugMonitor::Render(const DebugState &state)
     drawText("Filtered target error: " + formatFloat(state.filteredTargetErrorDva), green);
     y -= 10.0f;
 
-    drawText("Radius: " + formatFloat(state.radiusDva), yellow);
+    drawText("Avg Radius: " + formatFloat(averageRadius), yellow);
     y -= 10.0f;
 
     constexpr float GOOD_ERROR_DVA = 2.0f;

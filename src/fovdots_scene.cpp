@@ -432,6 +432,7 @@ void FovdotsScene::OnRenderTrackingErrorExperiment()
     glm::vec2 gaze = trackerErrorExperiment->getTrueGazePosition() * glm::vec2(m_screenWidth, m_screenHeight);
     m_gaze->setVec2("gaze", gaze);
     m_gaze->setFloat("radius", angleToPixels(0.1f));
+    m_gaze->setVec4("color", glm::vec4(0.0, 0.0, 1.0, 0.2));
     glBindVertexArray(m_contentVAO);
     glDrawArrays(GL_TRIANGLES, 0, 6);
 
