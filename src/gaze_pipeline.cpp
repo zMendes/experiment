@@ -15,21 +15,23 @@ GazePipeline::GazePipeline(IEyeTracker *tracker, bool useRecordedGaze)
                                                        0.02f);       // initVelStd
 }
 
-void GazePipeline::start()
+bool GazePipeline::start()
 {
     if (useRecordedGaze_)
     {
         readRecordedGazeSamples();
-        return;
+        return true;
     }
     if (m_tracker && m_tracker->connect())
         m_tracker->start();
-    else {
+    else
+    {
         std::cerr << "Failed to connect to eye tracker." << std::endl;
         useMouseFallback = true;
+        return false;
     }
+    return true;
 }
-
 void GazePipeline::stop()
 {
     if (m_tracker)

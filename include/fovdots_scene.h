@@ -12,6 +12,8 @@
 #include <cmath>
 #include "eyetracker.h"
 #include "saccade_experiment.h"
+#include "debug_state.h"
+#include "debug_monitor.h"
 
 class FovdotsScene : public IScene
 {
@@ -24,16 +26,22 @@ public:
     void OnRenderSaccadeExperiment();
     void OnRenderTrackingErrorExperiment();
     void OnShutdown() override;
+    void OnRenderDebugMonitor()
+    {
+        DebugState debugState = GetDebugState();
+        if (m_debugMonitor)
+            m_debugMonitor->Render(debugState);
+    }
 
     void mouse_callback(GLFWwindow *window, double xpos, double ypos);
     void key_callback(GLFWwindow *window, int key, int scancode, int action, int mods);
     void framebuffer_size_callback(GLFWwindow *window, int width, int height);
 
 private:
-    void InitQuad(GLuint *quadVAO);
     void InitFramebuffers();
     std::unique_ptr<IEyeTracker> createTracker();
     bool createSubjectFolder(int &subjectNumber);
+    DebugState GetDebugState() const;
 
 private:
     SceneContext m_ctx;
@@ -95,4 +103,7 @@ private:
 
     unsigned int fovQualityMedium;
     unsigned int fovQualityLow;
+
+    // Debug monitor
+    DebugMonitor *m_debugMonitor = nullptr;
 };

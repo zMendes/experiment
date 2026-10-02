@@ -38,6 +38,7 @@ set(FOVDOTS_SOURCES
     src/tracking_error_experiment.cpp
     src/text.cpp
     src/utils.cpp
+    src/debug_monitor.cpp
     external/glad.c
     external/stb_image.cpp
 )

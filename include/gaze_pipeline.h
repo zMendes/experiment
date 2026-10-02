@@ -10,7 +10,7 @@ class GazePipeline
 public:
     GazePipeline(IEyeTracker *tracker, bool useRecordedGaze = false);
 
-    void start();
+    bool start();
     void stop();
     void update(float dt);
 

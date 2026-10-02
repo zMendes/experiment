@@ -22,15 +22,18 @@ float ASPECT_RATIO = (float)SCR_WIDTH / (float)SCR_HEIGHT;
 float near = 0.1f;
 float far = 10000.0f;
 
-const std::string FONT_PATH = "C:\\Users\\leo\\Documents\\liberation_mono\\LiberationMono-Bold.ttf";
-const std::string FOVDOTS_PATH = "c:\\Users\\leo\\Documents\\fovdots\\content_1_ref";
+const std::string FONT_PATH = "C:\\Users\\loe\\Documents\\liberation_mono\\LiberationMono-Bold.ttf";
+const std::string FOVDOTS_PATH = "c:\\Users\\loe\\Documents\\fovdots\\content_1_ref";
 
 //----------EXPERIMENT DEFINITIONS----------
 unsigned int N_REPETITIONS_CLIP = 3;
 
 std::vector<float> RADII_PILOT = {3.0f, 9.0f};
-std::vector <float> RADII_PILOT_SACCADES = {4.5f, 6.0f, 7.5f,};
-
+std::vector<float> RADII_PILOT_SACCADES = {
+    4.5f,
+    6.0f,
+    7.5f,
+};
 
 std::vector<float> RADII_VECTOR = {3.0f, 4.0f, 6.0f};
 std::vector<float> DROPOFF_PERCENTAGES = {0.20f, 0.60f};
@@ -45,7 +48,7 @@ float BETA = 1.0f;
 Main
 "Qual o ganho do raio dinâmico em comparação ao raio fixo nas mesmas condições?"
 
-2 raios dinamicos + 2 raios fixos x 2 saccades x 8 repeticoes  = 64 
+2 raios dinamicos + 2 raios fixos x 2 saccades x 8 repeticoes  = 64
 24–30 participantes;
 curva
 

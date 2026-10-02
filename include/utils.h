@@ -27,3 +27,4 @@ float normRadiusToAngle(glm::vec2 norm_radius);
 unsigned int loadTexture(char const *path);
 std::vector<std::string> getTexturesInDirectory(const std::string &directory);
 void createFramebuffers(unsigned int &fbo, unsigned int &texture, unsigned int &rbo, int width, int height);
+void initQuad(GLuint *quadVAO);

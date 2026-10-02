@@ -119,10 +119,13 @@ FovdotsScene::FovdotsScene(int argc, char **argv, std::string texture_path, bool
 
     tracker = createTracker();
     gazePipeline = std::make_unique<GazePipeline>(tracker.get(), false);
-    gazePipeline->start();
+    if (!gazePipeline->start())
+        m_experimentType = main_experimentType;
+    else
+        m_experimentType = ExperimentType::Freestyle;
+
     raw_gaze_log = std::vector<EyeSample>();
     frame_logs = std::vector<FrameLog>();
-    m_experimentType = ExperimentType::TrackingError;
     if (m_experimentType == ExperimentType::Pilot)
         m_experiment = new Pilot(gazePipeline.get(), raw_gaze_log, frame_logs, m_target, subjectPath);
     if (m_experimentType == ExperimentType::Saccade)
@@ -176,7 +179,7 @@ void FovdotsScene::OnInit(SceneContext &ctx)
     m_compositeShader = new Shader("shaders/composite.vs", "shaders/composite.fs");
     m_gaze = new Shader("shaders/gaze.vs", "shaders/gaze.fs");
 
-    InitQuad(&m_contentVAO);
+    initQuad(&m_contentVAO);
 
     fovQualityLow = FOV_LOW_QUALITY;
     fovQualityMedium = FOV_MEDIUM_QUALITY;
@@ -184,6 +187,9 @@ void FovdotsScene::OnInit(SceneContext &ctx)
 
     text = new Text();
     text->Init(FONT_PATH, "shaders/text.vs", "shaders/text.fs", 48);
+
+    m_debugMonitor = new DebugMonitor();
+    m_debugMonitor->Init(m_ctx.window);
 }
 
 void FovdotsScene::OnUpdate(float dt)
@@ -454,31 +460,6 @@ void FovdotsScene::OnShutdown()
     delete m_experiment;
 }
 
-void FovdotsScene::InitQuad(GLuint *quadVAO)
-{
-    float quadVertices[] = {
-        -1.0f, 1.0f, 0.0f, 1.0f,
-        -1.0f, -1.0f, 0.0f, 0.0f,
-        1.0f, -1.0f, 1.0f, 0.0f,
-
-        -1.0f, 1.0f, 0.0f, 1.0f,
-        1.0f, -1.0f, 1.0f, 0.0f,
-        1.0f, 1.0f, 1.0f, 1.0f};
-    unsigned int quadVBO;
-    glGenVertexArrays(1, quadVAO);
-    glGenBuffers(1, &quadVBO);
-    glBindVertexArray(*quadVAO);
-    glBindBuffer(GL_ARRAY_BUFFER, quadVBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(quadVertices), quadVertices, GL_STATIC_DRAW);
-
-    glEnableVertexAttribArray(0);
-    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void *)0);
-
-    glEnableVertexAttribArray(1);
-    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void *)(2 * sizeof(float)));
-    glBindVertexArray(0);
-}
-
 void FovdotsScene::InitFramebuffers()
 {
     glGenFramebuffers(1, &m_fbo);
@@ -557,6 +538,35 @@ std::unique_ptr<IEyeTracker> FovdotsScene::createTracker()
     std::cout << "No eye tracker defined. Running without eye tracking." << std::endl;
     return nullptr;
 #endif
+}
+
+DebugState FovdotsScene::GetDebugState() const
+{
+    DebugState state;
+
+    if (!gazePipeline || !m_target || !m_experiment)
+        return state;
+
+    state.rawGaze = gazePipeline->getCurrentRawGaze();
+    state.filteredGaze = gazePipeline->getCurrentFilteredGaze();
+    state.trueGaze = m_experiment->getTrueGazePosition();
+
+    state.target = m_target->getPositionNormalized();
+    state.radius = m_experiment->getCurrentRadius();
+    state.radiusDva = normRadiusToAngle(state.radius);
+
+    const glm::vec2 targetDva = normToAngle(state.target);
+    state.rawTargetErrorDva = glm::length(normToAngle(state.rawGaze) - targetDva);
+    state.filteredTargetErrorDva = glm::length(normToAngle(state.filteredGaze) - targetDva);
+
+    state.currentTrial = m_experiment->GetCurrentTrial();
+    state.totalTrials = m_experiment->GetTotalTrials();
+
+    state.isStart = m_experiment->IsStart();
+    state.isResponse = m_experiment->IsResponse();
+    state.shouldDrawScene = m_experiment->ShouldDrawScene();
+
+    return state;
 }
 
 bool FovdotsScene::createSubjectFolder(int &subjectNumber)

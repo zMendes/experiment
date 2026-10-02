@@ -44,7 +44,7 @@ bool Engine::InitGLFW()
     }
 
     glfwMakeContextCurrent(m_window);
-    glfwSwapInterval(1); // uncapped FPS
+    glfwSwapInterval(0); // uncapped FPS
 
     return true;
 }
@@ -92,6 +92,7 @@ void Engine::MainLoop()
     float now;
     while (!glfwWindowShouldClose(m_window))
     {
+        glfwMakeContextCurrent(m_window);
         frameCount++;
         now = glfwGetTime();
         m_deltaTime = now - currentTime;
@@ -107,6 +108,11 @@ void Engine::MainLoop()
 
         m_scene->OnRender();
         glfwSwapBuffers(m_window);
+
+        // Debug monitor rendering
+        m_scene->OnRenderDebugMonitor();
+        glfwMakeContextCurrent(m_window);
+
         glfwPollEvents();
     }
 }

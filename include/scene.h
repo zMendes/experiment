@@ -11,4 +11,5 @@ public:
     virtual void OnUpdate(float deltaTime) = 0;
     virtual void OnRender() = 0;
     virtual void OnShutdown() = 0;
+    virtual void OnRenderDebugMonitor() = 0;
 };
