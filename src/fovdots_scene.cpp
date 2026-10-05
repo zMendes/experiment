@@ -60,7 +60,7 @@ FovdotsScene::FovdotsScene(int argc, char **argv, std::string texture_path, bool
         std::string experimentTypeStr = argv[1];
         if (experimentTypeStr == "pilot")
             main_experimentType = ExperimentType::Pilot;
-        else if (experimentTypeStr == "saccade")
+        else if (experimentTypeStr == "main")
             main_experimentType = ExperimentType::Saccade;
         else if (experimentTypeStr == "freestyle")
             main_experimentType = ExperimentType::Freestyle;
@@ -390,11 +390,7 @@ void FovdotsScene::OnRenderSaccadeExperiment()
         glViewport(0, 0, m_screenWidth, m_screenHeight);
         glClearColor(0.f, 0.f, 0.f, 1.f);
         m_screenShader->setBool("showShading", m_showShading);
-        std::string prompt;
-        if (m_experimentType == ExperimentType::Saccade)
-            prompt = "Qual clipe tem a imagem mais nitida?\n(1) Clipe 1\n(2) Clipe 2";
-        else if (m_experimentType == ExperimentType::Pilot)
-            prompt = "Qual clipe apresenta foveacao?\n(1) Clipe 1\n(2) Clipe 2";
+        std::string prompt = "Qual clipe apresenta foveacao?\n(1) Clipe 1\n(2) Clipe 2";
         text->Render(prompt, 50.0f, m_screenHeight - 100.0f, 1.0f, glm::vec3(0.8f, 0.8f, 0.8f), m_screenWidth, m_screenHeight);
 
         std::string count = std::to_string(m_experiment->GetCurrentTrial() + 1) + "/" + std::to_string(m_experiment->GetTotalTrials());

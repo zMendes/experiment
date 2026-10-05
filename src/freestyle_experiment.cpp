@@ -8,7 +8,7 @@
 FreestyleExperiment::FreestyleExperiment(GazePipeline *gazePipeline, std::vector<EyeSample> &raw_gaze_log, std::vector<FrameLog> &frame_logs, Target *target, const std::string subjectPath_)
     : gazePipeline(gazePipeline), raw_gaze_log(raw_gaze_log), frame_logs(frame_logs), m_target(target), subjectPath(subjectPath_)
 {
-    m_experimentConfig = new ExperimentConfig{FoveationMode::ADAPTIVE, RADII_VECTOR[0], RADII_VECTOR[0] * 2.0f, DROPOFF_PERCENTAGES[0], SaccadeType::NONE};
+    m_experimentConfig = new ExperimentConfig{FoveationMode::ADAPTIVE, RADII_FOVEAFLEX[0].first, RADII_FOVEAFLEX[0].first*2, RADII_FOVEAFLEX[0].second, SaccadeType::NONE};
     foveaflex = new FoveaFlex(m_experimentConfig->foveationConfig);
     target->setBlinking(false);
     target->setTwoPositions(
@@ -85,7 +85,7 @@ void FreestyleExperiment::SaveResultsCsv() const
     frame_log << "timestamp, trial, radius, dropoff, saccade_type, phase, target_x, target_y, raw_gaze_x, raw_gaze_y, current_gaze_pf_x, current_gaze_pf_y, predicted_pf_x, predicted_pf_y, current_radius, error, delta_error\n";
     for (const auto &log : frame_logs)
     {
-        frame_log << log.timestamp << "," << log.trial << "," << log.config.foveationConfig.innerRadius << "," << round(log.config.foveationConfig.minRadiusPercentage * 100.0f) << "," << (int)log.config.saccadeType << "," << toString(log.phase) << "," << log.targetPos.x << "," << log.targetPos.y << "," << log.rawGazePos.x << "," << log.rawGazePos.y << "," << log.gazePos.x << "," << log.gazePos.y << " ," << log.predictedPos.x << "," << log.predictedPos.y << "," << normRadiusToAngle(log.currentRadius) << "," << log.currentError << "," << log.deltaError << "\n";
+        frame_log << log.timestamp << "," << log.trial << "," << log.config.foveationConfig.innerRadius << "," << round(log.config.foveationConfig.maxRadius * 100.0f) << "," << (int)log.config.saccadeType << "," << toString(log.phase) << "," << log.targetPos.x << "," << log.targetPos.y << "," << log.rawGazePos.x << "," << log.rawGazePos.y << "," << log.gazePos.x << "," << log.gazePos.y << " ," << log.predictedPos.x << "," << log.predictedPos.y << "," << normRadiusToAngle(log.currentRadius) << "," << log.currentError << "," << log.deltaError << "\n";
     }
     frame_log.close();
 }

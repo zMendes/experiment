@@ -18,7 +18,7 @@ def load_frame_log(frame_log_path):
 
     df["phase"] = df["phase"].astype(str).str.strip()
     df["radius"] = pd.to_numeric(df["radius"], errors="coerce")
-    df["dropoff"] = pd.to_numeric(df["dropoff"], errors="coerce")
+    df["mode"] = df["mode"].astype(str).str.strip()
     df["current_radius"] = pd.to_numeric(df["current_radius"], errors="coerce")
     df["error"] = pd.to_numeric(df["error"], errors="coerce")
     df["delta_error"] = pd.to_numeric(df["delta_error"], errors="coerce")
@@ -214,11 +214,11 @@ def main():
     if has_results and has_frame_log:
         results_df = load_results(results_file_path)
         frame_df = load_frame_log(frame_log_path)
-        summary_by_saccade = build_summary(results_df, frame_df, ["radius", "dropoff", "saccade_type"])
-        summary_by_pair = build_summary(results_df, frame_df, ["radius", "dropoff"])
+        summary_by_saccade = build_summary(results_df, frame_df, ["radius", "mode", "saccade_type"])
+        summary_by_pair = build_summary(results_df, frame_df, ["radius", "mode"])
 
-        print(summary_by_saccade.sort_values(["radius", "dropoff", "saccade_type"]))
-        print(summary_by_pair.sort_values(["radius", "dropoff"]))
+        print(summary_by_saccade.sort_values(["radius", "mode", "saccade_type"]))
+        print(summary_by_pair.sort_values(["radius", "mode"]))
 
         build_distance_summary(frame_df)
 

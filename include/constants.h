@@ -30,8 +30,8 @@ extern float far;
 extern std::vector<float> RADII_PILOT;
 extern std::vector<float> RADII_PILOT_SACCADES;
 
-extern std::vector<float> RADII_VECTOR;
-extern std::vector<float> DROPOFF_PERCENTAGES;
+extern std::vector<std::pair<float, float>> RADII_FOVEAFLEX;
+extern std::vector<float> RADII_FIXED;
 extern unsigned int N_REPETITIONS_CLIP;
 extern unsigned int FOV_MEDIUM_QUALITY;
 extern unsigned int FOV_LOW_QUALITY;

@@ -18,7 +18,7 @@ public:
 
 private:
     float maxRadius;
-    float percentageDecrease;
+    float minRadius;
     float currentRadius;
     float currentError;
     float previousSmoothedRadius;

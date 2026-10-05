@@ -17,5 +17,20 @@ struct FoveationConfig
     FoveationMode mode;
     float innerRadius;
     float outerRadius;
-    float minRadiusPercentage;
+    float maxRadius;
 };
+
+inline const char *toString(FoveationMode mode)
+{
+    switch (mode)
+    {
+    case FoveationMode::STATIC:
+        return "STATIC";
+    case FoveationMode::ADAPTIVE:
+        return "FOVEAFLEX";
+    case FoveationMode::NO:
+        return "NO";
+    default:
+        return "UNKNOWN";
+    }
+}

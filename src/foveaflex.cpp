@@ -6,8 +6,8 @@
 
 FoveaFlex::FoveaFlex(FoveationConfig config)
 {
-    maxRadius = config.innerRadius;
-    percentageDecrease = config.minRadiusPercentage;
+    minRadius = config.innerRadius;
+    maxRadius = config.maxRadius;
     currentRadius = maxRadius;
     previousSmoothedRadius = maxRadius;
     currentError = 0.0f;
@@ -43,13 +43,10 @@ void FoveaFlex::computeError(
 
 void FoveaFlex::updateRadius()
 {
-    const float minRadius = maxRadius * (1.0f - percentageDecrease);
-    const float maxAllowedRadius = maxRadius * (1.0f + percentageDecrease);
-    const float baseRadius = minRadius;
     const float positiveTrend = std::max(0.0f, deltaError);
-    const float targetRadius = glm::clamp(baseRadius + alpha * error + beta * positiveTrend,
+    const float targetRadius = glm::clamp(minRadius + alpha * error + beta * positiveTrend,
                                           minRadius,
-                                          maxAllowedRadius);
+                                          maxRadius);
 
     const float radiusDifference = targetRadius - currentRadius;
 
@@ -58,14 +55,14 @@ void FoveaFlex::updateRadius()
         const float amount = std::min(radiusDifference, maxGrowPerUpdate);
         currentRadius += amount;
     }
-    else
+    else if (radiusDifference < 0.0f)
     {
         const float amount =
             std::min(-radiusDifference, maxShrinkPerUpdate);
 
         currentRadius -= amount;
     }
-    currentRadius = glm::clamp(currentRadius, minRadius, maxAllowedRadius);
+    currentRadius = glm::clamp(currentRadius, minRadius, maxRadius);
     previousSmoothedRadius = currentRadius;
 }
 
@@ -96,7 +93,7 @@ void FoveaFlex::restart()
 
 void FoveaFlex::changeConfig(FoveationConfig newConfig)
 {
-    maxRadius = newConfig.innerRadius;
-    percentageDecrease = newConfig.minRadiusPercentage;
+    maxRadius = newConfig.maxRadius;
+    minRadius = newConfig.innerRadius;
     restart();
 }
