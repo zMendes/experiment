@@ -22,8 +22,8 @@ float ASPECT_RATIO = (float)SCR_WIDTH / (float)SCR_HEIGHT;
 float near = 0.1f;
 float far = 10000.0f;
 
-const std::string FONT_PATH = "C:\\Users\\leo\\Documents\\liberation_mono\\LiberationMono-Bold.ttf";
-const std::string FOVDOTS_PATH = "c:\\Users\\leo\\Documents\\fovdots\\content_1_ref";
+const std::string FONT_PATH = "C:\\Users\\loe\\Documents\\liberation_mono\\LiberationMono-Bold.ttf";
+const std::string FOVDOTS_PATH = "c:\\Users\\loe\\Documents\\fovdots\\content_1_ref";
 
 unsigned int FOV_MEDIUM_QUALITY = 2;
 unsigned int FOV_LOW_QUALITY = 4;

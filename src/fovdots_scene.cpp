@@ -122,7 +122,7 @@ FovdotsScene::FovdotsScene(int argc, char **argv, std::string texture_path, bool
     if (gazePipeline->start())
         m_experimentType = ExperimentType::TrackingError;
     else
-        m_experimentType = ExperimentType::Freestyle;
+        m_experimentType = main_experimentType;//ExperimentType::Freestyle;
 
     raw_gaze_log = std::vector<EyeSample>();
     frame_logs = std::vector<FrameLog>();
@@ -562,6 +562,8 @@ DebugState FovdotsScene::GetDebugState() const
     state.isStart = m_experiment->IsStart();
     state.isResponse = m_experiment->IsResponse();
     state.shouldDrawScene = m_experiment->ShouldDrawScene();
+
+    state.phase = m_experiment->getPhase();
 
     return state;
 }

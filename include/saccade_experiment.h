@@ -46,6 +46,7 @@ public:
     bool IsResponse() const;
     bool IsCompleted() const;
     bool IsStart() const;
+    ExperimentPhase getPhase() const;
     glm::vec2 getCurrentRadius() const;
     glm::vec2 getTrueGazePosition() const;
 

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <glm/glm.hpp>
+#include "experiment.h"
 
 struct DebugState
 {
@@ -21,4 +22,6 @@ struct DebugState
     bool isStart = false;
     bool isResponse = false;
     bool shouldDrawScene = false;
+
+    ExperimentPhase phase = ExperimentPhase::START;
 };

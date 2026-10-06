@@ -226,3 +226,8 @@ glm::vec2 SaccadeExperiment::getTrueGazePosition() const
 {
     return predictedPosition;
 }
+
+ExperimentPhase SaccadeExperiment::getPhase() const
+{
+    return m_phase;
+}

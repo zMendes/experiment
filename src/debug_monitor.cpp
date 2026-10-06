@@ -4,6 +4,7 @@
 
 #include "constants.h"
 #include "utils.h"
+#include "saccade_experiment.h"
 
 #include <iomanip>
 #include <sstream>
@@ -134,23 +135,22 @@ void DebugMonitor::Render(const DebugState &state)
         averageRadius = (averageRadius * radiusCount + state.radiusDva) / (radiusCount + 1);
     radiusCount++;
 
+    if (state.phase != ExperimentPhase::FIXED && state.phase != ExperimentPhase::FOVEAFLEX)
+    {
+        averageRadius = 0.0f;
+        radiusCount = 0;
+    }
+
     GLFWwindow *previousContext = glfwGetCurrentContext();
 
     glfwMakeContextCurrent(m_window);
 
     int width, height;
     glfwGetFramebufferSize(m_window, &width, &height);
-
     glViewport(0, 0, width, height);
-
     glDisable(GL_DEPTH_TEST);
 
-    glClearColor(
-        0.05f,
-        0.05f,
-        0.05f,
-        1.0f);
-
+    glClearColor(0.05f, 0.05f, 0.05f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
 
     DrawCross(state);
@@ -196,15 +196,8 @@ void DebugMonitor::Render(const DebugState &state)
                  std::to_string(state.totalTrials),
              white);
 
-    std::string phase = "UNKNOWN";
-
-    if (state.isStart)
-        phase = "START";
-    else if (state.isResponse)
-        phase = "RESPONSE";
-    else if (state.shouldDrawScene)
-        phase = "CLIP";
-
+    std::string phase = "PAUSE";
+    phase = toString(state.phase);
     drawText("Phase: " + phase, cyan);
     y -= 10.0f;
 

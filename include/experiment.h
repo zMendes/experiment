@@ -10,6 +10,16 @@ enum class ExperimentType {
     TrackingError
 };
 
+enum class ExperimentPhase
+{
+    FOVEAFLEX,
+    FIXED,
+    NOT_FOVEATED,
+    PAUSE,
+    RESPONSE,
+    START
+};
+
 class IExperiment
 {
 public:
@@ -31,16 +41,7 @@ public:
 
     virtual glm::vec2 getCurrentRadius() const { return {0.0f, 0.0f}; }
     virtual glm::vec2 getTrueGazePosition() const { return {0.0f, 0.0f}; }
-};
-
-enum class ExperimentPhase
-{
-    FOVEAFLEX,
-    FIXED,
-    NOT_FOVEATED,
-    PAUSE,
-    RESPONSE,
-    START
+    virtual ExperimentPhase getPhase() const { return ExperimentPhase::START; }
 };
 
 inline const char *toString(ExperimentPhase phase)
