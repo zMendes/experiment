@@ -96,13 +96,10 @@ def build_summary(results_df: pd.DataFrame,
         .groupby(group_cols + ["chosen"])
         .size()
         .unstack(fill_value=0)
-        .reindex(columns=["FIXED", "FOVEAFLEX"], fill_value=0)
+        .reindex(columns=["NON_FOVEATED", "FOVEATED"], fill_value=0)
     )
 
-    choice["total_trials"] = choice["FIXED"] + choice["FOVEAFLEX"]
-    choice["foveaflex_ratio"] = (
-        choice["FOVEAFLEX"] / choice["total_trials"]
-    ).fillna(0.0)
+    choice["total_trials"] = choice["NON_FOVEATED"] + choice["FOVEATED"]
 
     # Frame summary
     frames = frame_df[frame_df["phase"].str.lower().eq("foveaflex")].copy()
