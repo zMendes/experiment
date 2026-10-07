@@ -29,7 +29,7 @@ unsigned int FOV_MEDIUM_QUALITY = 2;
 unsigned int FOV_LOW_QUALITY = 4;
 
 //----------EXPERIMENT DEFINITIONS----------
-unsigned int N_REPETITIONS_CLIP = 1;
+unsigned int N_REPETITIONS_CLIP = 8;
 
 //pilot
 std::vector<float> RADII_PILOT = {3.5, 9.0f};
