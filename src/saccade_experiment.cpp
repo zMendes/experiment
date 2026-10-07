@@ -171,14 +171,14 @@ void SaccadeExperiment::SaveResultsCsv() const
     results << "trial,mode,radius,saccade_type,chosen\n";
     for (size_t i = 0; i < m_results.size(); ++i)
     {
-        results << i << "," << toString(m_trials[i].foveationConfig.mode) << "," << m_trials[i].foveationConfig.innerRadius << "," << saccadeTypeToString(m_trials[i].saccadeType) << "," << (m_results[i] == 0 ? "NON_FOVEATED" : "FOVEATED") << "\n";
+        results << i << "," << toString(m_trials[i].foveationConfig.mode) << "," << m_trials[i].foveationConfig.innerRadius << "," << saccadeTypeToString(m_trials[i].saccadeType) << "," << (m_results[i] == 0 ? "NOT_FOVEATED" : "FOVEATED") << "\n";
     }
 
     std::ofstream frame_log(subjectPath + "/frame_log.csv");
-    frame_log << "timestamp,trial,mode,radius,saccade_type,phase,target_x,target_y,raw_gaze_x,raw_gaze_y,pf_gaze_x,pf_gaze_y,predicted_x,predicted_y,current_radius,error,delta_error\n";
+    frame_log << "timestamp,trial,mode,phase,radius,saccade_type,target_x,target_y,raw_gaze_x,raw_gaze_y,pf_gaze_x,pf_gaze_y,predicted_x,predicted_y,current_radius,error,delta_error\n";
     for (const auto &log : frame_logs)
     {
-        frame_log << log.timestamp << "," << log.trial << "," << toString(log.config.foveationConfig.mode) << "," << log.config.foveationConfig.innerRadius << "," << saccadeTypeToString(log.config.saccadeType) << "," << toString(log.phase) << "," << normToAngle(log.targetPos).x << "," << normToAngle(log.targetPos).y << "," << normToAngle(log.rawGazePos).x << "," << normToAngle(log.rawGazePos).y << "," << normToAngle(log.gazePos).x << "," << normToAngle(log.gazePos).y << "," << normToAngle(log.predictedPos).x << "," << normToAngle(log.predictedPos).y << "," << normRadiusToAngle(log.currentRadius) << "," << log.currentError << "," << log.deltaError << "\n";
+        frame_log << log.timestamp << "," << log.trial << "," << toString(log.config.foveationConfig.mode) << "," << toString(log.phase) << "," << log.config.foveationConfig.innerRadius << "," << saccadeTypeToString(log.config.saccadeType) << "," << normToAngle(log.targetPos).x << "," << normToAngle(log.targetPos).y << "," << normToAngle(log.rawGazePos).x << "," << normToAngle(log.rawGazePos).y << "," << normToAngle(log.gazePos).x << "," << normToAngle(log.gazePos).y << "," << normToAngle(log.predictedPos).x << "," << normToAngle(log.predictedPos).y << "," << normRadiusToAngle(log.currentRadius) << "," << log.currentError << "," << log.deltaError << "\n";
     }
 }
 int SaccadeExperiment::GetCurrentTrial() const

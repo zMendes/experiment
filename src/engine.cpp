@@ -44,7 +44,7 @@ bool Engine::InitGLFW()
     }
 
     glfwMakeContextCurrent(m_window);
-    glfwSwapInterval(0); // uncapped FPS
+    glfwSwapInterval(1); // uncapped FPS
 
     return true;
 }
