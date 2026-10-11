@@ -40,17 +40,19 @@ void TrackingErrorExperiment::Update(float dt)
     // if m_targetTimer is inside gazeRange, record gaze position
     if (m_targetTimer >= gaze_range && m_targetTimer <= m_targetTime - gaze_range && m_isRunning)
     {
-        m_targetGazePositions.push_back(getTrueGazePosition());
-        potential_frame_logs.push_back({glfwGetTime(), getTrueGazePosition(), gazePipeline->getCurrentRawGaze(), m_targetPositions[m_currentPos] / glm::vec2(SCR_WIDTH, SCR_HEIGHT)});
+        glm::vec2 trueGazePosition = getTrueGazePosition();
+        m_targetGazePositions.push_back(trueGazePosition);
+        potential_frame_logs.push_back({glfwGetTime(), trueGazePosition, gazePipeline->getCurrentRawGaze(), m_targetPositions[m_currentPos] / glm::vec2(SCR_WIDTH, SCR_HEIGHT)});
     }
 
     if (m_targetTimer >= m_targetTime && m_isRunning)
     {
         m_isWaitingResponse = true;
         m_isRunning = false;
+        m_tries++;
 
         passedTargetErrorCheck = checkTargetErrorOk();
-        if (!passedTargetErrorCheck)
+        if (!passedTargetErrorCheck && m_tries < MAX_TRIES)
         {
             potential_frame_logs.clear();
             return;
@@ -58,6 +60,7 @@ void TrackingErrorExperiment::Update(float dt)
         frame_logs.insert(frame_logs.end(), potential_frame_logs.begin(), potential_frame_logs.end());
         potential_frame_logs.clear();
         m_currentPos++;
+        m_tries = 0;
     }
     if (m_currentPos >= m_targets)
     {

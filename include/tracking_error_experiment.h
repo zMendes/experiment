@@ -63,6 +63,8 @@ private:
     float m_targetTimer = 0.0f;
     float gaze_range = 0.50f;
     float ACCEPTABLE_ERROR_DEG = 2.5f;
+    int MAX_TRIES = 3;
+    int m_tries = 0;
     bool passedTargetErrorCheck = true;
     glm::vec2 trueGazePosition;
 
