@@ -36,8 +36,8 @@ std::vector<float> RADII_PILOT = {3.5, 9.0f};
 std::vector <float> RADII_PILOT_SACCADES = {4.5f, 6.0f, 7.5f,};
 
 //Main
-std::vector<std::pair<float, float>> RADII_FOVEAFLEX = {{3.5f, 7.0f}, {5.5f, 9.0f}};
-std::vector<float> RADII_FIXED = {7.0f, 9.0f};
+std::vector<std::pair<float, float>> RADII_FOVEAFLEX = {{3.5f, 7.5f}};
+std::vector<float> RADII_FIXED = {3.5, 5.5f, 7.5f};
 
 float ALPHA = 1.0f;
 float BETA = 1.0f;
@@ -47,23 +47,24 @@ float BETA = 1.0f;
 
 /*
 Main
-"Qual o ganho do raio dinâmico em comparação ao raio fixo nas mesmas condições?"
+Como o trade-off entre custo e detectabilidade do raio dinamico se compara ao
+de raios fixos na mesma faixa?
 
-2 raios dinamicos + 2 raios fixos x 2 saccades x 8 repeticoes  = 64
+- Onde o custo médio do raio dinamico se posiciona em relação aos raios fixos?
+- Para seu custo observado, o raio dinamico é menos detectável que a referência fixa?
+
+Bonus: Isso muda entre sacadas pequenas e grandes?
+
+1  dinamicos + 3 raios fixos x 2 saccades x 8 repeticoes  = 64
 24–30 participantes;
-curva
 
-Perfil	         Dinâmico	    Fixo equivalente
-Agressivo	    3,75°–7,0°	        7,0°
-Conservador	    5,45°–9,0°	        9,0°
+Dinâmico: [3.5, 7.5] dva
+Fixo: [3.5, 5.5, 7.5] dva
 
-3,75° = fixation \(r_{75}\).
-5,45° = saccade \(r_{75}\).
-7,0° = fixation ~ r_55
-9,0° = fixation ~ better
+3,45° = fixation ~ r_75
+7,5° = fixation ~ r50
 
 == Sacadas ==
-Pequena  = [3, 5] dva
-Grande  = [13, 17] dva
-
+Pequena  = [2, 5] dva
+Grande  = [10, 15] dva
 */
