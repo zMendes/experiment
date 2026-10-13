@@ -89,6 +89,7 @@ void SaccadeExperiment::Update(float dt)
             m_phaseTimer = 0.0f;
         }
         break;
+    }
 
     case ExperimentPhase::PAUSE:
         if (m_phaseTimer >= m_pauseTime)
@@ -119,120 +120,120 @@ void SaccadeExperiment::Update(float dt)
         break;
     }
 
-        double timestamp = glfwGetTime();
-        lastPredictedGaze = predictedPosition;
-        glm::vec2 lastGaze = gazePipeline->getCurrentFilteredGaze();
-        glm::vec2 lastRawGaze = gazePipeline->getCurrentRawGaze();
-        frame_logs.push_back({timestamp, m_currentTrial, m_trials[m_currentTrial], m_phase, lastRawGaze, lastGaze, predictedPosition, m_target->getPositionNormalized(), getCurrentRadius(), m_phase == ExperimentPhase::FOVEAFLEX ? foveaflex->getCurrentError() : 0.0f, m_phase == ExperimentPhase::FOVEAFLEX ? foveaflex->getDeltaError() : 0.0f});
-    }
+    double timestamp = glfwGetTime();
+    lastPredictedGaze = predictedPosition;
+    glm::vec2 lastGaze = gazePipeline->getCurrentFilteredGaze();
+    glm::vec2 lastRawGaze = gazePipeline->getCurrentRawGaze();
+    frame_logs.push_back({timestamp, m_currentTrial, m_trials[m_currentTrial], m_phase, lastRawGaze, lastGaze, predictedPosition, m_target->getPositionNormalized(), getCurrentRadius(), m_phase == ExperimentPhase::FOVEAFLEX ? foveaflex->getCurrentError() : 0.0f, m_phase == ExperimentPhase::FOVEAFLEX ? foveaflex->getDeltaError() : 0.0f});
+}
 
-    void SaccadeExperiment::NextTrial(int chosenConfig)
+void SaccadeExperiment::NextTrial(int chosenConfig)
+{
+    if (m_phase != ExperimentPhase::RESPONSE && m_phase != ExperimentPhase::START)
+        return;
+
+    if (m_phase == ExperimentPhase::RESPONSE)
     {
-        if (m_phase != ExperimentPhase::RESPONSE && m_phase != ExperimentPhase::START)
-            return;
+        bool foveatedWasFirst = firstClipMode == ExperimentPhase::FIXED || firstClipMode == ExperimentPhase::FOVEAFLEX;
+        bool choseFirst = chosenConfig == 1;
+        bool correct = choseFirst == foveatedWasFirst;
 
-        if (m_phase == ExperimentPhase::RESPONSE)
+        m_results.push_back(correct ? 1 : 0);
+        m_currentTrial++;
+
+        if (m_currentTrial >= static_cast<int>(m_trials.size()))
         {
-            bool foveatedWasFirst = firstClipMode == ExperimentPhase::FIXED || firstClipMode == ExperimentPhase::FOVEAFLEX;
-            bool choseFirst = chosenConfig == 1;
-            bool correct = choseFirst == foveatedWasFirst;
-
-            m_results.push_back(correct ? 1 : 0);
-            m_currentTrial++;
-
-            if (m_currentTrial >= static_cast<int>(m_trials.size()))
-            {
-                std::cout << "Experiment completed!\n";
-                SaveResultsCsv();
-                return;
-            }
-            m_phase = ExperimentPhase::START;
+            std::cout << "Experiment completed!\n";
+            SaveResultsCsv();
             return;
         }
-
-        m_phaseTimer = 0.0f;
-        m_saccadeDone = false;
-        m_target->setNextClipSaccadeType(m_trials[m_currentTrial].saccadeType);
-        m_target->getTwoRandomPositions();
-        float random_f = MyRandom::Float(0.0f, 1.0f);
-        if (random_f < 0.5f)
-            m_phase = ExperimentPhase::NOT_FOVEATED;
-        else
-        {
-            if (m_trials[m_currentTrial].foveationConfig.mode == FoveationMode::STATIC)
-                m_phase = ExperimentPhase::FIXED;
-            else if (m_trials[m_currentTrial].foveationConfig.mode == FoveationMode::ADAPTIVE)
-                m_phase = ExperimentPhase::FOVEAFLEX;
-        }
-        foveaflex->changeConfig(m_trials[m_currentTrial].foveationConfig);
-        firstClipMode = m_phase;
-        isSecondClip = false;
-        m_target->setBlinking(true);
+        m_phase = ExperimentPhase::START;
+        return;
     }
 
-    void SaccadeExperiment::SaveResultsCsv() const
+    m_phaseTimer = 0.0f;
+    m_saccadeDone = false;
+    m_target->setNextClipSaccadeType(m_trials[m_currentTrial].saccadeType);
+    m_target->getTwoRandomPositions();
+    float random_f = MyRandom::Float(0.0f, 1.0f);
+    if (random_f < 0.5f)
+        m_phase = ExperimentPhase::NOT_FOVEATED;
+    else
     {
-        std::ofstream results(subjectPath + "/results.csv");
-        results << "trial,mode,radius,saccade_type,chosen\n";
-        for (size_t i = 0; i < m_results.size(); ++i)
-        {
-            results << i << "," << toString(m_trials[i].foveationConfig.mode) << "," << m_trials[i].foveationConfig.innerRadius << "," << saccadeTypeToString(m_trials[i].saccadeType) << "," << (m_results[i] == 0 ? "NOT_FOVEATED" : "FOVEATED") << "\n";
-        }
+        if (m_trials[m_currentTrial].foveationConfig.mode == FoveationMode::STATIC)
+            m_phase = ExperimentPhase::FIXED;
+        else if (m_trials[m_currentTrial].foveationConfig.mode == FoveationMode::ADAPTIVE)
+            m_phase = ExperimentPhase::FOVEAFLEX;
+    }
+    foveaflex->changeConfig(m_trials[m_currentTrial].foveationConfig);
+    firstClipMode = m_phase;
+    isSecondClip = false;
+    m_target->setBlinking(true);
+}
 
-        std::ofstream frame_log(subjectPath + "/frame_log.csv");
-        frame_log << "timestamp,trial,mode,phase,radius,saccade_type,target_x,target_y,raw_gaze_x,raw_gaze_y,pf_gaze_x,pf_gaze_y,predicted_x,predicted_y,current_radius,error,delta_error\n";
-        for (const auto &log : frame_logs)
-        {
-            frame_log << log.timestamp << "," << log.trial << "," << toString(log.config.foveationConfig.mode) << "," << toString(log.phase) << "," << log.config.foveationConfig.innerRadius << "," << saccadeTypeToString(log.config.saccadeType) << "," << normToAngle(log.targetPos).x << "," << normToAngle(log.targetPos).y << "," << normToAngle(log.rawGazePos).x << "," << normToAngle(log.rawGazePos).y << "," << normToAngle(log.gazePos).x << "," << normToAngle(log.gazePos).y << "," << normToAngle(log.predictedPos).x << "," << normToAngle(log.predictedPos).y << "," << normRadiusToAngle(log.currentRadius) << "," << log.currentError << "," << log.deltaError << "\n";
-        }
-    }
-    int SaccadeExperiment::GetCurrentTrial() const
+void SaccadeExperiment::SaveResultsCsv() const
+{
+    std::ofstream results(subjectPath + "/results.csv");
+    results << "trial,mode,radius,saccade_type,chosen\n";
+    for (size_t i = 0; i < m_results.size(); ++i)
     {
-        return m_currentTrial;
-    }
-
-    int SaccadeExperiment::GetTotalTrials() const
-    {
-        return static_cast<int>(m_trials.size());
-    }
-
-    bool SaccadeExperiment::ShouldDrawScene() const
-    {
-        return m_phase != ExperimentPhase::PAUSE && m_phase != ExperimentPhase::RESPONSE && m_phase != ExperimentPhase::START;
-    }
-    bool SaccadeExperiment::ShouldDrawTarget() const
-    {
-        return m_phase != ExperimentPhase::RESPONSE;
-    }
-    bool SaccadeExperiment::IsResponse() const
-    {
-        return m_phase == ExperimentPhase::RESPONSE;
-    }
-    bool SaccadeExperiment::IsStart() const
-    {
-        return m_phase == ExperimentPhase::START;
-    }
-    bool SaccadeExperiment::IsCompleted() const
-    {
-        return m_currentTrial >= static_cast<int>(m_trials.size());
+        results << i << "," << toString(m_trials[i].foveationConfig.mode) << "," << m_trials[i].foveationConfig.innerRadius << "," << saccadeTypeToString(m_trials[i].saccadeType) << "," << (m_results[i] == 0 ? "NOT_FOVEATED" : "FOVEATED") << "\n";
     }
 
-    glm::vec2 SaccadeExperiment::getCurrentRadius() const
+    std::ofstream frame_log(subjectPath + "/frame_log.csv");
+    frame_log << "timestamp,trial,mode,phase,radius,saccade_type,target_x,target_y,raw_gaze_x,raw_gaze_y,pf_gaze_x,pf_gaze_y,predicted_x,predicted_y,current_radius,error,delta_error\n";
+    for (const auto &log : frame_logs)
     {
-        if (m_phase == ExperimentPhase::FIXED)
-            return angleToNormRadius(m_trials[m_currentTrial].foveationConfig.innerRadius);
-        else if (m_phase == ExperimentPhase::FOVEAFLEX)
-            return angleToNormRadius(foveaflex->getCurrentRadius());
-        else
-            return glm::vec2(0.0f, 0.0f);
+        frame_log << log.timestamp << "," << log.trial << "," << toString(log.config.foveationConfig.mode) << "," << toString(log.phase) << "," << log.config.foveationConfig.innerRadius << "," << saccadeTypeToString(log.config.saccadeType) << "," << normToAngle(log.targetPos).x << "," << normToAngle(log.targetPos).y << "," << normToAngle(log.rawGazePos).x << "," << normToAngle(log.rawGazePos).y << "," << normToAngle(log.gazePos).x << "," << normToAngle(log.gazePos).y << "," << normToAngle(log.predictedPos).x << "," << normToAngle(log.predictedPos).y << "," << normRadiusToAngle(log.currentRadius) << "," << log.currentError << "," << log.deltaError << "\n";
     }
+}
+int SaccadeExperiment::GetCurrentTrial() const
+{
+    return m_currentTrial;
+}
 
-    glm::vec2 SaccadeExperiment::getTrueGazePosition() const
-    {
-        return predictedPosition;
-    }
+int SaccadeExperiment::GetTotalTrials() const
+{
+    return static_cast<int>(m_trials.size());
+}
 
-    ExperimentPhase SaccadeExperiment::getPhase() const
-    {
-        return m_phase;
-    }
+bool SaccadeExperiment::ShouldDrawScene() const
+{
+    return m_phase != ExperimentPhase::PAUSE && m_phase != ExperimentPhase::RESPONSE && m_phase != ExperimentPhase::START;
+}
+bool SaccadeExperiment::ShouldDrawTarget() const
+{
+    return m_phase != ExperimentPhase::RESPONSE;
+}
+bool SaccadeExperiment::IsResponse() const
+{
+    return m_phase == ExperimentPhase::RESPONSE;
+}
+bool SaccadeExperiment::IsStart() const
+{
+    return m_phase == ExperimentPhase::START;
+}
+bool SaccadeExperiment::IsCompleted() const
+{
+    return m_currentTrial >= static_cast<int>(m_trials.size());
+}
+
+glm::vec2 SaccadeExperiment::getCurrentRadius() const
+{
+    if (m_phase == ExperimentPhase::FIXED)
+        return angleToNormRadius(m_trials[m_currentTrial].foveationConfig.innerRadius);
+    else if (m_phase == ExperimentPhase::FOVEAFLEX)
+        return angleToNormRadius(foveaflex->getCurrentRadius());
+    else
+        return glm::vec2(0.0f, 0.0f);
+}
+
+glm::vec2 SaccadeExperiment::getTrueGazePosition() const
+{
+    return predictedPosition;
+}
+
+ExperimentPhase SaccadeExperiment::getPhase() const
+{
+    return m_phase;
+}

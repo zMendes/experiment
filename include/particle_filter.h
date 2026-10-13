@@ -17,9 +17,11 @@ public:
 
     void step(const glm::vec2 &measurement, double timestamp);
     void predictOnly(double timestamp);
+    void checkMeasurementTimeout(double timestamp);
 
     glm::vec2 getFilteredGaze() const;
     glm::vec2 getPredictedGaze(float latencySeconds) const;
+    double getLastMeasurementTime() const;
 
     bool isInitialized() const { return initialized_; }
 

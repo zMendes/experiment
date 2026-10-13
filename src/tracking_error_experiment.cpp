@@ -57,6 +57,7 @@ void TrackingErrorExperiment::Update(float dt)
             potential_frame_logs.clear();
             return;
         }
+        passedTargetErrorCheck = true;
         frame_logs.insert(frame_logs.end(), potential_frame_logs.begin(), potential_frame_logs.end());
         potential_frame_logs.clear();
         m_currentPos++;

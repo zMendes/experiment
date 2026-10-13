@@ -61,7 +61,7 @@ Bonus: Isso muda entre sacadas pequenas e grandes?
 Dinâmico: [3.5, 7.5] dva
 Fixo: [3.5, 5.5, 7.5] dva
 
-3,45° = fixation ~ r_75
+3,5° = fixation ~ r_75
 7,5° = fixation ~ r50
 
 == Sacadas ==

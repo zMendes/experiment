@@ -121,9 +121,8 @@ void GazePipeline::update(float dt)
         hasNewGaze = true;
     }
 
-    if (samples.empty())
-        particleFilter_->predictOnly(glfwGetTime());
-}
+if (samples.empty())
+    particleFilter_->checkMeasurementTimeout(glfwGetTime());}
 
 glm::vec2 GazePipeline::getCurrentFilteredGaze() const
 {
@@ -135,9 +134,10 @@ glm::vec2 GazePipeline::getCurrentRawGaze() const
     return lastGaze_;
 }
 
-glm::vec2 GazePipeline::getPredictedGaze(float latencySeconds) const
+glm::vec2 GazePipeline::getPredictedGaze(float displayHorizon) const
 {
-    return particleFilter_->getPredictedGaze(latencySeconds);
+    double sampleAge = glfwGetTime() - particleFilter_->getLastMeasurementTime();
+    return particleFilter_->getPredictedGaze(static_cast<float>(sampleAge) + displayHorizon);
 }
 
 bool GazePipeline::hasNewSampleSinceLastUpdate()

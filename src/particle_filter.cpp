@@ -159,6 +159,23 @@ void ParticleFilter::predictOnly(double timestamp)
 
     predict(dt);
 }
+
+void ParticleFilter::checkMeasurementTimeout(double timestamp)
+{
+    if (!initialized_)
+        return;
+
+    noMeasurementTime_ = timestamp - lastTime_;
+
+    if (noMeasurementTime_ >= resetAfterNoMeasurement_)
+    {
+        std::cout << "Resetting particle filter due to no measurement for "
+                  << resetAfterNoMeasurement_ << " seconds." << std::endl;
+
+        initialized_ = false;
+    }
+}
+
 glm::vec2 ParticleFilter::weightedPositionMean() const
 {
     glm::vec2 mean(0.0f, 0.0f);
@@ -243,4 +260,9 @@ void ParticleFilter::resampleIfNeeded()
     }
 
     particles_.swap(newParticles);
+}
+
+double ParticleFilter::getLastMeasurementTime() const
+{
+    return lastTime_;
 }
