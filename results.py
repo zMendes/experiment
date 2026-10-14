@@ -188,13 +188,6 @@ def build_distance_summary(frame_df: pd.DataFrame) -> pd.DataFrame:
     avg_distance_summary_pf = frames["distance_to_target_pf"].mean()
     std_distance_summary_pf = frames["distance_to_target_pf"].std()
 
-    print(
-        f"Average distance to target (raw): {avg_distance_summary:.4f}, PF: {avg_distance_summary_pf:.4f}"
-    )
-    print(
-        f"Standard deviation of distance to target (raw): {std_distance_summary:.4f}, PF: {std_distance_summary_pf:.4f}"
-    )
-
 
 def main():
     args = os.sys.argv[1:]

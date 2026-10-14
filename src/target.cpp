@@ -25,10 +25,20 @@ void Target::init()
         0.0f, -s,
         0.0f, s};
 
-    float arrowVertices[] = {// simple triangle
-                             -s / 2, 0.0f,
-                             0.0f, s * 2.0f,
-                             s / 2, 0};
+    float thickness = 3.0f;
+    float length = s * 1.2f;
+
+    float arrowVertices[] = {
+        // Triangle 1
+        0.0f, -thickness / 2,
+        length, -thickness / 2,
+        length, thickness / 2,
+
+        // Triangle 2
+        0.0f, -thickness / 2,
+        length, thickness / 2,
+        0.0f, thickness / 2
+    };
 
     glGenVertexArrays(1, &VAO);
     glGenBuffers(1, &VBO);
@@ -206,10 +216,10 @@ void Target::draw(Shader &shader)
         glm::vec2 delta = nextPosition - position;
         float len = glm::length(delta);
         glm::vec2 dir = delta / len;
-        glm::vec2 arrowPos = position + dir * (m_size * 1.5f);
+        glm::vec2 arrowPos = position; // + dir * (m_size * 1.5f);
 
         glm::vec2 arrowDir = nextPosition - arrowPos;
-        float angle = std::atan2(arrowDir.y, arrowDir.x) - glm::half_pi<float>();
+        float angle = std::atan2(arrowDir.y, arrowDir.x); //- glm::half_pi<float>();
 
         glm::mat4 model(1.0f);
         model = glm::translate(model, glm::vec3(arrowPos, 0.0f));
@@ -219,11 +229,11 @@ void Target::draw(Shader &shader)
         scaleFactor = scaleFactor * 3.0f;
         scaleFactor = std::clamp(scaleFactor, 0.5f, 3.0f);
 
-        model = glm::scale(model, glm::vec3(1.0f, scaleFactor, 1.0f));
-        shader.setVec3("color", glm::vec3(0.0f, 1.0f, 0.5f));
+        model = glm::scale(model, glm::vec3(scaleFactor, 1.0f, 1.0f));
+        shader.setVec3("color", glm::vec3(0.0f, 0.0f, 1.0f));
         shader.setMat4("model", model);
         glBindVertexArray(arrowVAO);
-        glDrawArrays(GL_TRIANGLES, 0, 3);
+        glDrawArrays(GL_TRIANGLES, 0, 6);
     }
 }
 
