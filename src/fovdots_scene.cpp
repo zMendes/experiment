@@ -501,11 +501,11 @@ void FovdotsScene::key_callback(GLFWwindow *window, int key, int scancode, int a
         return;
     }
 
-    if (key == GLFW_KEY_1 && m_experiment->IsResponse())
+    if ((key == GLFW_KEY_1 || key == GLFW_KEY_KP_1) && m_experiment->IsResponse())
     {
         m_experiment->NextTrial(1);
     }
-    else if (key == GLFW_KEY_2 && m_experiment->IsResponse())
+    else if ((key == GLFW_KEY_2 || key == GLFW_KEY_KP_2) && m_experiment->IsResponse())
     {
         m_experiment->NextTrial(2);
     }
