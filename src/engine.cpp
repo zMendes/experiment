@@ -5,6 +5,8 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 #include <iostream>
+#include <chrono>
+#include <thread>
 
 Engine::Engine(int width, int height, const char *title)
     : m_width(width), m_height(height), m_title(title)
@@ -44,7 +46,7 @@ bool Engine::InitGLFW()
     }
 
     glfwMakeContextCurrent(m_window);
-    glfwSwapInterval(1); // uncapped FPS
+    glfwSwapInterval(0); // uncapped FPS
 
     return true;
 }
@@ -87,14 +89,22 @@ void Engine::Run(std::unique_ptr<IScene> scene)
 
 void Engine::MainLoop()
 {
+    using Clock = std::chrono::steady_clock;
+
+    const auto framePeriod = std::chrono::duration_cast<Clock::duration>(
+        std::chrono::duration<double>(1.0 / 120.0));
+
+    auto nextFrame = Clock::now();
+
     int frameCount = 0;
-    float currentTime = 0;
-    float now;
+    float currentTime = 0.0f;
+
     while (!glfwWindowShouldClose(m_window))
     {
         glfwMakeContextCurrent(m_window);
+
         frameCount++;
-        now = glfwGetTime();
+        const float now = static_cast<float>(glfwGetTime());
         m_deltaTime = now - currentTime;
         currentTime = now;
         if (showFPS && currentTime - m_lastTime >= FPS_SHOW_SECONDS)
@@ -109,11 +119,16 @@ void Engine::MainLoop()
         m_scene->OnRender();
         glfwSwapBuffers(m_window);
 
-        // Debug monitor rendering
         m_scene->OnRenderDebugMonitor();
-        glfwMakeContextCurrent(m_window);
 
         glfwPollEvents();
+
+        nextFrame += framePeriod;
+        std::this_thread::sleep_until(nextFrame);
+
+        const auto afterWait = Clock::now();
+        if (afterWait > nextFrame)
+            nextFrame = afterWait;
     }
 }
 

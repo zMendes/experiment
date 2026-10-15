@@ -73,6 +73,6 @@ private:
 
     NoiseParams modeNoise_[2] = {
         {0.005f, 0.0003f}, // fixation
-        {0.29f, 0.29f}     // saccade
+        {0.29f, 0.1f}     // saccade
     };
 };
