@@ -18,6 +18,8 @@
 #include "stb_image_write.h"
 
 #include <vector>
+#include <iostream>
+#include <exception>
 
 #include "engine.h"
 #include "sponza_scene.h"
@@ -25,9 +27,19 @@
 
 int main(int argc, char **argv)
 {
-    Engine engine(SCR_WIDTH, SCR_HEIGHT, "Experiment");
+    try
+    {
+        Engine engine(SCR_WIDTH, SCR_HEIGHT, "Experiment");
 
-    engine.Run(std::make_unique<FovdotsScene>(argc, argv, FOVDOTS_PATH, true));
+        engine.Run(std::make_unique<FovdotsScene>(
+            argc, argv, FOVDOTS_PATH, true
+        ));
 
-    return 0;
+        return 0;
+    }
+    catch (const std::exception& error)
+    {
+        std::cerr << "\nERROR: " << error.what() << std::endl;
+        return 1;
+    }
 }
