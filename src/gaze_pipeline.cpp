@@ -98,6 +98,8 @@ void GazePipeline::update(float dt)
             return;
         particleFilter_->step(recordedGazeSamples[bestIndex].screenNorm, recordedGazeSamples[bestIndex].timestamp);
         lastGaze_ = recordedGazeSamples[bestIndex].screenNorm;
+        lastSampleTimestamp_ = recordedGazeSamples[bestIndex].timestamp;
+        ++sampleSequence_;
         hasNewGaze = true;
         currentSampleIndex = bestIndex;
         return;
@@ -111,18 +113,23 @@ void GazePipeline::update(float dt)
         glm::vec2 mouseNorm = glm::vec2(xpos / (float)SCR_WIDTH, 1.0f - ypos / (float)SCR_HEIGHT);
         particleFilter_->step(mouseNorm, glfwGetTime());
         lastGaze_ = mouseNorm;
+        lastSampleTimestamp_ = glfwGetTime();
+        ++sampleSequence_;
         hasNewGaze = true;
     }
-    const std::vector<EyeSample> samples = m_tracker->getSamplesSinceLastUpdate();
+    const std::vector<EyeSample> samples = m_tracker ? m_tracker->getSamplesSinceLastUpdate() : std::vector<EyeSample>{};
     for (const EyeSample &s : samples)
     {
         particleFilter_->step(s.screenNorm, s.timestamp);
         lastGaze_ = s.screenNorm;
+        lastSampleTimestamp_ = s.timestamp;
+        ++sampleSequence_;
         hasNewGaze = true;
     }
 
-if (samples.empty())
-    particleFilter_->checkMeasurementTimeout(glfwGetTime());}
+    if (samples.empty())
+        particleFilter_->checkMeasurementTimeout(glfwGetTime());
+}
 
 glm::vec2 GazePipeline::getCurrentFilteredGaze() const
 {

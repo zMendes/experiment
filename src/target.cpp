@@ -2,7 +2,7 @@
 #include "shader.h"
 #include <glad/glad.h>
 #include <glm/gtc/matrix_transform.hpp>
-#include <glfw/glfw3.h>
+#include <GLFW/glfw3.h>
 #include "constants.h"
 #include "my_random.h"
 #include "utils.h"
@@ -37,8 +37,7 @@ void Target::init()
         // Triangle 2
         0.0f, -thickness / 2,
         length, thickness / 2,
-        0.0f, thickness / 2
-    };
+        0.0f, thickness / 2};
 
     glGenVertexArrays(1, &VAO);
     glGenBuffers(1, &VBO);
@@ -187,7 +186,14 @@ void Target::setBlinking(bool enabled)
 
 void Target::draw(Shader &shader)
 {
-    if (blinkEnabled)
+    lastDrawVisible = true;
+    if (replayStateActive)
+    {
+        lastDrawVisible = replayVisible;
+        if (!replayVisible)
+            return;
+    }
+    else if (blinkEnabled)
     {
         float currentTime = glfwGetTime();
         if (currentTime - blinkTimer >= blinkDuration)
@@ -196,6 +202,7 @@ void Target::draw(Shader &shader)
             blinkTimer = currentTime;
         }
 
+        lastDrawVisible = blinkVisible;
         if (!blinkVisible)
             return;
     }
@@ -264,4 +271,17 @@ void Target::toNextPosition()
 void Target::setShowArrow(bool show)
 {
     showArrow = show;
+}
+Target::RenderState Target::getRenderState() const
+{
+    return {position, nextPosition, hasNextPosition, showArrow, lastDrawVisible};
+}
+void Target::setReplayState(const RenderState &s)
+{
+    replayStateActive = true;
+    position = s.position;
+    nextPosition = s.nextPosition;
+    hasNextPosition = s.hasNextPosition;
+    showArrow = s.showArrow;
+    replayVisible = s.visible;
 }

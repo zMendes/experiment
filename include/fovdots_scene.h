@@ -14,6 +14,8 @@
 #include "saccade_experiment.h"
 #include "debug_state.h"
 #include "debug_monitor.h"
+#include "replay_io.h"
+#include "replay_experiment.h"
 
 class FovdotsScene : public IScene
 {
@@ -26,8 +28,12 @@ public:
     void OnRenderSaccadeExperiment();
     void OnRenderTrackingErrorExperiment();
     void OnShutdown() override;
+    void OnFramePresented(double timestamp) override;
+    bool IsOfflineReplay() const override { return m_replay; }
     void OnRenderDebugMonitor()
     {
+        if (m_replay)
+            return;
         DebugState debugState = GetDebugState();
         if (m_debugMonitor)
             m_debugMonitor->Render(debugState);
@@ -42,9 +48,32 @@ private:
     std::unique_ptr<IEyeTracker> createTracker();
     bool createSubjectFolder(int &subjectNumber);
     DebugState GetDebugState() const;
+    void CaptureRenderState();
+    void LoadLegacyReplay();
+    void ApplyReplayState();
+    void ExportReplayFrame();
+    void SaveFramebuffer(const std::string &path);
+    void WriteAssetManifest();
 
 private:
     SceneContext m_ctx;
+    bool m_replay = false;
+    bool m_replayLegacy = false;
+    bool m_legacyHideTarget = false;
+    size_t m_legacyTextureOffset = 0;
+    bool m_replayReady = false;
+    int m_replayTrial = -1;
+    size_t m_replayCursor = 0;
+    unsigned long long m_frameId = 0;
+    double m_updateTime = 0;
+    std::string m_replaySession, m_replayOutput;
+    std::vector<replay::Row> m_replayRows;
+    replay::Row m_pendingRecord;
+    std::ofstream m_renderLog, m_exportIndex, m_trialEvents;
+    bool m_logHeaderWritten = false, m_exportHeaderWritten = false;
+    std::vector<std::string> m_textureFiles;
+    int m_loggedTrial = -1, m_loggedClip = 0;
+    ExperimentPhase m_loggedPhase = ExperimentPhase::START;
 
     int m_argc;
     char **m_argv;

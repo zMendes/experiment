@@ -46,7 +46,11 @@ void DebugMonitor::Init(GLFWwindow *experimentWindow)
         m_window = glfwCreateWindow(m_windowWidth, m_windowHeight, "Debug Monitor", nullptr, nullptr);
         glfwSetWindowPos(m_window, x, y);
     }
-
+    if (!m_window)
+    {
+        m_experimentWindow = experimentWindow;
+        return;
+    }
     glfwMakeContextCurrent(m_window);
     glfwSwapInterval(0);
     m_experimentWindow = experimentWindow;

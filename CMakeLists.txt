@@ -39,6 +39,7 @@ set(FOVDOTS_SOURCES
     src/text.cpp
     src/utils.cpp
     src/debug_monitor.cpp
+    src/replay.cpp
     external/glad.c
     external/stb_image.cpp
 )

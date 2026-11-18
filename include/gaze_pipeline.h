@@ -19,6 +19,8 @@ public:
     glm::vec2 getPredictedGaze(float latencySeconds) const;
     bool hasNewSampleSinceLastUpdate();
     bool shouldExperimentStop() const;
+    double lastSampleTime() const { return lastSampleTimestamp_; }
+    unsigned long long sampleSequence() const { return sampleSequence_; }
 
 private:
     void readRecordedGazeSamples();
@@ -30,5 +32,7 @@ private:
     bool useRecordedGaze_, useMouseFallback = false;
     std::vector<EyeSample> recordedGazeSamples;
     unsigned int currentSampleIndex = 0;
+    double lastSampleTimestamp_ = -1.0;
+    unsigned long long sampleSequence_ = 0;
     std::string recordedGazeFilePath = "results/raw_gaze.csv";
 };

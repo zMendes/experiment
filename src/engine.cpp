@@ -115,13 +115,16 @@ void Engine::MainLoop()
         }
 
         m_scene->OnUpdate(m_deltaTime);
+        if (glfwWindowShouldClose(m_window))
+            break;
 
         m_scene->OnRender();
         glfwSwapBuffers(m_window);
-
+        m_scene->OnFramePresented(glfwGetTime());
         m_scene->OnRenderDebugMonitor();
 
         glfwPollEvents();
+        if (m_scene->IsOfflineReplay()) continue;
 
         nextFrame += framePeriod;
         std::this_thread::sleep_until(nextFrame);

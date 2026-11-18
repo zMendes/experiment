@@ -32,6 +32,13 @@ inline const char *saccadeTypeToString(SaccadeType type)
 class Target
 {
 public:
+    struct RenderState
+    {
+        glm::vec2 position{0}, nextPosition{0};
+        bool hasNextPosition = false, showArrow = false, visible = true;
+    };
+    RenderState getRenderState() const;
+    void setReplayState(const RenderState &state);
     Target(float size);
     void draw(Shader &shader);
     void setNextClipSaccadeType(SaccadeType type);
@@ -51,10 +58,12 @@ private:
     void init();
     void getNextPositionByDist(float distDva);
 
-
 private:
     unsigned int VAO, VBO;
     unsigned int arrowVAO, arrowVBO;
+    bool replayStateActive = false;
+    bool replayVisible = true;
+    bool lastDrawVisible = true;
     float m_size;
     glm::vec2 position, nextPosition;
     bool hasNextPosition = false;

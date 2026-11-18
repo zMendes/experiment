@@ -41,6 +41,13 @@ private:
 private:
     const char *HOST = "127.0.0.1";
     unsigned short PORT = 4242;
+    struct RawRecord
+    {
+        double deviceTime, receiveTime;
+        glm::vec2 screenNorm;
+        int valid;
+    };
+    std::vector<RawRecord> all_gaze_records_;
     std::vector<EyeSample> raw_gaze_log;
 
     asio::io_context io_;

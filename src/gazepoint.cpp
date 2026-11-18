@@ -6,6 +6,8 @@
 #include <algorithm>
 #include <iostream>
 #include <fstream>
+#include <iomanip>
+#include <cmath>
 
 Gazepoint::Gazepoint(std::string subjectPath_)
     : subjectPath(subjectPath_)
@@ -70,7 +72,6 @@ void Gazepoint::start()
 void Gazepoint::stop()
 {
     std::cout << "Stopping Gazepoint ..." << std::endl;
-    saveGazeDataToFile("raw_gaze.csv");
 
     running_ = false;
 
@@ -85,6 +86,8 @@ void Gazepoint::stop()
         listen_thread_.join();
 
     connected_ = false;
+    // Join before iterating the gaze vectors; the listener previously could modify them during saving.
+    saveGazeDataToFile("raw_gaze.csv");
 }
 
 void Gazepoint::update()
@@ -163,14 +166,21 @@ void Gazepoint::parseRecord(const std::string &rec)
     if (!vStr.empty())
         valid = std::atoi(vStr.c_str());
 
-    if (valid == 0)
-        return;
-
     float x = std::stof(xStr);
     float y = std::stof(yStr);
 
-    const double gazepointTime = std::stod(tStr);
     const double receiveTime = glfwGetTime();
+    if (tStr.empty())
+        return; // TIME is explicitly enabled on connect.
+    const double gazepointTime = std::stod(tStr);
+    if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(gazepointTime))
+        return;
+    {
+        std::lock_guard<std::mutex> lock(samplesMutex_);
+        all_gaze_records_.push_back({gazepointTime, receiveTime, {x, 1.0f - y}, valid});
+    }
+    if (valid == 0)
+        return; // Preserve the original filtering behavior; retain invalid samples in the sidecar.
     if (!timeSynchronized_)
     {
         timeOffset_ = receiveTime - gazepointTime;
@@ -181,7 +191,7 @@ void Gazepoint::parseRecord(const std::string &rec)
     glm::vec2 normPos{x, 1.0f - y};
     glm::vec2 degPos = normToAngle(normPos);
 
-    //Should lock this...
+    // Should lock this...
     std::lock_guard<std::mutex> lock(samplesMutex_);
     samplesSinceLastUpdate_.push_back({synchronizedTime, normPos, degPos, 1.0f, TrackerType::Gazepoint});
 
@@ -190,7 +200,7 @@ void Gazepoint::parseRecord(const std::string &rec)
 
 std::vector<EyeSample> Gazepoint::getSamplesSinceLastUpdate()
 {
-    //and mutex here...
+    // and mutex here...
     std::lock_guard<std::mutex> lock(samplesMutex_);
     std::vector<EyeSample> samples;
     samples.swap(samplesSinceLastUpdate_);
@@ -201,9 +211,22 @@ std::vector<EyeSample> Gazepoint::getSamplesSinceLastUpdate()
 void Gazepoint::saveGazeDataToFile(const std::string &filename)
 {
     std::ofstream raw_gaze(subjectPath + "/" + filename);
+    raw_gaze << std::setprecision(17);
     raw_gaze << "timestamp, norm_x, norm_y, deg_x, deg_y\n";
     for (const auto &sample : raw_gaze_log)
     {
         raw_gaze << sample.timestamp << "," << sample.screenNorm.x << "," << sample.screenNorm.y << ", " << sample.dva.x << "," << sample.dva.y << "\n";
+    }
+
+    std::ofstream all(subjectPath + "/gaze_samples.csv");
+    all << std::setprecision(17);
+    all << "sample_id,device_time,receive_time,synchronized_time,valid,norm_x,norm_y\n";
+    for (size_t i = 0; i < all_gaze_records_.size(); ++i)
+    {
+        const auto &r = all_gaze_records_[i];
+        all << i << ',' << r.deviceTime << ',' << r.receiveTime << ',';
+        if (timeSynchronized_)
+            all << r.deviceTime + timeOffset_;
+        all << ',' << r.valid << ',' << r.screenNorm.x << ',' << r.screenNorm.y << '\n';
     }
 }

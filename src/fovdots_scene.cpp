@@ -43,13 +43,71 @@ FovdotsScene::FovdotsScene(int argc, char **argv, std::string texture_path, bool
                0.89f,
                -17.04f)
 {
+    if (argc >= 2 && std::string(argv[1]) == "--replay")
+    {
+        if (argc < 4)
+            throw std::runtime_error("Usage: experiment --replay <session_dir> <output_dir> [trial] [--textures path] [--texture-offset N] [--hide-target]");
+        m_replay = true;
+        m_replaySession = argv[2];
+        m_replayOutput = argv[3];
+        bool haveTrial=false;
+        for (int arg=4; arg<argc; ++arg) {
+            const std::string option=argv[arg];
+            if (option=="--textures" && arg+1<argc) m_texture_path=argv[++arg];
+            else if (option=="--texture-offset" && arg+1<argc) {
+                const std::string value=argv[++arg]; size_t used=0;
+                if (value.empty() || value[0]=='-') throw std::runtime_error("Texture offset must be non-negative");
+                m_legacyTextureOffset=std::stoull(value,&used);
+                if (used!=value.size()) throw std::runtime_error("Invalid texture offset");
+            } else if (option=="--hide-target") m_legacyHideTarget=true;
+            else if (!haveTrial && !option.empty() && option[0]!='-') {
+                size_t used=0; m_replayTrial=std::stoi(option,&used); haveTrial=true;
+                if (used!=option.size() || m_replayTrial<0) throw std::runtime_error("Invalid trial ID");
+            } else throw std::runtime_error("Unknown replay argument: " + option);
+        }
+        namespace fs=std::filesystem;
+        const auto recordedStates=fs::path(m_replaySession)/"render_state.csv";
+        m_replayLegacy=!fs::exists(recordedStates);
+        if (fs::exists(m_replayOutput)) throw std::runtime_error("Replay output already exists; use a new directory");
+        fs::create_directories(m_replayOutput);
+        m_target = new Target(13.0f);
+        if (m_replayLegacy) LoadLegacyReplay();
+        else {
+            m_replayRows=replay::read(recordedStates);
+            replay::validate(m_replayRows);
+            const auto manifest=replay::read(fs::path(m_replaySession)/"textures.csv");
+            for (const auto& asset:manifest) {
+                const auto file=fs::path(m_texture_path)/asset.at("filename");
+                if (replay::fingerprint(file)!=asset.at("fnv1a64")) throw std::runtime_error("Texture changed: " + file.string());
+                m_textureFiles.push_back(file.string()); m_textures.push_back(loadTexture(file.string().c_str()));
+            }
+            fs::copy_file(recordedStates,fs::path(m_replayOutput)/"render_state.csv");
+        }
+        if (m_textures.empty()) throw std::runtime_error("No replay textures");
+        const auto& r=m_replayRows.front();
+        if (replay::get(r,"width")!=SCR_WIDTH || replay::get(r,"height")!=SCR_HEIGHT)
+            throw std::runtime_error("Replay screen size must match SCR_WIDTH/HEIGHT");
+        m_contentWidth=static_cast<int>(replay::get(r,"content_width"));
+        m_contentHeight=static_cast<int>(replay::get(r,"content_height"));
+        CONTENT_WIDTH=m_contentWidth; CONTENT_HEIGHT=m_contentHeight;
+        m_currentTexture=m_textures.front();
+        m_experiment=new ReplayExperiment();
+        m_experimentType=ExperimentType::Saccade;
+        m_exportIndex.open(fs::path(m_replayOutput)/"frames.csv");
+        if (!m_exportIndex) throw std::runtime_error("Cannot create export index");
+        for (const char* name:{"raw_gaze.csv","gaze_samples.csv","results.csv","frame_log.csv","frame_log_pilot.csv","replay_info.txt","trial_events.csv","textures.csv"}) {
+            const auto source=fs::path(m_replaySession)/name;
+            if (fs::exists(source)) fs::copy_file(source,fs::path(m_replayOutput)/name);
+        }
+        return;
+    }
     MyRandom::Init();
 
     int n_subject = -1;
     if (argc == 1)
     {
         std::cerr << "Usage: " << argv[0] << "<pilot|main|freestyle> <subject_number>" << std::endl;
-        return;
+        throw std::runtime_error("Missing experiment arguments");
     }
     if (argc == 2)
     {
@@ -67,15 +125,15 @@ FovdotsScene::FovdotsScene(int argc, char **argv, std::string texture_path, bool
             main_experimentType = ExperimentType::Freestyle;
         else
         {
-            std::cerr << "Invalid experiment type: " << experimentTypeStr << std::endl;
-            return;
+            throw std::runtime_error("Invalid experiment type: " + experimentTypeStr);
         }
         n_subject = std::stoi(argv[2]);
     }
+    if (argc > 3)
+        throw std::runtime_error("Unexpected arguments");
     if (!createSubjectFolder(n_subject))
     {
-        std::cerr << "Failed to create subject folder." << std::endl;
-        return;
+        throw std::runtime_error("Failed to create subject folder");
     }
     subjectPath = "results/subject_" + std::to_string(n_subject);
 
@@ -87,7 +145,11 @@ FovdotsScene::FovdotsScene(int argc, char **argv, std::string texture_path, bool
     if (m_isMultipleTextures)
     {
         // load each texture in m_texture_path folder
+        // Preserve the existing sequence order; record it so replay never relies on directory iteration.
         std::vector<std::string> texture_files = getTexturesInDirectory(m_texture_path);
+        m_textureFiles = texture_files;
+        if (texture_files.empty())
+            throw std::runtime_error("No texture files");
         for (const auto &file : texture_files)
         {
             m_textures.push_back(loadTexture(file.c_str()));
@@ -97,6 +159,7 @@ FovdotsScene::FovdotsScene(int argc, char **argv, std::string texture_path, bool
     }
     else
     {
+        m_textureFiles = {m_texture_path};
         m_fovdots_texture = loadTexture(m_texture_path.c_str());
         m_currentTexture = m_fovdots_texture;
     }
@@ -118,12 +181,22 @@ FovdotsScene::FovdotsScene(int argc, char **argv, std::string texture_path, bool
     cropMinX = cropPixelsX / static_cast<float>(textureWidth);
     cropMaxX = (textureWidth - cropPixelsX) / static_cast<float>(textureWidth);
 
+    WriteAssetManifest();
+    m_renderLog.open(subjectPath + "/render_state.csv");
+    if (!m_renderLog)
+        throw std::runtime_error("Cannot create render_state.csv");
+
+    m_trialEvents.open(subjectPath + "/trial_events.csv");
+    if (!m_trialEvents)
+        throw std::runtime_error("Cannot create trial_events.csv");
+    m_trialEvents << "timestamp,trial,event,selected_interval\n";
+    m_trialEvents << std::setprecision(17);
     tracker = createTracker();
     gazePipeline = std::make_unique<GazePipeline>(tracker.get(), false);
     if (gazePipeline->start())
         m_experimentType = ExperimentType::TrackingError;
     else
-        m_experimentType = main_experimentType;//ExperimentType::Freestyle;
+        m_experimentType = main_experimentType; // ExperimentType::Freestyle;
 
     raw_gaze_log = std::vector<EyeSample>();
     frame_logs = std::vector<FrameLog>();
@@ -173,18 +246,28 @@ void FovdotsScene::OnInit(SceneContext &ctx)
 
     glDisable(GL_DEPTH_TEST);
 
-    m_shader = new Shader("shaders/fovdots.vs", "shaders/fovdots.fs");
-    m_cross_shader = new Shader("shaders/cross.vs", "shaders/cross.fs");
-    m_screenShader = new Shader("shaders/screen.vs", "shaders/screen.fs");
-    m_compositeShader = new Shader("shaders/composite.vs", "shaders/composite.fs");
-    m_gaze = new Shader("shaders/gaze.vs", "shaders/gaze.fs");
+    const auto shaderRoot = (m_replay && !m_replayLegacy) ? std::filesystem::path(m_replaySession) / "shaders" : std::filesystem::path("shaders");
+    auto shaderPath = [&](const char *name)
+    { return (shaderRoot / name).string(); };
+    m_shader = new Shader(shaderPath("fovdots.vs").c_str(), shaderPath("fovdots.fs").c_str());
+    m_cross_shader = new Shader(shaderPath("cross.vs").c_str(), shaderPath("cross.fs").c_str());
+    m_screenShader = new Shader(shaderPath("screen.vs").c_str(), shaderPath("screen.fs").c_str());
+    m_compositeShader = new Shader(shaderPath("composite.vs").c_str(), shaderPath("composite.fs").c_str());
+    m_gaze = new Shader(shaderPath("gaze.vs").c_str(), shaderPath("gaze.fs").c_str());
 
     initQuad(&m_contentVAO);
 
-    fovQualityLow = FOV_LOW_QUALITY;
-    fovQualityMedium = FOV_MEDIUM_QUALITY;
+    fovQualityLow = m_replay ? static_cast<unsigned int>(replay::get(m_replayRows.front(), "quality_low")) : FOV_LOW_QUALITY;
+    fovQualityMedium = m_replay ? static_cast<unsigned int>(replay::get(m_replayRows.front(), "quality_medium")) : FOV_MEDIUM_QUALITY;
     InitFramebuffers();
 
+    if (m_replay)
+    {
+        if (m_screenWidth != static_cast<int>(SCR_WIDTH) || m_screenHeight != static_cast<int>(SCR_HEIGHT))
+            throw std::runtime_error("Replay framebuffer has wrong dimensions (check display scaling)");
+        glfwSwapInterval(0);
+        return; // no tracker, font, debug window, or interactive trial state in offline replay
+    }
     text = new Text();
     text->Init(FONT_PATH, "shaders/text.vs", "shaders/text.fs", 48);
 
@@ -194,6 +277,13 @@ void FovdotsScene::OnInit(SceneContext &ctx)
 
 void FovdotsScene::OnUpdate(float dt)
 {
+    if (m_replay)
+    {
+        ApplyReplayState();
+        return;
+    }
+    ++m_frameId;
+    m_updateTime = glfwGetTime();
     if (m_isMultipleTextures)
     {
         m_currentTextureIndex = (m_currentTextureIndex + 1) % m_textures.size();
@@ -244,11 +334,19 @@ void FovdotsScene::OnUpdate(float dt)
 
 void FovdotsScene::OnRender()
 {
+    if (m_replay)
+    {
+        if (m_replayReady)
+            ExportReplayFrame();
+        return;
+    }
     // if m_experiment is a SaccadeExperiment instance, call OnRenderSaccadeExperiment
     if (m_experimentType == ExperimentType::Saccade || m_experimentType == ExperimentType::Freestyle || m_experimentType == ExperimentType::Pilot)
         OnRenderSaccadeExperiment();
     else if (m_experimentType == ExperimentType::TrackingError)
         OnRenderTrackingErrorExperiment();
+    if (m_experimentType == ExperimentType::Pilot || m_experimentType == ExperimentType::Saccade)
+        CaptureRenderState();
     GLenum err;
     while ((err = glGetError()) != GL_NO_ERROR)
         std::cout << err << std::endl;
@@ -450,6 +548,14 @@ void FovdotsScene::OnRenderTrackingErrorExperiment()
 }
 void FovdotsScene::OnShutdown()
 {
+    if (gazePipeline)
+        gazePipeline->stop();
+    m_trialEvents.flush();
+    m_trialEvents.close();
+    m_renderLog.flush();
+    m_renderLog.close();
+    m_exportIndex.flush();
+    m_exportIndex.close();
     delete m_shader;
     delete m_screenShader;
     delete m_predictor;
@@ -495,18 +601,23 @@ void FovdotsScene::key_callback(GLFWwindow *window, int key, int scancode, int a
         glfwSetWindowShouldClose(window, true);
         return;
     }
+    if (m_replay)
+        return;
     if (m_experiment->IsStart() && key == GLFW_KEY_SPACE)
     {
+        m_trialEvents << glfwGetTime() << ',' << m_experiment->GetCurrentTrial() << ",start,0\n";
         m_experiment->NextTrial(0);
         return;
     }
 
     if ((key == GLFW_KEY_1 || key == GLFW_KEY_KP_1) && m_experiment->IsResponse())
     {
+        m_trialEvents << glfwGetTime() << ',' << m_experiment->GetCurrentTrial() << ",response,1\n";
         m_experiment->NextTrial(1);
     }
     else if ((key == GLFW_KEY_2 || key == GLFW_KEY_KP_2) && m_experiment->IsResponse())
     {
+        m_trialEvents << glfwGetTime() << ',' << m_experiment->GetCurrentTrial() << ",response,2\n";
         m_experiment->NextTrial(2);
     }
 
